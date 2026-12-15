@@ -1,4 +1,7 @@
 set -eu
 ./bin/k3s --help | grep -q agent
 if ./bin/k3s server --invalid >/dev/null 2>&1; then exit 1; fi
-sh scripts/demo.sh | tee /dev/stderr | grep -q 'role=agent'
+out=$(sh scripts/demo.sh)
+printf '%s\n' "$out"
+echo "$out" | grep -q 'role=server'
+echo "$out" | grep -q 'role=agent'
