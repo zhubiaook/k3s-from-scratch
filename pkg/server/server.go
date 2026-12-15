@@ -5,6 +5,7 @@ import (
 	"crypto/tls"
 	"fmt"
 	"io"
+	"k3s-from-scratch/pkg/clientaccess"
 	"k3s-from-scratch/pkg/daemons/control/deps"
 	"net"
 	"net/http"
@@ -17,11 +18,14 @@ import (
 	"k3s-from-scratch/pkg/daemons/executor"
 )
 
-func routes() http.Handler {
+func routes(token string) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "pong")
 	})
+	mux.HandleFunc("GET /v1-k3s/config", clientaccess.Require(token, func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, "authorized")
+	}))
 	return mux
 }
 
@@ -51,7 +55,11 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	if _, err := fmt.Fprintf(w, "supervisor=https://%s\n", ln.Addr()); err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: routes(), ReadHeaderTimeout: 5 * time.Second}
+	token, err := clientaccess.Secret(filepath.Join(cfg.DataDir, "token"), cfg.Token)
+	if err != nil {
+		return err
+	}
+	srv := &http.Server{Handler: routes(token), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	done := make(chan error, 1)

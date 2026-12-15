@@ -18,6 +18,9 @@ for role in server agent; do
     if [ "$role" = server ]; then
         url=$(sed -n "s/^supervisor=//p" "$dir/server")
         curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 "$url/ping"
+        status=$(curl --cacert "$dir/tls/ca.crt" -sS --max-time 5 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid' "$url/v1-k3s/config")
+        test "$status" = 401
+        curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 -H "Authorization: Bearer $(cat "$dir/token")" "$url/v1-k3s/config"
     fi
     kill -TERM "$pid"
     wait "$pid"

@@ -23,6 +23,7 @@ func NewApp(server, agent cli.ActionFunc) *cli.App {
 
 func flags(usage []string) []cli.Flag {
 	return []cli.Flag{
+		&cli.StringFlag{Name: "token", EnvVars: []string{"K3S_TOKEN"}, Usage: usage[8]},
 		&cli.StringFlag{Name: "listen", EnvVars: []string{"K3S_LISTEN"}, Usage: usage[7]},
 		&cli.StringFlag{Name: "config", EnvVars: []string{"K3S_CONFIG_FILE"}, Usage: usage[3]},
 		&cli.StringFlag{Name: "node-name", EnvVars: []string{"K3S_NODE_NAME"}, Usage: usage[4]},
