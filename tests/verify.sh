@@ -6,7 +6,7 @@ printf '%s\n' "$out"
 echo "$out" | grep -q 'role=server'
 echo "$out" | grep -q 'role=agent'
 echo "$out" | grep -q 'ready control=kube-apiserver'
-echo "$out" | grep -q 'mock node=kubelet'
+echo "$out" | grep -q 'ready node=kubelet'
 worker=$(echo "$out" | sed -n '/^role=agent/,$p')
 case "$worker" in *control=*) exit 1;; esac
 test "$(echo "$out" | grep -c '^stopped ')" -eq 9
@@ -22,6 +22,5 @@ echo "$out" | grep -q clusterID
 echo "$out" | grep -q "^registered=blue cluster="
 echo "$out" | grep -qx ok
 echo "$out" | grep -qx blue
-test "$(echo "$out" | grep -Ec '^pod/lesson-[^ ]+$')" -eq 2
-test "$(echo "$out" | grep -cx classroom)" -eq 2
 echo "$out" | grep -qx "ready node=containerd"
+echo "$out" | grep -q "^containerd://"

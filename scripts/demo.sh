@@ -3,7 +3,11 @@ dir=$(mktemp -d)
 pids=""
 cleanup() {
     for pid in $pids; do kill "$pid" 2>/dev/null || true; wait "$pid" || true; done
-    rm -rf "$dir"
+    if findmnt -rn -o TARGET | grep -Fq "$dir/"; then
+        echo "Active lab mounts, keeping $dir" >&2
+    else
+        rm -rf "$dir"
+    fi
 }
 trap cleanup EXIT
 wait_for_worker() {
@@ -28,26 +32,30 @@ export KUBECONFIG="$dir/admin.kubeconfig"
 ./bin/k3s kubectl get configmap lesson -o jsonpath="{.data.color}"
 echo
 ./bin/k3s kubectl wait --for=create sa/default --timeout=60s
-./bin/k3s kubectl create deployment lesson --image=nginx:1.27-alpine --replicas=2
-./bin/k3s kubectl wait --for=jsonpath='{.status.replicas}'=2 deployment/lesson --timeout=60s
-./bin/k3s kubectl get pods -l app=lesson -o name
+./bin/k3s kubectl wait --for=create node/local --timeout=60s
 ./bin/k3s kubectl create -f - <<'YAML'
 apiVersion: v1
-kind: Node
+kind: Pod
 metadata:
   name: classroom
-  labels:
-    kubernetes.io/hostname: classroom
-    kubernetes.io/os: linux
+spec:
+  nodeName: local
+  hostNetwork: true
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: witness
+      image: docker.io/library/nginx:1.27-alpine
+      imagePullPolicy: Never
+      command: ["/bin/sh", "-c", "sleep 300"]
 YAML
-./bin/k3s kubectl patch node classroom --subresource=status --type=merge -p '{"status":{
-  "capacity":{"cpu":"4","memory":"4Gi","pods":"20"},
-  "allocatable":{"cpu":"4","memory":"4Gi","pods":"20"},
-  "conditions":[{"type":"Ready","status":"True","reason":"TeachingFixture","message":"Synthetic capacity"}]
-}}'
-./bin/k3s kubectl patch node classroom --type=merge -p '{"spec":{"taints":[]}}'
-./bin/k3s kubectl wait --for=jsonpath='{.spec.nodeName}'=classroom pod -l app=lesson --timeout=45s
-./bin/k3s kubectl get pods -l app=lesson -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}'
+if ! ./bin/k3s kubectl wait --for=condition=Ready pod/classroom --timeout=60s; then
+    ./bin/k3s kubectl describe pod classroom >&2
+    exit 1
+fi
+./bin/k3s kubectl get pod classroom -o jsonpath='{.status.containerStatuses[0].containerID}'
+echo
+./bin/k3s kubectl delete pod classroom --timeout=45s
 url=$(sed -n "s/^supervisor=//p" "$dir/server.log")
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 "$url/ping"
 status=$(curl --cacert "$dir/tls/ca.crt" -sS --max-time 5 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid' "$url/v1-k3s/config")

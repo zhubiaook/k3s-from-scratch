@@ -3,7 +3,7 @@ help:
 	@echo 'build / 编译    run / 运行    demo / 演示    test / 测试    verify / 验收    clean / 清理构建产物'
 	@echo 'make run ARGS="agent"    make demo    make verify'
 	@echo "Linux lab / 实验机: LAB_HOST=user@host make lab-setup; make test-e2e; make lab-up; make lab-status; make lab-down"
-build: bin/kube-apiserver bin/kubectl bin/kube-controller-manager bin/kube-scheduler
+build: bin/kube-apiserver bin/kubectl bin/kube-controller-manager bin/kube-scheduler bin/kubelet
 	go build -o bin/k3s .
 ARGS ?= server
 run: build
@@ -22,12 +22,12 @@ else
 	$(MAKE) test-e2e
 endif
 clean:
-	rm -f bin/k3s bin/kube-apiserver bin/kubectl bin/kube-controller-manager bin/kube-scheduler
+	rm -f bin/k3s bin/kube-apiserver bin/kubectl bin/kube-controller-manager bin/kube-scheduler bin/kubelet
 
 bin/kube-apiserver: tools/apiserver/main.go tools/go.mod tools/go.sum
 	cd tools && CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../$@ ./apiserver
 
-bin/kubectl bin/kube-controller-manager bin/kube-scheduler: tools/go.mod tools/go.sum
+bin/kubectl bin/kube-controller-manager bin/kube-scheduler bin/kubelet: tools/go.mod tools/go.sum
 	cd tools && CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../$@ k8s.io/kubernetes/cmd/$(@F)
 
 LAB_ARCH ?= amd64
@@ -37,7 +37,7 @@ linux:
 	mkdir -p bin/linux
 	GOOS=linux GOARCH=$(LAB_ARCH) CGO_ENABLED=0 go build -ldflags='-s -w' -o bin/linux/k3s .
 	cd tools && GOOS=linux GOARCH=$(LAB_ARCH) CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../bin/linux/kube-apiserver ./apiserver
-	cd tools && GOOS=linux GOARCH=$(LAB_ARCH) CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../bin/linux/ k8s.io/kubernetes/cmd/kubectl k8s.io/kubernetes/cmd/kube-controller-manager k8s.io/kubernetes/cmd/kube-scheduler
+	cd tools && GOOS=linux GOARCH=$(LAB_ARCH) CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../bin/linux/ k8s.io/kubernetes/cmd/kubectl k8s.io/kubernetes/cmd/kube-controller-manager k8s.io/kubernetes/cmd/kube-scheduler k8s.io/kubernetes/cmd/kubelet
 lab-setup: linux
 	sh scripts/lab.sh setup
 lab-up:

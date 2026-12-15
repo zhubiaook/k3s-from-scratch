@@ -19,6 +19,7 @@ import (
 	"k3s-from-scratch/pkg/agent/containerd"
 	"k3s-from-scratch/pkg/cluster"
 	"k3s-from-scratch/pkg/configfilearg"
+	node "k3s-from-scratch/pkg/daemons/agent"
 	"k3s-from-scratch/pkg/daemons/control"
 	"k3s-from-scratch/pkg/daemons/executor"
 )
@@ -107,6 +108,11 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		return err
 	}
 	runner.Commands["node=containerd"] = runtime
+	kubelet, err := node.Kubelet(cfg.DataDir, cfg.NodeName, ca)
+	if err != nil {
+		return err
+	}
+	runner.Commands["node=kubelet"] = kubelet
 	srv := &http.Server{Handler: routes(token, state, cfg.DataDir), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
