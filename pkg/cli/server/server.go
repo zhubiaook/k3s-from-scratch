@@ -12,5 +12,5 @@ func Run(c *cli.Context) error {
 	if err != nil {
 		return err
 	}
-	return server.StartServer(c.App.Writer)
+	return server.StartServer(c.Context, c.App.Writer)
 }

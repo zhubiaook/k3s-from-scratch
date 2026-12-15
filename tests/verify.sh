@@ -7,5 +7,6 @@ echo "$out" | grep -q 'role=server'
 echo "$out" | grep -q 'role=agent'
 echo "$out" | grep -q 'mock control=kube-apiserver'
 echo "$out" | grep -q 'mock node=kubelet'
-worker=$(./bin/k3s agent)
+worker=$(echo "$out" | sed -n '/^role=agent/,$p')
 case "$worker" in *control=*) exit 1;; esac
+test "$(echo "$out" | grep -c '^stopped ')" -eq 10

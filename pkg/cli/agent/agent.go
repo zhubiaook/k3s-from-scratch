@@ -12,5 +12,5 @@ func Run(c *cli.Context) error {
 	if err != nil {
 		return err
 	}
-	return agent.Run(c.App.Writer)
+	return agent.Run(c.Context, c.App.Writer)
 }
