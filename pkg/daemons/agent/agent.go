@@ -51,9 +51,13 @@ resolvConf: /etc/resolv.conf
 		"--config=" + settings, "--kubeconfig=" + config, "--hostname-override=" + name,
 		"--root-dir=" + filepath.Join(dir, "kubelet"), "--cert-dir=" + filepath.Join(dir, "tls", "kubelet"),
 		"--volume-plugin-dir=" + filepath.Join(dir, "flexvolume"),
-	}, Probe: func(ctx context.Context) error {
+	}, Probe: localHealth("http://127.0.0.1:10248/healthz")}, nil
+}
+
+func localHealth(url string) func(context.Context) error {
+	return func(ctx context.Context) error {
 		client := http.Client{Timeout: time.Second}
-		req, err := http.NewRequestWithContext(ctx, "GET", "http://127.0.0.1:10248/healthz", nil)
+		req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
 		if err != nil {
 			return err
 		}
@@ -63,8 +67,21 @@ resolvConf: /etc/resolv.conf
 		}
 		defer resp.Body.Close()
 		if resp.StatusCode != 200 {
-			return fmt.Errorf("kubelet: %s", resp.Status)
+			return fmt.Errorf("%s: %s", url, resp.Status)
 		}
 		return nil
-	}}, nil
+	}
+}
+
+func Proxy(dir, name string, ca *deps.Authority) (executor.Command, error) {
+	config := filepath.Join(dir, "proxy.kubeconfig")
+	if err := clientaccess.WriteConfig(config, control.APIURL, "system:kube-proxy", ca, "system:node-proxier"); err != nil {
+		return executor.Command{}, err
+	}
+	return executor.Command{Binary: "kube-proxy", Args: []string{
+		"--kubeconfig=" + config, "--hostname-override=" + name, "--cluster-cidr=10.42.0.0/16",
+		"--proxy-mode=iptables", "--healthz-bind-address=127.0.0.1:10256",
+		"--conntrack-max-per-core=0", "--conntrack-tcp-timeout-established=0s", "--conntrack-tcp-timeout-close-wait=0s",
+		"--iptables-localhost-nodeports=false",
+	}, Probe: localHealth("http://127.0.0.1:10256/healthz")}, nil
 }

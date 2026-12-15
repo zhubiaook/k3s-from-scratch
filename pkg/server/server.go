@@ -119,6 +119,11 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		return err
 	}
 	runner.Commands["node=kubelet"] = kubelet
+	proxy, err := node.Proxy(cfg.DataDir, cfg.NodeName, ca)
+	if err != nil {
+		return err
+	}
+	runner.Commands["node=kube-proxy"] = proxy
 	srv := &http.Server{Handler: routes(token, state, cfg.DataDir), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()

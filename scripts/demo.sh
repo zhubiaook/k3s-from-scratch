@@ -1,10 +1,12 @@
 set -eu
 if ip link show flannel.1 >/dev/null 2>&1 || ip link show course0 >/dev/null 2>&1; then echo "course0 already exists" >&2; exit 1; fi
+if iptables -t nat -nL KUBE-SERVICES >/dev/null 2>&1; then echo "Existing Service rules" >&2; exit 1; fi
 forwarding=$(cat /proc/sys/net/ipv4/ip_forward)
 dir=$(mktemp -d)
 pids=""
 cleanup() {
     for pid in $pids; do kill "$pid" 2>/dev/null || true; wait "$pid" || true; done
+    ./bin/kube-proxy --cleanup >/dev/null 2>&1 || true
     ip link delete flannel.1 2>/dev/null || true
     ip link delete course0 type bridge 2>/dev/null || true
     sysctl -q -w "net.ipv4.ip_forward=$forwarding"
@@ -17,7 +19,7 @@ cleanup() {
 trap cleanup EXIT
 wait_for_worker() {
     tries=0
-    until grep -q 'mock node=kube-proxy' "$1"; do
+    until grep -Eq '^(mock|ready) node=kube-proxy' "$1"; do
         kill -0 "$server" || exit 1
         tries=$((tries+1))
         [ "$tries" -lt 2000 ] || { cat "$1"; exit 1; }
@@ -47,6 +49,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: classroom
+  labels: {app: classroom}
 spec:
   automountServiceAccountToken: false
   terminationGracePeriodSeconds: 1
@@ -65,6 +68,12 @@ echo
 podip=$(./bin/k3s kubectl get pod classroom -o jsonpath='{.status.podIP}')
 echo "pod-ip=$podip"
 curl --noproxy '*' --retry 5 --retry-connrefused -fsS --max-time 5 "http://$podip/" | grep 'Welcome to nginx!'
+./bin/k3s kubectl expose pod classroom --port=80 --name=web
+vip=$(./bin/k3s kubectl get service web -o jsonpath='{.spec.clusterIP}')
+echo "service-ip=$vip"
+curl --noproxy '*' --retry 10 --retry-all-errors --retry-delay 1 -fsS --max-time 3 "http://$vip/" | grep -q 'Welcome to nginx!'
+echo "service-http=ok"
+./bin/k3s kubectl delete service web
 ./bin/k3s kubectl delete pod classroom --timeout=45s
 url=$(sed -n "s/^supervisor=//p" "$dir/server.log")
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 "$url/ping"

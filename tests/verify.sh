@@ -28,3 +28,4 @@ echo "$out" | grep -q '^pod-ip=10\.42\.'
 echo "$out" | grep -q 'Welcome to nginx!'
 echo "$out" | grep -qx 'ready node=flannel'
 echo "$out" | grep -q '^FLANNEL_SUBNET=10.42.'
+echo "$out" | grep -qx service-http=ok
