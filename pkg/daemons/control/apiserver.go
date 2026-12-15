@@ -1,14 +1,8 @@
 package control
 
 import (
-	"context"
-	"crypto/tls"
-	"crypto/x509"
-	"fmt"
-	"net/http"
 	"os"
 	"path/filepath"
-	"time"
 
 	"k3s-from-scratch/pkg/daemons/control/deps"
 	"k3s-from-scratch/pkg/daemons/executor"
@@ -22,7 +16,16 @@ func APIServer(dir, endpoint string, ca *deps.Authority) (executor.Command, erro
 	if err != nil {
 		return executor.Command{}, err
 	}
-	for file, data := range map[string][]byte{"api.crt": cert, "api.key": key} {
+	proxyDir := filepath.Join(tlsDir, "proxy")
+	proxyCA, err := deps.LoadCA(proxyDir)
+	if err != nil {
+		return executor.Command{}, err
+	}
+	proxyCert, proxyKey, err := proxyCA.Client("front-proxy-client")
+	if err != nil {
+		return executor.Command{}, err
+	}
+	for file, data := range map[string][]byte{"api.crt": cert, "api.key": key, "proxy.crt": proxyCert, "proxy.key": proxyKey} {
 		if err := deps.WriteFile(filepath.Join(tlsDir, file), data); err != nil {
 			return executor.Command{}, err
 		}
@@ -40,29 +43,16 @@ func APIServer(dir, endpoint string, ca *deps.Authority) (executor.Command, erro
 	} else if err != nil {
 		return executor.Command{}, err
 	}
-	roots := x509.NewCertPool()
-	roots.AddCert(ca.Cert)
-	client := http.Client{Timeout: 2 * time.Second, Transport: &http.Transport{DisableKeepAlives: true, TLSClientConfig: &tls.Config{RootCAs: roots}}}
 	return executor.Command{Binary: "kube-apiserver", Args: []string{
 		"--cert-dir=" + tlsDir, "--bind-address=127.0.0.1", "--advertise-address=127.0.0.1", "--endpoint-reconciler-type=none", "--secure-port=6444",
 		"--etcd-servers=" + endpoint, "--service-cluster-ip-range=10.43.0.0/16",
+		"--requestheader-client-ca-file=" + filepath.Join(proxyDir, "ca.crt"),
+		"--requestheader-allowed-names=front-proxy-client",
+		"--requestheader-username-headers=X-Remote-User", "--requestheader-group-headers=X-Remote-Group", "--requestheader-extra-headers-prefix=X-Remote-Extra-",
+		"--proxy-client-cert-file=" + filepath.Join(tlsDir, "proxy.crt"), "--proxy-client-key-file=" + filepath.Join(tlsDir, "proxy.key"),
 		"--authorization-mode=Node,RBAC", "--client-ca-file=" + filepath.Join(tlsDir, "ca.crt"),
 		"--tls-cert-file=" + filepath.Join(tlsDir, "api.crt"), "--tls-private-key-file=" + filepath.Join(tlsDir, "api.key"),
 		"--service-account-issuer=https://kubernetes.default.svc.cluster.local",
 		"--service-account-key-file=" + sa, "--service-account-signing-key-file=" + sa,
-	}, Probe: func(ctx context.Context) error {
-		req, err := http.NewRequestWithContext(ctx, "GET", APIURL+"/readyz", nil)
-		if err != nil {
-			return err
-		}
-		resp, err := client.Do(req)
-		if err != nil {
-			return err
-		}
-		defer resp.Body.Close()
-		if resp.StatusCode != http.StatusOK {
-			return fmt.Errorf("API readiness: %s", resp.Status)
-		}
-		return nil
-	}}, nil
+	}, Probe: health(ca, APIURL+"/readyz")}, nil
 }

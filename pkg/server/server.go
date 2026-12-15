@@ -91,6 +91,11 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		return err
 	}
 	runner := &executor.Process{Mock: &executor.Mock{Writer: w}, Commands: map[string]executor.Command{"control=kube-apiserver": api}}
+	manager, err := control.Component(cfg.DataDir, "kube-controller-manager", "10257", ca)
+	if err != nil {
+		return err
+	}
+	runner.Commands["control=kube-controller-manager"] = manager
 	srv := &http.Server{Handler: routes(token, state, cfg.DataDir), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()

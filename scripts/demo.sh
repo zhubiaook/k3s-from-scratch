@@ -25,6 +25,10 @@ export KUBECONFIG="$dir/admin.kubeconfig"
 ./bin/k3s kubectl create configmap lesson --from-literal=color=blue
 ./bin/k3s kubectl get configmap lesson -o jsonpath="{.data.color}"
 echo
+./bin/k3s kubectl wait --for=create sa/default --timeout=60s
+./bin/k3s kubectl create deployment lesson --image=nginx:1.27-alpine --replicas=2
+./bin/k3s kubectl wait --for=jsonpath='{.status.replicas}'=2 deployment/lesson --timeout=60s
+./bin/k3s kubectl get pods -l app=lesson -o name
 url=$(sed -n "s/^supervisor=//p" "$dir/server.log")
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 "$url/ping"
 status=$(curl --cacert "$dir/tls/ca.crt" -sS --max-time 5 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid' "$url/v1-k3s/config")
