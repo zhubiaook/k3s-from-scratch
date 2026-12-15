@@ -26,7 +26,7 @@ func Component(dir, name, port string, ca *deps.Authority) (executor.Command, er
 		"--tls-cert-file=" + filepath.Join(base, "api.crt"), "--tls-private-key-file=" + filepath.Join(base, "api.key"),
 	}
 	if name == "kube-controller-manager" {
-		args = append(args, "--root-ca-file="+filepath.Join(base, "ca.crt"),
+		args = append(args, "--flex-volume-plugin-dir="+filepath.Join(dir, "flexvolume"), "--root-ca-file="+filepath.Join(base, "ca.crt"),
 			"--cluster-signing-cert-file="+filepath.Join(base, "ca.crt"),
 			"--cluster-signing-key-file="+filepath.Join(base, "ca.key"),
 			"--service-account-private-key-file="+filepath.Join(base, "service.key"),

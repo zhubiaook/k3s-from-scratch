@@ -96,6 +96,11 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		return err
 	}
 	runner.Commands["control=kube-controller-manager"] = manager
+	scheduler, err := control.Component(cfg.DataDir, "kube-scheduler", "10259", ca)
+	if err != nil {
+		return err
+	}
+	runner.Commands["control=kube-scheduler"] = scheduler
 	srv := &http.Server{Handler: routes(token, state, cfg.DataDir), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()

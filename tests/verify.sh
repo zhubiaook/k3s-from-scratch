@@ -22,4 +22,5 @@ echo "$out" | grep -q clusterID
 echo "$out" | grep -q "^registered=blue cluster="
 echo "$out" | grep -qx ok
 echo "$out" | grep -qx blue
-test "$(echo "$out" | grep -c '^pod/lesson-')" -eq 2
+test "$(echo "$out" | grep -Ec '^pod/lesson-[^ ]+$')" -eq 2
+test "$(echo "$out" | grep -cx classroom)" -eq 2

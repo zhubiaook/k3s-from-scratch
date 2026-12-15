@@ -29,6 +29,23 @@ echo
 ./bin/k3s kubectl create deployment lesson --image=nginx:1.27-alpine --replicas=2
 ./bin/k3s kubectl wait --for=jsonpath='{.status.replicas}'=2 deployment/lesson --timeout=60s
 ./bin/k3s kubectl get pods -l app=lesson -o name
+./bin/k3s kubectl create -f - <<'YAML'
+apiVersion: v1
+kind: Node
+metadata:
+  name: classroom
+  labels:
+    kubernetes.io/hostname: classroom
+    kubernetes.io/os: linux
+YAML
+./bin/k3s kubectl patch node classroom --subresource=status --type=merge -p '{"status":{
+  "capacity":{"cpu":"4","memory":"4Gi","pods":"20"},
+  "allocatable":{"cpu":"4","memory":"4Gi","pods":"20"},
+  "conditions":[{"type":"Ready","status":"True","reason":"TeachingFixture","message":"Synthetic capacity"}]
+}}'
+./bin/k3s kubectl patch node classroom --type=merge -p '{"spec":{"taints":[]}}'
+./bin/k3s kubectl wait --for=jsonpath='{.spec.nodeName}'=classroom pod -l app=lesson --timeout=45s
+./bin/k3s kubectl get pods -l app=lesson -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}'
 url=$(sed -n "s/^supervisor=//p" "$dir/server.log")
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 "$url/ping"
 status=$(curl --cacert "$dir/tls/ca.crt" -sS --max-time 5 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid' "$url/v1-k3s/config")
