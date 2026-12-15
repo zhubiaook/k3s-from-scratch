@@ -135,3 +135,11 @@ Upstream manages runtime templates and image watchers. Here a startup import and
 Kubelet writes a system:node identity and a configuration pointing to the local CRI socket. Both runtime and kubelet use systemd cgroups. The Pod directly names local, skips token mounts and runs sleep with imagePullPolicy Never.
 
 Upstream assembles a larger kubelet configuration. Here we keep the runtime socket, identity, serving address and lab directories explicit.
+
+## 18-cni · Connect a Pod to a local network
+
+[pkg/agent/flannel/setup.go](../../pkg/agent/flannel/setup.go) → [pkg/agent/flannel/setup_linux.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/flannel/setup_linux.go)
+
+WriteBridge creates a CNI list before containerd starts. The bridge plugin attaches a veth pair to course0 and host-local stores leases under the lab directory. The demo waits for a Ready node and lets the scheduler bind nginx.
+
+K3s derives network settings from Flannel. Here one fixed subnet makes the local CNI path visible before an overlay is introduced.

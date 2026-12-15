@@ -2,17 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**17/37** · [Register a node and start a host-network Pod](docs/en/stages/17-kubelet.md)
+**18/37** · [Connect a Pod to a local network](docs/en/stages/18-cni.md)
 
-Real Linux kubelet on the server and a host-network workload. Standalone node processes and kube-proxy remain simulated. Use a dedicated Ubuntu lab.
+Real scheduled nginx Pod and direct HTTP via CNI. No cross-node routing or Service proxy yet.
 
 
 ```mermaid
 flowchart LR
-    API --> kubelet
     kubelet --> CRI
-    CRI --> containerd
-    containerd --> witness
+    CRI --> bridge
+    bridge --> IPAM
+    IPAM --> Pod
 ```
 
 
@@ -26,9 +26,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-Previous · `stage-16-containerd` · Inspect the running container runtime through CRI
+Previous · `stage-17-kubelet` · Register a node and start a host-network Pod
 
-Next · `stage-18-cni` · Connect a Pod to a local network
+Next · `stage-19-flannel` · Inspect Flannel subnet allocation and routes
 
 ## Progress at this checkout
 
@@ -49,7 +49,7 @@ Next · `stage-18-cni` · Connect a Pod to a local network
 - VERIFIED · [stage-15-scheduler](docs/en/stages/15-scheduler.md) · Trace a scheduling decision with a test node
 - VERIFIED · [stage-16-containerd](docs/en/stages/16-containerd.md) · Inspect the running container runtime through CRI
 - VERIFIED · [stage-17-kubelet](docs/en/stages/17-kubelet.md) · Register a node and start a host-network Pod
-- PLANNED · `stage-18-cni` · Connect a Pod to a local network
+- VERIFIED · [stage-18-cni](docs/en/stages/18-cni.md) · Connect a Pod to a local network
 - PLANNED · `stage-19-flannel` · Inspect Flannel subnet allocation and routes
 - PLANNED · `stage-20-kube-proxy` · Reach a workload through a Service
 - PLANNED · `stage-21-single-node` · Run Kubernetes as child processes and reach an application on one node

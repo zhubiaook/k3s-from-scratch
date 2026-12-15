@@ -216,3 +216,16 @@ flowchart LR
 ```
 
 Complete the image cache steps in the README first. We need to distinguish a real container from a scheduler binding. A host-network Pod can run before a CNI network is configured.
+
+## 18-cni · Connect a Pod to a local network
+
+
+```mermaid
+flowchart LR
+    kubelet --> CRI
+    CRI --> bridge
+    bridge --> IPAM
+    IPAM --> Pod
+```
+
+Stage 17 shared the host network. To give a Pod its own address we need a virtual link, a gateway and an allocator. Use the dedicated Ubuntu host and cached images from the README.

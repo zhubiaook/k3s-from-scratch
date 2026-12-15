@@ -216,3 +216,16 @@ flowchart LR
 ```
 
 先完成 README 的镜像缓存步骤。要区分调度绑定与真实容器，可在配置 CNI 前运行一个使用宿主机网络的 Pod。
+
+## 18-cni · 将 Pod 接入本地网络
+
+
+```mermaid
+flowchart LR
+    kubelet --> CRI
+    CRI --> bridge
+    bridge --> IPAM
+    IPAM --> Pod
+```
+
+第 17 阶段共享宿主机网络。独立 Pod 地址需要虚拟链路、网关和分配器。使用 README 的专用 Ubuntu 主机和缓存镜像。

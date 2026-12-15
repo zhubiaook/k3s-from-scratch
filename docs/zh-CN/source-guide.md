@@ -135,3 +135,11 @@ Command 在数据目录生成 containerd v3 配置。Version 通过 Unix 套接�
 Kubelet 写入 system:node 身份和指向本地 CRI 套接字的配置。运行时与 kubelet 都使用 systemd 控制组。Pod 直接指定 local，跳过令牌挂载，用 Never 拉取策略运行 sleep。
 
 上游组合更多 kubelet 参数。实验显式提供运行时套接字、身份、服务地址和实验目录。
+
+## 18-cni · 将 Pod 接入本地网络
+
+[pkg/agent/flannel/setup.go](../../pkg/agent/flannel/setup.go) → [pkg/agent/flannel/setup_linux.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/flannel/setup_linux.go)
+
+WriteBridge 在启动 containerd 前生成 CNI 清单。bridge 插件通过 veth 对接入 course0，host-local 在实验目录保存租约。演示等待节点就绪后由调度器绑定 nginx。
+
+K3s 从 Flannel 获取网络设置。这里先使用固定子网观察本地 CNI 路径，再引入覆盖网络。
