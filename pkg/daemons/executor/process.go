@@ -3,9 +3,11 @@ package executor
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sync"
 	"syscall"
 	"time"
 )
@@ -17,14 +19,15 @@ type Command struct {
 }
 
 type Process struct {
-	*Mock
+	Writer   io.Writer
+	mu       sync.Mutex
 	Commands map[string]Command
 }
 
 func (p *Process) Run(ctx context.Context, name string, ready func()) error {
 	spec, ok := p.Commands[name]
 	if !ok {
-		return p.Mock.Run(ctx, name, ready)
+		return fmt.Errorf("no command for %s", name)
 	}
 	self, err := os.Executable()
 	if err != nil {
@@ -72,4 +75,11 @@ func (p *Process) Run(ctx context.Context, name string, ready func()) error {
 			return err
 		}
 	}
+}
+
+func (p *Process) log(state, name string) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	_, err := fmt.Fprintln(p.Writer, state, name)
+	return err
 }

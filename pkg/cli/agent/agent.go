@@ -6,7 +6,6 @@ import (
 	"k3s-from-scratch/pkg/configfilearg"
 
 	"github.com/urfave/cli/v2"
-	"k3s-from-scratch/pkg/agent"
 )
 
 func Run(c *cli.Context) error {
@@ -21,12 +20,13 @@ func Run(c *cli.Context) error {
 	if err != nil {
 		return err
 	}
-	if cfg.Server != "" {
-		state, err := clientaccess.Join(c.Context, cfg)
-		if err != nil {
-			return fmt.Errorf("join: %w", err)
-		}
-		fmt.Fprintf(c.App.Writer, "registered=%s cluster=%s\n", cfg.NodeName, state.ID)
+	if cfg.Server == "" {
+		return fmt.Errorf("--server is required for registration")
 	}
-	return agent.Run(c.Context, c.App.Writer)
+	state, err := clientaccess.Join(c.Context, cfg)
+	if err != nil {
+		return fmt.Errorf("join: %w", err)
+	}
+	fmt.Fprintf(c.App.Writer, "registered=%s cluster=%s\n", cfg.NodeName, state.ID)
+	return nil
 }

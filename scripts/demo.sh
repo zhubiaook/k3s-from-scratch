@@ -19,7 +19,7 @@ cleanup() {
 trap cleanup EXIT
 wait_for_worker() {
     tries=0
-    until grep -Eq '^(mock|ready) node=kube-proxy' "$1"; do
+    until grep -q '^ready node=kube-proxy' "$1"; do
         kill -0 "$server" || exit 1
         tries=$((tries+1))
         [ "$tries" -lt 2000 ] || { cat "$1"; exit 1; }
@@ -75,18 +75,32 @@ curl --noproxy '*' --retry 10 --retry-all-errors --retry-delay 1 -fsS --max-time
 echo "service-http=ok"
 ./bin/k3s kubectl delete service web
 ./bin/k3s kubectl delete pod classroom --timeout=45s
+./bin/k3s kubectl create deployment rollout --image=docker.io/library/nginx:1.27-alpine --replicas=2
+./bin/k3s kubectl rollout status deployment/rollout --timeout=90s
+./bin/k3s kubectl expose deployment rollout --port=80
+address=$(./bin/k3s kubectl get svc rollout -o jsonpath='{.spec.clusterIP}')
+check_http() {
+    curl --noproxy '*' -fsS --retry 10 --retry-all-errors --retry-delay 1 --max-time 3 "http://$address/" | grep -q 'Welcome to nginx!'
+}
+check_http
+old=$(./bin/k3s kubectl get pods -l app=rollout -o jsonpath='{.items[0].metadata.name}')
+./bin/k3s kubectl delete pod "$old" --timeout=45s
+./bin/k3s kubectl wait --for=jsonpath='{.status.readyReplicas}'=2 deployment/rollout --timeout=90s
+./bin/k3s kubectl get pods -l app=rollout -o name
+check_http
+./bin/k3s kubectl scale deployment rollout --replicas=1
+./bin/k3s kubectl rollout status deployment/rollout --timeout=90s
+check_http
+echo "replacement-http=ok"
+./bin/k3s kubectl delete service/rollout deployment/rollout --cascade=foreground --timeout=60s
 url=$(sed -n "s/^supervisor=//p" "$dir/server.log")
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 "$url/ping"
 status=$(curl --cacert "$dir/tls/ca.crt" -sS --max-time 5 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid' "$url/v1-k3s/config")
 test "$status" = 401
 export K3S_TOKEN="$(cat "$dir/token")"
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 -H "Authorization: Bearer $K3S_TOKEN" "$url/v1-k3s/config"
-./bin/k3s agent --server "$url" --ca-file "$dir/tls/ca.crt" --node-name blue --data-dir "$dir/worker" > "$dir/agent.log" &
-agent=$!
-pids="$agent $server"
-wait_for_worker "$dir/agent.log"
-kill -TERM "$agent" "$server"
-wait "$agent"
+./bin/k3s agent --server "$url" --ca-file "$dir/tls/ca.crt" --node-name blue --data-dir "$dir/worker" > "$dir/agent.log"
+kill -TERM "$server"
 wait "$server"
 pids=""
 cat "$dir/server.log" "$dir/agent.log"

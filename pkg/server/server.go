@@ -93,7 +93,7 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	if err := clientaccess.WriteConfig(filepath.Join(cfg.DataDir, "admin.kubeconfig"), control.APIURL, "lab-admin", ca, "system:masters"); err != nil {
 		return err
 	}
-	runner := &executor.Process{Mock: &executor.Mock{Writer: w}, Commands: map[string]executor.Command{"control=kube-apiserver": api}}
+	runner := &executor.Process{Writer: w, Commands: map[string]executor.Command{"control=kube-apiserver": api}}
 	manager, err := control.Component(cfg.DataDir, "kube-controller-manager", "10257", ca)
 	if err != nil {
 		return err

@@ -3,7 +3,9 @@ package executor
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
+	"sync"
 	"testing"
 	"time"
 )
@@ -68,4 +70,29 @@ func TestReadinessGate(t *testing.T) {
 	if len(g.started) != 1 || <-g.started != "api" {
 		t.Fatal("scheduler must not start after API failure")
 	}
+}
+
+type Mock struct {
+	Writer io.Writer
+	mu     sync.Mutex
+}
+
+func (m *Mock) log(state, name string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	_, err := fmt.Fprintln(m.Writer, state, name)
+	return err
+}
+
+func (m *Mock) Run(ctx context.Context, name string, ready func()) error {
+	if err := m.log("mock", name); err != nil {
+		return err
+	}
+	ready()
+	<-ctx.Done()
+	return m.log("stopped", name)
+}
+
+func Run(ctx context.Context, w io.Writer, names []string) error {
+	return Supervise(ctx, &Mock{Writer: w}, names)
 }
