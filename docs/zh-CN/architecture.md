@@ -124,3 +124,15 @@ flowchart LR
 ```
 
 集群令牌允许新成员加入。独立随机密码将返回的节点绑定到原名称，避免其他令牌持有者直接冒用。
+
+## 11-datastore · 用 Kine 和 SQLite 验证重启后数据仍在
+
+
+```mermaid
+flowchart LR
+    client --> gRPC
+    gRPC --> Kine
+    Kine --> SQLite
+```
+
+Kubernetes 使用 etcd API。Kine 将操作翻译为 SQL，让单机无需部署 etcd 集群就能持久化对象。

@@ -79,3 +79,11 @@ Upstream also transports protected server bootstrap files. The lab keeps private
 Join loads the CA, stores a password and posts the node headers. Require checks the token before Registry.Ensure compares the password digest under a lock. Successful registration returns the cluster ID.
 
 Upstream can persist node credentials in Kubernetes Secrets. Here registration uses local files and does not create a Kubernetes Node yet.
+
+## 11-datastore · Persist data with Kine and SQLite across restarts
+
+[pkg/cluster/storage.go](../../pkg/cluster/storage.go) → [pkg/cluster/storage.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/cluster/storage.go)
+
+Open binds a random loopback port, starts the SQLite backend and registers the Kine gRPC bridge. Close stops RPCs before joining backend workers. TestRestart uses a real etcd client.
+
+Upstream also encrypts and stores bootstrap files through its datastore layer. Here we focus on a local gRPC endpoint for a trusted single-user lab.

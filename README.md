@@ -2,17 +2,16 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**10/37** · [Register an agent and verify node identity](docs/en/stages/10-registration.md)
+**11/37** · [Persist data with Kine and SQLite across restarts](docs/en/stages/11-datastore.md)
 
-Real two-process registration over HTTPS. Kubernetes node and control plane components remain simulated.
+Real Kine, SQLite, TLS and registration. Kubernetes processes remain simulated. Use a C compiler or build with CGO_ENABLED=0 for pure Go SQLite.
 
 
 ```mermaid
 flowchart LR
-    agent --> Join
-    Join --> HTTPS
-    HTTPS --> Registry
-    Registry --> bootstrap
+    client --> gRPC
+    gRPC --> Kine
+    Kine --> SQLite
 ```
 
 
@@ -24,9 +23,9 @@ make demo
 make verify
 ```
 
-Previous · `stage-09-bootstrap` · Initialize and reload cluster bootstrap data
+Previous · `stage-10-registration` · Register an agent and verify node identity
 
-Next · `stage-11-datastore` · Persist data with Kine and SQLite across restarts
+Next · `stage-12-apiserver` · Start a real Kubernetes API server and check readiness
 
 ## Progress at this checkout
 
@@ -40,7 +39,7 @@ Next · `stage-11-datastore` · Persist data with Kine and SQLite across restart
 - VERIFIED · [stage-08-token](docs/en/stages/08-token.md) · Accept valid tokens and reject invalid ones
 - VERIFIED · [stage-09-bootstrap](docs/en/stages/09-bootstrap.md) · Initialize and reload cluster bootstrap data
 - VERIFIED · [stage-10-registration](docs/en/stages/10-registration.md) · Register an agent and verify node identity
-- PLANNED · `stage-11-datastore` · Persist data with Kine and SQLite across restarts
+- VERIFIED · [stage-11-datastore](docs/en/stages/11-datastore.md) · Persist data with Kine and SQLite across restarts
 - PLANNED · `stage-12-apiserver` · Start a real Kubernetes API server and check readiness
 - PLANNED · `stage-13-kubeconfig` · Query the API with kubectl and generated credentials
 - PLANNED · `stage-14-controller-manager` · Observe a controller reconcile replicas

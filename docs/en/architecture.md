@@ -124,3 +124,15 @@ flowchart LR
 ```
 
 A cluster token authorizes new members. A separate random password binds a returning node to its name so another holder of the cluster token cannot silently claim it.
+
+## 11-datastore · Persist data with Kine and SQLite across restarts
+
+
+```mermaid
+flowchart LR
+    client --> gRPC
+    gRPC --> Kine
+    Kine --> SQLite
+```
+
+Kubernetes speaks the etcd API. Kine translates its operations into SQL, so a single host can persist objects without an etcd cluster.

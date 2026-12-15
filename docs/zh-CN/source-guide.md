@@ -79,3 +79,11 @@ Load 只在缺少 bootstrap.json 时初始化。返回已有状态前，将记�
 Join 读取 CA、保存密码并提交节点请求头。Require 检查令牌，Registry.Ensure 在锁内比对密码摘要。注册成功返回集群标识。
 
 上游可将节点凭据持久化为 Kubernetes Secret。这里注册使用本地文件，尚未创建 Kubernetes Node。
+
+## 11-datastore · 用 Kine 和 SQLite 验证重启后数据仍在
+
+[pkg/cluster/storage.go](../../pkg/cluster/storage.go) → [pkg/cluster/storage.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/cluster/storage.go)
+
+Open 绑定本地随机端口、启动 SQLite 后端并注册 Kine gRPC 桥。Close 先停止 RPC 再等待后端协程。TestRestart 使用真实 etcd 客户端。
+
+上游还通过存储层加密保存引导文件。本阶段聚焦可信单用户实验机上的本地 gRPC 服务。
