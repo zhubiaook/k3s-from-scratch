@@ -11,3 +11,15 @@ flowchart LR
 ```
 
 同一个程序需要在读取集群状态前分辨控制平面主机和工作节点。试着跟踪命令名如何决定执行路径。
+
+## 02-architecture · 观察模拟控制平面与节点组件的启动过程
+
+
+```mermaid
+flowchart LR
+    server --> control.Server
+    server --> agent.Run
+    worker --> agent.Run
+```
+
+一台机器既能调度又能运行工作负载。比较两份组件清单，判断两种角色能否共存。

@@ -2,16 +2,16 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**1/37** · [运行 server 和 agent 命令](docs/zh-CN/stages/01-cli.md)
+**2/37** · [观察模拟控制平面与节点组件的启动过程](docs/zh-CN/stages/02-architecture.md)
 
-真实 CLI，两个角色仅输出角色名，尚未启动集群。
+真实命令分发。存储、API、控制器、调度器和节点进程均为模拟。
 
 
 ```mermaid
 flowchart LR
-    main --> NewApp
-    NewApp --> server.Run
-    NewApp --> agent.Run
+    server --> control.Server
+    server --> agent.Run
+    worker --> agent.Run
 ```
 
 
@@ -23,14 +23,14 @@ make demo
 make verify
 ```
 
-上一阶段 · —
+上一阶段 · `stage-01-cli` · 运行 server 和 agent 命令
 
-下一阶段 · `stage-02-architecture` · 观察模拟控制平面与节点组件的启动过程
+下一阶段 · `stage-03-lifecycle` · 取消并发任务并优雅退出
 
 ## 当前分支的进度
 
 - VERIFIED · [stage-01-cli](docs/zh-CN/stages/01-cli.md) · 运行 server 和 agent 命令
-- PLANNED · `stage-02-architecture` · 观察模拟控制平面与节点组件的启动过程
+- VERIFIED · [stage-02-architecture](docs/zh-CN/stages/02-architecture.md) · 观察模拟控制平面与节点组件的启动过程
 - PLANNED · `stage-03-lifecycle` · 取消并发任务并优雅退出
 - PLANNED · `stage-04-configuration` · 验证参数、环境变量和文件的配置优先级
 - PLANNED · `stage-05-executor` · 按组件就绪状态控制启动顺序

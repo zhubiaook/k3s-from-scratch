@@ -2,16 +2,16 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**1/37** · [Run server and agent commands](docs/en/stages/01-cli.md)
+**2/37** · [Trace simulated control plane and node startup](docs/en/stages/02-architecture.md)
 
-Real CLI. Both roles print their names. No cluster starts.
+Real command routing. Simulated datastore, API, controllers, scheduler and node processes.
 
 
 ```mermaid
 flowchart LR
-    main --> NewApp
-    NewApp --> server.Run
-    NewApp --> agent.Run
+    server --> control.Server
+    server --> agent.Run
+    worker --> agent.Run
 ```
 
 
@@ -23,14 +23,14 @@ make demo
 make verify
 ```
 
-Previous · —
+Previous · `stage-01-cli` · Run server and agent commands
 
-Next · `stage-02-architecture` · Trace simulated control plane and node startup
+Next · `stage-03-lifecycle` · Cancel concurrent tasks and shut down cleanly
 
 ## Progress at this checkout
 
 - VERIFIED · [stage-01-cli](docs/en/stages/01-cli.md) · Run server and agent commands
-- PLANNED · `stage-02-architecture` · Trace simulated control plane and node startup
+- VERIFIED · [stage-02-architecture](docs/en/stages/02-architecture.md) · Trace simulated control plane and node startup
 - PLANNED · `stage-03-lifecycle` · Cancel concurrent tasks and shut down cleanly
 - PLANNED · `stage-04-configuration` · Verify flag, environment and file precedence
 - PLANNED · `stage-05-executor` · Gate startup on component readiness
