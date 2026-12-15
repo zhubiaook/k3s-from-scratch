@@ -17,3 +17,4 @@ unset K3S_NODE_NAME
 ./bin/k3s agent --config "$config" --print-config | grep -qx node-name=from-file
 echo "$out" | grep -qx pong
 if ./bin/k3s server --token hidden --print-config | grep -q hidden; then exit 1; fi
+echo "$out" | grep -q clusterID

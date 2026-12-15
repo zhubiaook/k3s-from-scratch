@@ -3,8 +3,10 @@ package server
 import (
 	"context"
 	"crypto/tls"
+	"encoding/json"
 	"fmt"
 	"io"
+	"k3s-from-scratch/pkg/bootstrap"
 	"k3s-from-scratch/pkg/clientaccess"
 	"k3s-from-scratch/pkg/daemons/control/deps"
 	"net"
@@ -18,13 +20,14 @@ import (
 	"k3s-from-scratch/pkg/daemons/executor"
 )
 
-func routes(token string) http.Handler {
+func routes(token string, state bootstrap.State) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "pong")
 	})
 	mux.HandleFunc("GET /v1-k3s/config", clientaccess.Require(token, func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintln(w, "authorized")
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(state)
 	}))
 	return mux
 }
@@ -59,7 +62,11 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: routes(token), ReadHeaderTimeout: 5 * time.Second}
+	state, err := bootstrap.Load(cfg.DataDir, ca.PEM)
+	if err != nil {
+		return err
+	}
+	srv := &http.Server{Handler: routes(token, state), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	done := make(chan error, 1)
