@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"k3s-from-scratch/pkg/agent"
+	"k3s-from-scratch/pkg/cluster"
 	"k3s-from-scratch/pkg/configfilearg"
 	"k3s-from-scratch/pkg/daemons/control"
 	"k3s-from-scratch/pkg/daemons/executor"
@@ -76,6 +77,12 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	if err != nil {
 		return err
 	}
+	store, err := cluster.Open(ctx, filepath.Join(cfg.DataDir, "db"))
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	fmt.Fprintf(w, "datastore=%s\n", store.Endpoint)
 	srv := &http.Server{Handler: routes(token, state, cfg.DataDir), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()

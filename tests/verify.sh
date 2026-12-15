@@ -9,13 +9,14 @@ echo "$out" | grep -q 'mock control=kube-apiserver'
 echo "$out" | grep -q 'mock node=kubelet'
 worker=$(echo "$out" | sed -n '/^role=agent/,$p')
 case "$worker" in *control=*) exit 1;; esac
-test "$(echo "$out" | grep -c '^stopped ')" -eq 10
+test "$(echo "$out" | grep -c '^stopped ')" -eq 9
 config=$(mktemp)
 trap 'rm -f "$config"' EXIT
 printf 'node-name: from-file\n' > "$config"
 unset K3S_NODE_NAME
 ./bin/k3s agent --config "$config" --print-config | grep -qx node-name=from-file
 echo "$out" | grep -qx pong
+echo "$out" | grep -q "^datastore=http:"
 if ./bin/k3s server --token hidden --print-config | grep -q hidden; then exit 1; fi
 echo "$out" | grep -q clusterID
 echo "$out" | grep -q "^registered=blue cluster="
