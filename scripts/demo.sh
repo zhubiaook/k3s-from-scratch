@@ -21,6 +21,10 @@ pids=$server
 wait_for_worker "$dir/server.log"
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 https://127.0.0.1:6444/readyz
 echo
+export KUBECONFIG="$dir/admin.kubeconfig"
+./bin/k3s kubectl create configmap lesson --from-literal=color=blue
+./bin/k3s kubectl get configmap lesson -o jsonpath="{.data.color}"
+echo
 url=$(sed -n "s/^supervisor=//p" "$dir/server.log")
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 "$url/ping"
 status=$(curl --cacert "$dir/tls/ca.crt" -sS --max-time 5 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid' "$url/v1-k3s/config")

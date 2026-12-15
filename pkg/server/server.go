@@ -87,6 +87,9 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	if err != nil {
 		return err
 	}
+	if err := clientaccess.WriteConfig(filepath.Join(cfg.DataDir, "admin.kubeconfig"), control.APIURL, "lab-admin", ca, "system:masters"); err != nil {
+		return err
+	}
 	runner := &executor.Process{Mock: &executor.Mock{Writer: w}, Commands: map[string]executor.Command{"control=kube-apiserver": api}}
 	srv := &http.Server{Handler: routes(token, state, cfg.DataDir), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/urfave/cli/v2"
+	"k3s-from-scratch/pkg/kubectl"
 )
 
 //go:embed help.txt
@@ -15,6 +16,7 @@ func NewApp(server, agent cli.ActionFunc) *cli.App {
 	return &cli.App{
 		Name: "k3s", Usage: usage[0], HideVersion: true,
 		Commands: []*cli.Command{
+			{Name: "kubectl", Usage: usage[11], SkipFlagParsing: true, Action: kubectl.Run},
 			{Name: "server", Usage: usage[1], Flags: flags(usage), Action: server},
 			{Name: "agent", Usage: usage[2], Flags: flags(usage), Action: agent},
 		},

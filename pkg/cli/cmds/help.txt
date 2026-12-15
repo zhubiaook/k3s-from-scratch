@@ -9,3 +9,4 @@ Supervisor address / 集群管理服务监听地址
 Cluster join token / 集群加入令牌
 Supervisor URL / 服务端地址
 Trusted CA certificate / 受信任的 CA 证书
+Run kubectl with the lab kubeconfig / 使用实验集群凭据运行 kubectl

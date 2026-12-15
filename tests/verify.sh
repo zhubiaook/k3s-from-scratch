@@ -21,3 +21,4 @@ if ./bin/k3s server --token hidden --print-config | grep -q hidden; then exit 1;
 echo "$out" | grep -q clusterID
 echo "$out" | grep -q "^registered=blue cluster="
 echo "$out" | grep -qx ok
+echo "$out" | grep -qx blue

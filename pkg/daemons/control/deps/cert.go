@@ -124,3 +124,13 @@ func (ca *Authority) Server(name string, hosts ...string) ([]byte, []byte, error
 	}
 	return issue(ca, t)
 }
+
+func (ca *Authority) Client(name string, groups ...string) ([]byte, []byte, error) {
+	t, err := template(name)
+	if err != nil {
+		return nil, nil, err
+	}
+	t.Subject.Organization = groups
+	t.ExtKeyUsage = []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth}
+	return issue(ca, t)
+}
