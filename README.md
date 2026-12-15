@@ -2,17 +2,16 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**5/37** · [Gate startup on component readiness](docs/en/stages/05-executor.md)
+**6/37** · [Reach the supervisor over HTTP](docs/en/stages/06-supervisor.md)
 
-Real supervision and readiness gates. Component readiness is simulated.
+Real HTTP listener and routing. Control plane and workers are simulated. Install curl for the demo.
 
 
 ```mermaid
 flowchart LR
-    store --> API
-    API --> controllers
-    controllers --> scheduler
-    scheduler --> node
+    client --> listener
+    listener --> ServeMux
+    ServeMux --> ping
 ```
 
 
@@ -24,9 +23,9 @@ make demo
 make verify
 ```
 
-Previous · `stage-04-configuration` · Verify flag, environment and file precedence
+Previous · `stage-05-executor` · Gate startup on component readiness
 
-Next · `stage-06-supervisor` · Reach the supervisor over HTTP
+Next · `stage-07-pki` · Issue and verify TLS certificates
 
 ## Progress at this checkout
 
@@ -35,7 +34,7 @@ Next · `stage-06-supervisor` · Reach the supervisor over HTTP
 - VERIFIED · [stage-03-lifecycle](docs/en/stages/03-lifecycle.md) · Cancel concurrent tasks and shut down cleanly
 - VERIFIED · [stage-04-configuration](docs/en/stages/04-configuration.md) · Verify flag, environment and file precedence
 - VERIFIED · [stage-05-executor](docs/en/stages/05-executor.md) · Gate startup on component readiness
-- PLANNED · `stage-06-supervisor` · Reach the supervisor over HTTP
+- VERIFIED · [stage-06-supervisor](docs/en/stages/06-supervisor.md) · Reach the supervisor over HTTP
 - PLANNED · `stage-07-pki` · Issue and verify TLS certificates
 - PLANNED · `stage-08-token` · Accept valid tokens and reject invalid ones
 - PLANNED · `stage-09-bootstrap` · Initialize and reload cluster bootstrap data

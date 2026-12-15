@@ -2,17 +2,16 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**5/37** · [按组件就绪状态控制启动顺序](docs/zh-CN/stages/05-executor.md)
+**6/37** · [请求集群管理服务的 HTTP 接口](docs/zh-CN/stages/06-supervisor.md)
 
-已实现监管和就绪门控，组件就绪信号由模拟实现发出。
+真实 HTTP 监听和路由，控制平面和节点组件仍是模拟。演示需要 curl。
 
 
 ```mermaid
 flowchart LR
-    store --> API
-    API --> controllers
-    controllers --> scheduler
-    scheduler --> node
+    client --> listener
+    listener --> ServeMux
+    ServeMux --> ping
 ```
 
 
@@ -24,9 +23,9 @@ make demo
 make verify
 ```
 
-上一阶段 · `stage-04-configuration` · 验证参数、环境变量和文件的配置优先级
+上一阶段 · `stage-05-executor` · 按组件就绪状态控制启动顺序
 
-下一阶段 · `stage-06-supervisor` · 请求集群管理服务的 HTTP 接口
+下一阶段 · `stage-07-pki` · 签发并验证 TLS 证书
 
 ## 当前分支的进度
 
@@ -35,7 +34,7 @@ make verify
 - VERIFIED · [stage-03-lifecycle](docs/zh-CN/stages/03-lifecycle.md) · 取消并发任务并优雅退出
 - VERIFIED · [stage-04-configuration](docs/zh-CN/stages/04-configuration.md) · 验证参数、环境变量和文件的配置优先级
 - VERIFIED · [stage-05-executor](docs/zh-CN/stages/05-executor.md) · 按组件就绪状态控制启动顺序
-- PLANNED · `stage-06-supervisor` · 请求集群管理服务的 HTTP 接口
+- VERIFIED · [stage-06-supervisor](docs/zh-CN/stages/06-supervisor.md) · 请求集群管理服务的 HTTP 接口
 - PLANNED · `stage-07-pki` · 签发并验证 TLS 证书
 - PLANNED · `stage-08-token` · 接受有效令牌并拒绝无效令牌
 - PLANNED · `stage-09-bootstrap` · 初始化并重新加载集群引导数据

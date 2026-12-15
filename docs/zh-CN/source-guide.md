@@ -39,3 +39,11 @@ Load 先设置默认值并严格解析 YAML。urfave 已处理命令行覆盖环
 Supervise 等待工作协程调用 ready 关闭通道。提前失败时 cancel 记录原因并解除等待。Wait 回收已启动的协程。
 
 上游为不同组件定义专门方法。这里使用小接口和有序列表，在接入真实组件前展示就绪机制。
+
+## 06-supervisor · 请求集群管理服务的 HTTP 接口
+
+[pkg/server/server.go](../../pkg/server/server.go) → [pkg/server/handlers/router.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/server/handlers/router.go)
+
+StartServer 在启动工作协程前绑定端口。Serve 在协程中通过 done 报告结果。组件退出后 Shutdown 等待请求完成。
+
+上游通过更长的处理链分发引导和 Kubernetes 流量。这里默认只在回环地址提供 HTTP 探针。

@@ -39,3 +39,11 @@ Upstream converts config into arguments and supports drop-ins. This parser reads
 Supervise waits for each worker to close a channel via ready. On early failure cancel records a cause and releases the coordinator. Wait joins workers already started.
 
 Upstream has typed component methods. We use one narrow interface and an ordered list to expose readiness before adding real adapters.
+
+## 06-supervisor · Reach the supervisor over HTTP
+
+[pkg/server/server.go](../../pkg/server/server.go) → [pkg/server/handlers/router.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/server/handlers/router.go)
+
+StartServer binds the socket before launching workers. Serve runs in a goroutine and reports its result through done. Shutdown drains pending requests when workers stop.
+
+Upstream routes bootstrap and Kubernetes traffic through a larger handler chain. This listener serves a plain HTTP probe on loopback by default.

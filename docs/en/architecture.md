@@ -61,3 +61,15 @@ flowchart LR
 ```
 
 Storage must accept requests before API startup. A component can signal readiness while continuing to run.
+
+## 06-supervisor · Reach the supervisor over HTTP
+
+
+```mermaid
+flowchart LR
+    client --> listener
+    listener --> ServeMux
+    ServeMux --> ping
+```
+
+A worker needs an address it can actually contact. A small HTTP route lets us check reachability before handling credentials.

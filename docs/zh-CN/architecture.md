@@ -61,3 +61,15 @@ flowchart LR
 ```
 
 存储必须在 API 启动前接受请求。组件发出就绪信号后仍需继续运行。
+
+## 06-supervisor · 请求集群管理服务的 HTTP 接口
+
+
+```mermaid
+flowchart LR
+    client --> listener
+    listener --> ServeMux
+    ServeMux --> ping
+```
+
+节点需要一个可实际访问的地址。用简单的 HTTP 路由先检查连通性，再处理凭据。
