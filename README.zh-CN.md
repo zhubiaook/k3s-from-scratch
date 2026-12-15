@@ -2,17 +2,17 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**9/37** · [初始化并重新加载集群引导数据](docs/zh-CN/stages/09-bootstrap.md)
+**10/37** · [注册节点代理并验证节点身份](docs/zh-CN/stages/10-registration.md)
 
-集群元数据与重启检查已实现，Kubernetes 组件仍为模拟。
+真实双进程 HTTPS 注册，Kubernetes 节点与控制平面组件仍为模拟。
 
 
 ```mermaid
 flowchart LR
-    CA --> Load
-    Load --> disk
-    Load --> config
-    config --> agent
+    agent --> Join
+    Join --> HTTPS
+    HTTPS --> Registry
+    Registry --> bootstrap
 ```
 
 
@@ -24,9 +24,9 @@ make demo
 make verify
 ```
 
-上一阶段 · `stage-08-token` · 接受有效令牌并拒绝无效令牌
+上一阶段 · `stage-09-bootstrap` · 初始化并重新加载集群引导数据
 
-下一阶段 · `stage-10-registration` · 注册节点代理并验证节点身份
+下一阶段 · `stage-11-datastore` · 用 Kine 和 SQLite 验证重启后数据仍在
 
 ## 当前分支的进度
 
@@ -39,7 +39,7 @@ make verify
 - VERIFIED · [stage-07-pki](docs/zh-CN/stages/07-pki.md) · 签发并验证 TLS 证书
 - VERIFIED · [stage-08-token](docs/zh-CN/stages/08-token.md) · 接受有效令牌并拒绝无效令牌
 - VERIFIED · [stage-09-bootstrap](docs/zh-CN/stages/09-bootstrap.md) · 初始化并重新加载集群引导数据
-- PLANNED · `stage-10-registration` · 注册节点代理并验证节点身份
+- VERIFIED · [stage-10-registration](docs/zh-CN/stages/10-registration.md) · 注册节点代理并验证节点身份
 - PLANNED · `stage-11-datastore` · 用 Kine 和 SQLite 验证重启后数据仍在
 - PLANNED · `stage-12-apiserver` · 启动真实 Kubernetes API 服务并检查就绪状态
 - PLANNED · `stage-13-kubeconfig` · 使用生成的凭据通过 kubectl 查询 API

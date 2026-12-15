@@ -111,3 +111,16 @@ flowchart LR
 ```
 
 If each restart generated a new cluster ID, a worker could silently join a different cluster. Persist the network ranges and authority fingerprint with that ID.
+
+## 10-registration · Register an agent and verify node identity
+
+
+```mermaid
+flowchart LR
+    agent --> Join
+    Join --> HTTPS
+    HTTPS --> Registry
+    Registry --> bootstrap
+```
+
+A cluster token authorizes new members. A separate random password binds a returning node to its name so another holder of the cluster token cannot silently claim it.

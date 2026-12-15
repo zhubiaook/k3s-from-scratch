@@ -71,3 +71,11 @@ Secret 加载持久化令牌或生成新令牌。Require 在分发前检查 Auth
 Load 只在缺少 bootstrap.json 时初始化。返回已有状态前，将记录的指纹与 CA PEM 的 SHA-256 比较。受保护的接口用 JSON 返回可分发的字段。
 
 上游还传输受保护的服务端引导文件。实验保留本地私钥，仅返回集群元数据。
+
+## 10-registration · 注册节点代理并验证节点身份
+
+[pkg/clientaccess/join.go](../../pkg/clientaccess/join.go) → [pkg/nodepassword/nodepassword.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/nodepassword/nodepassword.go)
+
+Join 读取 CA、保存密码并提交节点请求头。Require 检查令牌，Registry.Ensure 在锁内比对密码摘要。注册成功返回集群标识。
+
+上游可将节点凭据持久化为 Kubernetes Secret。这里注册使用本地文件，尚未创建 Kubernetes Node。

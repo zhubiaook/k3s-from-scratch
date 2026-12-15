@@ -111,3 +111,16 @@ flowchart LR
 ```
 
 每次重启重新生成集群标识会让节点悄然加入其他集群。将网络范围、CA 指纹与标识共同持久化。
+
+## 10-registration · 注册节点代理并验证节点身份
+
+
+```mermaid
+flowchart LR
+    agent --> Join
+    Join --> HTTPS
+    HTTPS --> Registry
+    Registry --> bootstrap
+```
+
+集群令牌允许新成员加入。独立随机密码将返回的节点绑定到原名称，避免其他令牌持有者直接冒用。

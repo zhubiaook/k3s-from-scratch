@@ -71,3 +71,11 @@ K3s has secure token parsing and CA hashes. The lab distributes the CA separatel
 Load initializes bootstrap.json only when absent. It compares the stored fingerprint with SHA-256 of the CA PEM before returning existing state. The protected handler encodes this public subset as JSON.
 
 Upstream also transports protected server bootstrap files. The lab keeps private keys local and returns only cluster metadata.
+
+## 10-registration · Register an agent and verify node identity
+
+[pkg/clientaccess/join.go](../../pkg/clientaccess/join.go) → [pkg/nodepassword/nodepassword.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/nodepassword/nodepassword.go)
+
+Join loads the CA, stores a password and posts the node headers. Require checks the token before Registry.Ensure compares the password digest under a lock. Successful registration returns the cluster ID.
+
+Upstream can persist node credentials in Kubernetes Secrets. Here registration uses local files and does not create a Kubernetes Node yet.
