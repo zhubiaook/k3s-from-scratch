@@ -23,3 +23,11 @@ The upstream server CLI can disable the local agent. Our coordinator always incl
 signal.NotifyContext cancels the root context. Each worker waits on Done and writes its stop event before returning. Wait joins all goroutines. A mutex serializes concurrent writes and protects the first error.
 
 Upstream centralizes signal handling in pkg/signals. Our entry point uses the standard library and owns the cancellation boundary.
+
+## 04-configuration · Verify flag, environment and file precedence
+
+[pkg/configfilearg/parser.go](../../pkg/configfilearg/parser.go) → [pkg/configfilearg/parser.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/configfilearg/parser.go)
+
+Load starts with defaults, then decodes strict YAML. urfave already resolves explicit flags over environment variables. IsSet prevents an omitted option from erasing the file value. Print exposes only named fields.
+
+Upstream converts config into arguments and supports drop-ins. This parser reads one explicit file into a typed struct.

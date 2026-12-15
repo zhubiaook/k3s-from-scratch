@@ -35,3 +35,16 @@ flowchart LR
 ```
 
 A server command now remains active until interrupted. If main returned as soon as it launched workers, they would never finish their cleanup.
+
+## 04-configuration · Verify flag, environment and file precedence
+
+
+```mermaid
+flowchart LR
+    defaults --> YAML
+    YAML --> environment
+    environment --> flags
+    flags --> validation
+```
+
+A lab can share a YAML file and give each node its own identity. Inspect the resolved values without starting any workers.

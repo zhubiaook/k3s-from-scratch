@@ -35,3 +35,16 @@ flowchart LR
 ```
 
 服务端现在持续运行直到收到中断。如果 main 启动工作协程后立即返回，它们就来不及清理资源。
+
+## 04-configuration · 验证参数、环境变量和文件的配置优先级
+
+
+```mermaid
+flowchart LR
+    defaults --> YAML
+    YAML --> environment
+    environment --> flags
+    flags --> validation
+```
+
+多台实验节点可共享一个 YAML 文件，并分别设置自己的身份。无需启动工作协程即可检查解析结果。

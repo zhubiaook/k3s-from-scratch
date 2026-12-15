@@ -23,3 +23,11 @@ StartServer 依次调用 control.Server 和 agent.Run。工作节点命令跳过
 signal.NotifyContext 取消根上下文。各协程等待 Done，记录退出事件后返回。Wait 等待所有协程结束。互斥锁保护并发写入和首个错误。
 
 上游在 pkg/signals 集中处理信号。这里由入口函数通过标准库负责取消。
+
+## 04-configuration · 验证参数、环境变量和文件的配置优先级
+
+[pkg/configfilearg/parser.go](../../pkg/configfilearg/parser.go) → [pkg/configfilearg/parser.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/configfilearg/parser.go)
+
+Load 先设置默认值并严格解析 YAML。urfave 已处理命令行覆盖环境变量的规则。IsSet 防止缺失的参数抹掉文件值。Print 仅输出指定字段。
+
+上游将配置转换成参数并支持增量配置目录。这里仅将一个显式指定的文件解析到结构体。

@@ -2,16 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**3/37** · [Cancel concurrent tasks and shut down cleanly](docs/en/stages/03-lifecycle.md)
+**4/37** · [Verify flag, environment and file precedence](docs/en/stages/04-configuration.md)
 
-Real signal handling and concurrent shutdown. Components still simulate work.
+Real configuration parsing and lifecycle. Kubernetes components are simulated.
 
 
 ```mermaid
 flowchart LR
-    SIGTERM --> NotifyContext
-    NotifyContext --> workers
-    workers --> Wait
+    defaults --> YAML
+    YAML --> environment
+    environment --> flags
+    flags --> validation
 ```
 
 
@@ -23,16 +24,16 @@ make demo
 make verify
 ```
 
-Previous · `stage-02-architecture` · Trace simulated control plane and node startup
+Previous · `stage-03-lifecycle` · Cancel concurrent tasks and shut down cleanly
 
-Next · `stage-04-configuration` · Verify flag, environment and file precedence
+Next · `stage-05-executor` · Gate startup on component readiness
 
 ## Progress at this checkout
 
 - VERIFIED · [stage-01-cli](docs/en/stages/01-cli.md) · Run server and agent commands
 - VERIFIED · [stage-02-architecture](docs/en/stages/02-architecture.md) · Trace simulated control plane and node startup
 - VERIFIED · [stage-03-lifecycle](docs/en/stages/03-lifecycle.md) · Cancel concurrent tasks and shut down cleanly
-- PLANNED · `stage-04-configuration` · Verify flag, environment and file precedence
+- VERIFIED · [stage-04-configuration](docs/en/stages/04-configuration.md) · Verify flag, environment and file precedence
 - PLANNED · `stage-05-executor` · Gate startup on component readiness
 - PLANNED · `stage-06-supervisor` · Reach the supervisor over HTTP
 - PLANNED · `stage-07-pki` · Issue and verify TLS certificates
