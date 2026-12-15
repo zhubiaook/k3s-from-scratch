@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"k3s-from-scratch/pkg/agent"
+	"k3s-from-scratch/pkg/agent/containerd"
 	"k3s-from-scratch/pkg/cluster"
 	"k3s-from-scratch/pkg/configfilearg"
 	"k3s-from-scratch/pkg/daemons/control"
@@ -101,6 +102,11 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		return err
 	}
 	runner.Commands["control=kube-scheduler"] = scheduler
+	runtime, err := containerd.Command(cfg.DataDir)
+	if err != nil {
+		return err
+	}
+	runner.Commands["node=containerd"] = runtime
 	srv := &http.Server{Handler: routes(token, state, cfg.DataDir), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()

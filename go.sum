@@ -65,6 +65,8 @@ github.com/k3s-io/kubernetes/staging/src/k8s.io/apimachinery v1.37.4-k3s1 h1:SF6
 github.com/k3s-io/kubernetes/staging/src/k8s.io/apimachinery v1.37.4-k3s1/go.mod h1:CWEUC48xsyLO5sM23iYWfCuR4a8Jw6lY6SjhaiWi5CQ=
 github.com/k3s-io/kubernetes/staging/src/k8s.io/client-go v1.37.4-k3s1 h1:MV6fsPI8w1bq5Tsb0erzUA6v71URuiY8XkZSVnnZqtw=
 github.com/k3s-io/kubernetes/staging/src/k8s.io/client-go v1.37.4-k3s1/go.mod h1:S5CUzx8nvrXk1W3Ngu2ncTqiT9WZ6roNWmXt2D97QAk=
+github.com/k3s-io/kubernetes/staging/src/k8s.io/cri-api v1.37.4-k3s1 h1:T90uz0FLK/LCRfZhkeoE8u9P1cMNNfDMo9Iozv/tFAo=
+github.com/k3s-io/kubernetes/staging/src/k8s.io/cri-api v1.37.4-k3s1/go.mod h1:ifZQP03MixyqqcBgMSikM+XpK60ci/0tkPbWbYRBrWI=
 github.com/klauspost/compress v1.20.5 h1:rJj5VjH4xQxbnLphg6eqUcDxRFCw1jpMdDY9qXlrwSs=
 github.com/klauspost/compress v1.20.5/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
 github.com/kylelemons/godebug v1.1.0 h1:RPNrshWIDI6G2gRW9EHilWtl7Z6Sb1BR0xunSBf0SNc=

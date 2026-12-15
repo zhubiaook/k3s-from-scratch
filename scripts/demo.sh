@@ -19,6 +19,8 @@ wait_for_worker() {
 server=$!
 pids=$server
 wait_for_worker "$dir/server.log"
+./bin/ctr --address "$dir/run/containerd.sock" --namespace k8s.io plugins ls | grep "io.containerd.grpc.v1.*cri.*ok"
+./bin/ctr --address "$dir/run/containerd.sock" --namespace k8s.io images ls -q
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 https://127.0.0.1:6444/readyz
 echo
 export KUBECONFIG="$dir/admin.kubeconfig"

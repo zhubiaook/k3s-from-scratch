@@ -34,6 +34,7 @@ func (p *Process) Run(ctx context.Context, name string, ready func()) error {
 	run, stop := context.WithCancel(ctx)
 	defer stop()
 	cmd := exec.CommandContext(run, binary, spec.Args...)
+	cmd.Env = append(os.Environ(), "PATH="+filepath.Dir(self)+":"+os.Getenv("PATH"))
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
 	cmd.Cancel = func() error { return cmd.Process.Signal(syscall.SIGTERM) }

@@ -83,6 +83,7 @@ require (
 	github.com/xrash/smetrics v0.0.0-20240521201337-686a1a2994c1 // indirect
 	go.etcd.io/etcd/client/v3 v3.7.4
 	google.golang.org/grpc v1.85.0
+	k8s.io/cri-api v0.37.4
 	sigs.k8s.io/yaml v1.6.0
 )
 
@@ -108,3 +109,5 @@ replace (
 	k8s.io/kms => github.com/k3s-io/kubernetes/staging/src/k8s.io/kms v1.37.4-k3s1
 	k8s.io/kube-openapi => k8s.io/kube-openapi v0.0.0-20260721132016-d427ff9ee9ad
 )
+
+replace k8s.io/cri-api => github.com/k3s-io/kubernetes/staging/src/k8s.io/cri-api v1.37.4-k3s1

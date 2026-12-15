@@ -24,3 +24,4 @@ echo "$out" | grep -qx ok
 echo "$out" | grep -qx blue
 test "$(echo "$out" | grep -Ec '^pod/lesson-[^ ]+$')" -eq 2
 test "$(echo "$out" | grep -cx classroom)" -eq 2
+echo "$out" | grep -qx "ready node=containerd"

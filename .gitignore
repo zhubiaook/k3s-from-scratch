@@ -1,2 +1,5 @@
 bin/
 .local/
+/downloads/
+/images/
+/runtime/
