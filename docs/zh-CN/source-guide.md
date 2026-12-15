@@ -31,3 +31,11 @@ signal.NotifyContext 取消根上下文。各协程等待 Done，记录退出事
 Load 先设置默认值并严格解析 YAML。urfave 已处理命令行覆盖环境变量的规则。IsSet 防止缺失的参数抹掉文件值。Print 仅输出指定字段。
 
 上游将配置转换成参数并支持增量配置目录。这里仅将一个显式指定的文件解析到结构体。
+
+## 05-executor · 按组件就绪状态控制启动顺序
+
+[pkg/daemons/executor/lifecycle.go](../../pkg/daemons/executor/lifecycle.go) → [pkg/daemons/executor/executor.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/executor/executor.go)
+
+Supervise 等待工作协程调用 ready 关闭通道。提前失败时 cancel 记录原因并解除等待。Wait 回收已启动的协程。
+
+上游为不同组件定义专门方法。这里使用小接口和有序列表，在接入真实组件前展示就绪机制。

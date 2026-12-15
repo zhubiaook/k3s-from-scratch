@@ -2,17 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**4/37** · [Verify flag, environment and file precedence](docs/en/stages/04-configuration.md)
+**5/37** · [Gate startup on component readiness](docs/en/stages/05-executor.md)
 
-Real configuration parsing and lifecycle. Kubernetes components are simulated.
+Real supervision and readiness gates. Component readiness is simulated.
 
 
 ```mermaid
 flowchart LR
-    defaults --> YAML
-    YAML --> environment
-    environment --> flags
-    flags --> validation
+    store --> API
+    API --> controllers
+    controllers --> scheduler
+    scheduler --> node
 ```
 
 
@@ -24,9 +24,9 @@ make demo
 make verify
 ```
 
-Previous · `stage-03-lifecycle` · Cancel concurrent tasks and shut down cleanly
+Previous · `stage-04-configuration` · Verify flag, environment and file precedence
 
-Next · `stage-05-executor` · Gate startup on component readiness
+Next · `stage-06-supervisor` · Reach the supervisor over HTTP
 
 ## Progress at this checkout
 
@@ -34,7 +34,7 @@ Next · `stage-05-executor` · Gate startup on component readiness
 - VERIFIED · [stage-02-architecture](docs/en/stages/02-architecture.md) · Trace simulated control plane and node startup
 - VERIFIED · [stage-03-lifecycle](docs/en/stages/03-lifecycle.md) · Cancel concurrent tasks and shut down cleanly
 - VERIFIED · [stage-04-configuration](docs/en/stages/04-configuration.md) · Verify flag, environment and file precedence
-- PLANNED · `stage-05-executor` · Gate startup on component readiness
+- VERIFIED · [stage-05-executor](docs/en/stages/05-executor.md) · Gate startup on component readiness
 - PLANNED · `stage-06-supervisor` · Reach the supervisor over HTTP
 - PLANNED · `stage-07-pki` · Issue and verify TLS certificates
 - PLANNED · `stage-08-token` · Accept valid tokens and reject invalid ones

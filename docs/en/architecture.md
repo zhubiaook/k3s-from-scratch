@@ -48,3 +48,16 @@ flowchart LR
 ```
 
 A lab can share a YAML file and give each node its own identity. Inspect the resolved values without starting any workers.
+
+## 05-executor · Gate startup on component readiness
+
+
+```mermaid
+flowchart LR
+    store --> API
+    API --> controllers
+    controllers --> scheduler
+    scheduler --> node
+```
+
+Storage must accept requests before API startup. A component can signal readiness while continuing to run.

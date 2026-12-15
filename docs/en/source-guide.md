@@ -31,3 +31,11 @@ Upstream centralizes signal handling in pkg/signals. Our entry point uses the st
 Load starts with defaults, then decodes strict YAML. urfave already resolves explicit flags over environment variables. IsSet prevents an omitted option from erasing the file value. Print exposes only named fields.
 
 Upstream converts config into arguments and supports drop-ins. This parser reads one explicit file into a typed struct.
+
+## 05-executor · Gate startup on component readiness
+
+[pkg/daemons/executor/lifecycle.go](../../pkg/daemons/executor/lifecycle.go) → [pkg/daemons/executor/executor.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/executor/executor.go)
+
+Supervise waits for each worker to close a channel via ready. On early failure cancel records a cause and releases the coordinator. Wait joins workers already started.
+
+Upstream has typed component methods. We use one narrow interface and an ordered list to expose readiness before adding real adapters.

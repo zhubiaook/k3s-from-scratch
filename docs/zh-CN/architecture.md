@@ -48,3 +48,16 @@ flowchart LR
 ```
 
 多台实验节点可共享一个 YAML 文件，并分别设置自己的身份。无需启动工作协程即可检查解析结果。
+
+## 05-executor · 按组件就绪状态控制启动顺序
+
+
+```mermaid
+flowchart LR
+    store --> API
+    API --> controllers
+    controllers --> scheduler
+    scheduler --> node
+```
+
+存储必须在 API 启动前接受请求。组件发出就绪信号后仍需继续运行。
