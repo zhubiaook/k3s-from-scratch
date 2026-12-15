@@ -77,12 +77,17 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	if err != nil {
 		return err
 	}
-	store, err := cluster.Open(ctx, filepath.Join(cfg.DataDir, "db"))
+	store, err := cluster.Open(context.WithoutCancel(ctx), filepath.Join(cfg.DataDir, "db"))
 	if err != nil {
 		return err
 	}
 	defer store.Close()
 	fmt.Fprintf(w, "datastore=%s\n", store.Endpoint)
+	api, err := control.APIServer(cfg.DataDir, store.Endpoint, ca)
+	if err != nil {
+		return err
+	}
+	runner := &executor.Process{Mock: &executor.Mock{Writer: w}, Commands: map[string]executor.Command{"control=kube-apiserver": api}}
 	srv := &http.Server{Handler: routes(token, state, cfg.DataDir), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -95,7 +100,7 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		done <- err
 		cancel()
 	}()
-	runErr := executor.Run(ctx, w, append(control.Components(), agent.Components()...))
+	runErr := executor.Supervise(ctx, runner, append(control.Components(), agent.Components()...))
 	shutdown, stop := context.WithTimeout(context.Background(), 3*time.Second)
 	defer stop()
 	if err := srv.Shutdown(shutdown); err != nil {

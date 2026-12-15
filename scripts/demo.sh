@@ -9,8 +9,9 @@ trap cleanup EXIT
 wait_for_worker() {
     tries=0
     until grep -q 'mock node=kube-proxy' "$1"; do
+        kill -0 "$server" || exit 1
         tries=$((tries+1))
-        [ "$tries" -lt 150 ] || { cat "$1"; exit 1; }
+        [ "$tries" -lt 2000 ] || { cat "$1"; exit 1; }
         sleep .05
     done
 }
@@ -18,6 +19,8 @@ wait_for_worker() {
 server=$!
 pids=$server
 wait_for_worker "$dir/server.log"
+curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 https://127.0.0.1:6444/readyz
+echo
 url=$(sed -n "s/^supervisor=//p" "$dir/server.log")
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 "$url/ping"
 status=$(curl --cacert "$dir/tls/ca.crt" -sS --max-time 5 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid' "$url/v1-k3s/config")

@@ -5,7 +5,7 @@ out=$(sh scripts/demo.sh)
 printf '%s\n' "$out"
 echo "$out" | grep -q 'role=server'
 echo "$out" | grep -q 'role=agent'
-echo "$out" | grep -q 'mock control=kube-apiserver'
+echo "$out" | grep -q 'ready control=kube-apiserver'
 echo "$out" | grep -q 'mock node=kubelet'
 worker=$(echo "$out" | sed -n '/^role=agent/,$p')
 case "$worker" in *control=*) exit 1;; esac
@@ -20,3 +20,4 @@ echo "$out" | grep -q "^datastore=http:"
 if ./bin/k3s server --token hidden --print-config | grep -q hidden; then exit 1; fi
 echo "$out" | grep -q clusterID
 echo "$out" | grep -q "^registered=blue cluster="
+echo "$out" | grep -qx ok
