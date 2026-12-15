@@ -2,16 +2,17 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**6/37** · [请求集群管理服务的 HTTP 接口](docs/zh-CN/stages/06-supervisor.md)
+**7/37** · [签发并验证 TLS 证书](docs/zh-CN/stages/07-pki.md)
 
-真实 HTTP 监听和路由，控制平面和节点组件仍是模拟。演示需要 curl。
+真实 TLS 与 HTTP，Kubernetes 组件仍为模拟。演示用 curl 和独立的临时 CA。
 
 
 ```mermaid
 flowchart LR
-    client --> listener
-    listener --> ServeMux
-    ServeMux --> ping
+    CA --> certificate
+    certificate --> supervisor
+    CA --> curl
+    curl --> supervisor
 ```
 
 
@@ -23,9 +24,9 @@ make demo
 make verify
 ```
 
-上一阶段 · `stage-05-executor` · 按组件就绪状态控制启动顺序
+上一阶段 · `stage-06-supervisor` · 请求集群管理服务的 HTTP 接口
 
-下一阶段 · `stage-07-pki` · 签发并验证 TLS 证书
+下一阶段 · `stage-08-token` · 接受有效令牌并拒绝无效令牌
 
 ## 当前分支的进度
 
@@ -35,7 +36,7 @@ make verify
 - VERIFIED · [stage-04-configuration](docs/zh-CN/stages/04-configuration.md) · 验证参数、环境变量和文件的配置优先级
 - VERIFIED · [stage-05-executor](docs/zh-CN/stages/05-executor.md) · 按组件就绪状态控制启动顺序
 - VERIFIED · [stage-06-supervisor](docs/zh-CN/stages/06-supervisor.md) · 请求集群管理服务的 HTTP 接口
-- PLANNED · `stage-07-pki` · 签发并验证 TLS 证书
+- VERIFIED · [stage-07-pki](docs/zh-CN/stages/07-pki.md) · 签发并验证 TLS 证书
 - PLANNED · `stage-08-token` · 接受有效令牌并拒绝无效令牌
 - PLANNED · `stage-09-bootstrap` · 初始化并重新加载集群引导数据
 - PLANNED · `stage-10-registration` · 注册节点代理并验证节点身份

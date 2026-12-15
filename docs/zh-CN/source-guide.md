@@ -47,3 +47,11 @@ Supervise 等待工作协程调用 ready 关闭通道。提前失败时 cancel �
 StartServer 在启动工作协程前绑定端口。Serve 在协程中通过 done 报告结果。组件退出后 Shutdown 等待请求完成。
 
 上游通过更长的处理链分发引导和 Kubernetes 流量。这里默认只在回环地址提供 HTTP 探针。
+
+## 07-pki · 签发并验证 TLS 证书
+
+[pkg/daemons/control/deps/cert.go](../../pkg/daemons/control/deps/cert.go) → [pkg/daemons/control/deps/deps.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/control/deps/deps.go)
+
+LoadCA 在数据目录中创建或重载 ECDSA 密钥对。Server 填写 DNS 与 IP 备用名称。StartServer 用 tls.NewListener 包装套接字。演示只将 CA 公共证书交给 curl。
+
+上游维护多个 CA 与组件身份。本阶段用一个实验 CA，每次启动重新签发服务证书。

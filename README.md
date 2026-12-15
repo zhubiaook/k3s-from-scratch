@@ -2,16 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**6/37** · [Reach the supervisor over HTTP](docs/en/stages/06-supervisor.md)
+**7/37** · [Issue and verify TLS certificates](docs/en/stages/07-pki.md)
 
-Real HTTP listener and routing. Control plane and workers are simulated. Install curl for the demo.
+Real TLS and HTTP. Simulated Kubernetes components. The demo uses curl and an isolated temporary CA.
 
 
 ```mermaid
 flowchart LR
-    client --> listener
-    listener --> ServeMux
-    ServeMux --> ping
+    CA --> certificate
+    certificate --> supervisor
+    CA --> curl
+    curl --> supervisor
 ```
 
 
@@ -23,9 +24,9 @@ make demo
 make verify
 ```
 
-Previous · `stage-05-executor` · Gate startup on component readiness
+Previous · `stage-06-supervisor` · Reach the supervisor over HTTP
 
-Next · `stage-07-pki` · Issue and verify TLS certificates
+Next · `stage-08-token` · Accept valid tokens and reject invalid ones
 
 ## Progress at this checkout
 
@@ -35,7 +36,7 @@ Next · `stage-07-pki` · Issue and verify TLS certificates
 - VERIFIED · [stage-04-configuration](docs/en/stages/04-configuration.md) · Verify flag, environment and file precedence
 - VERIFIED · [stage-05-executor](docs/en/stages/05-executor.md) · Gate startup on component readiness
 - VERIFIED · [stage-06-supervisor](docs/en/stages/06-supervisor.md) · Reach the supervisor over HTTP
-- PLANNED · `stage-07-pki` · Issue and verify TLS certificates
+- VERIFIED · [stage-07-pki](docs/en/stages/07-pki.md) · Issue and verify TLS certificates
 - PLANNED · `stage-08-token` · Accept valid tokens and reject invalid ones
 - PLANNED · `stage-09-bootstrap` · Initialize and reload cluster bootstrap data
 - PLANNED · `stage-10-registration` · Register an agent and verify node identity

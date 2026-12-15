@@ -73,3 +73,16 @@ flowchart LR
 ```
 
 节点需要一个可实际访问的地址。用简单的 HTTP 路由先检查连通性，再处理凭据。
+
+## 07-pki · 签发并验证 TLS 证书
+
+
+```mermaid
+flowchart LR
+    CA --> certificate
+    certificate --> supervisor
+    CA --> curl
+    curl --> supervisor
+```
+
+仅靠管理服务地址无法确定身份。客户端需要信任签发者，证书还必须覆盖所访问的主机。

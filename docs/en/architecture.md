@@ -73,3 +73,16 @@ flowchart LR
 ```
 
 A worker needs an address it can actually contact. A small HTTP route lets us check reachability before handling credentials.
+
+## 07-pki · Issue and verify TLS certificates
+
+
+```mermaid
+flowchart LR
+    CA --> certificate
+    certificate --> supervisor
+    CA --> curl
+    curl --> supervisor
+```
+
+A supervisor address alone cannot establish identity. The client needs a trusted issuer and the certificate must name the host it contacted.

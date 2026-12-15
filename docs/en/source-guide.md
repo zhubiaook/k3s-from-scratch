@@ -47,3 +47,11 @@ Upstream has typed component methods. We use one narrow interface and an ordered
 StartServer binds the socket before launching workers. Serve runs in a goroutine and reports its result through done. Shutdown drains pending requests when workers stop.
 
 Upstream routes bootstrap and Kubernetes traffic through a larger handler chain. This listener serves a plain HTTP probe on loopback by default.
+
+## 07-pki · Issue and verify TLS certificates
+
+[pkg/daemons/control/deps/cert.go](../../pkg/daemons/control/deps/cert.go) → [pkg/daemons/control/deps/deps.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/control/deps/deps.go)
+
+LoadCA creates or reloads an ECDSA key pair in the data directory. Server fills DNS and IP subject alternative names. StartServer wraps its socket with tls.NewListener. The demo passes only the public CA certificate to curl.
+
+Upstream provisions multiple authorities and component identities. This lesson uses a single lab authority and issues a fresh serving certificate at startup.
