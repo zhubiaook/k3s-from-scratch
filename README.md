@@ -2,17 +2,16 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**7/37** · [Issue and verify TLS certificates](docs/en/stages/07-pki.md)
+**8/37** · [Accept valid tokens and reject invalid ones](docs/en/stages/08-token.md)
 
-Real TLS and HTTP. Simulated Kubernetes components. The demo uses curl and an isolated temporary CA.
+Real HTTPS and token checks. Cluster processes remain simulated.
 
 
 ```mermaid
 flowchart LR
-    CA --> certificate
-    certificate --> supervisor
-    CA --> curl
-    curl --> supervisor
+    agent --> TLS
+    TLS --> Require
+    Require --> config
 ```
 
 
@@ -24,9 +23,9 @@ make demo
 make verify
 ```
 
-Previous · `stage-06-supervisor` · Reach the supervisor over HTTP
+Previous · `stage-07-pki` · Issue and verify TLS certificates
 
-Next · `stage-08-token` · Accept valid tokens and reject invalid ones
+Next · `stage-09-bootstrap` · Initialize and reload cluster bootstrap data
 
 ## Progress at this checkout
 
@@ -37,7 +36,7 @@ Next · `stage-08-token` · Accept valid tokens and reject invalid ones
 - VERIFIED · [stage-05-executor](docs/en/stages/05-executor.md) · Gate startup on component readiness
 - VERIFIED · [stage-06-supervisor](docs/en/stages/06-supervisor.md) · Reach the supervisor over HTTP
 - VERIFIED · [stage-07-pki](docs/en/stages/07-pki.md) · Issue and verify TLS certificates
-- PLANNED · `stage-08-token` · Accept valid tokens and reject invalid ones
+- VERIFIED · [stage-08-token](docs/en/stages/08-token.md) · Accept valid tokens and reject invalid ones
 - PLANNED · `stage-09-bootstrap` · Initialize and reload cluster bootstrap data
 - PLANNED · `stage-10-registration` · Register an agent and verify node identity
 - PLANNED · `stage-11-datastore` · Persist data with Kine and SQLite across restarts

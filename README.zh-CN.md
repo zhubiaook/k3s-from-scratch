@@ -2,17 +2,16 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**7/37** · [签发并验证 TLS 证书](docs/zh-CN/stages/07-pki.md)
+**8/37** · [接受有效令牌并拒绝无效令牌](docs/zh-CN/stages/08-token.md)
 
-真实 TLS 与 HTTP，Kubernetes 组件仍为模拟。演示用 curl 和独立的临时 CA。
+HTTPS 和令牌校验已实现，集群进程仍为模拟。
 
 
 ```mermaid
 flowchart LR
-    CA --> certificate
-    certificate --> supervisor
-    CA --> curl
-    curl --> supervisor
+    agent --> TLS
+    TLS --> Require
+    Require --> config
 ```
 
 
@@ -24,9 +23,9 @@ make demo
 make verify
 ```
 
-上一阶段 · `stage-06-supervisor` · 请求集群管理服务的 HTTP 接口
+上一阶段 · `stage-07-pki` · 签发并验证 TLS 证书
 
-下一阶段 · `stage-08-token` · 接受有效令牌并拒绝无效令牌
+下一阶段 · `stage-09-bootstrap` · 初始化并重新加载集群引导数据
 
 ## 当前分支的进度
 
@@ -37,7 +36,7 @@ make verify
 - VERIFIED · [stage-05-executor](docs/zh-CN/stages/05-executor.md) · 按组件就绪状态控制启动顺序
 - VERIFIED · [stage-06-supervisor](docs/zh-CN/stages/06-supervisor.md) · 请求集群管理服务的 HTTP 接口
 - VERIFIED · [stage-07-pki](docs/zh-CN/stages/07-pki.md) · 签发并验证 TLS 证书
-- PLANNED · `stage-08-token` · 接受有效令牌并拒绝无效令牌
+- VERIFIED · [stage-08-token](docs/zh-CN/stages/08-token.md) · 接受有效令牌并拒绝无效令牌
 - PLANNED · `stage-09-bootstrap` · 初始化并重新加载集群引导数据
 - PLANNED · `stage-10-registration` · 注册节点代理并验证节点身份
 - PLANNED · `stage-11-datastore` · 用 Kine 和 SQLite 验证重启后数据仍在

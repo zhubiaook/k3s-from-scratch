@@ -55,3 +55,11 @@ Upstream routes bootstrap and Kubernetes traffic through a larger handler chain.
 LoadCA creates or reloads an ECDSA key pair in the data directory. Server fills DNS and IP subject alternative names. StartServer wraps its socket with tls.NewListener. The demo passes only the public CA certificate to curl.
 
 Upstream provisions multiple authorities and component identities. This lesson uses a single lab authority and issues a fresh serving certificate at startup.
+
+## 08-token · Accept valid tokens and reject invalid ones
+
+[pkg/clientaccess/token.go](../../pkg/clientaccess/token.go) → [pkg/clientaccess/token.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/clientaccess/token.go)
+
+Secret loads the persisted token or generates one. Require checks the Authorization header before dispatch. The demo trusts the public CA explicitly.
+
+K3s has secure token parsing and CA hashes. The lab distributes the CA separately and uses a simple bearer secret.

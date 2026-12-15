@@ -55,3 +55,11 @@ StartServer 在启动工作协程前绑定端口。Serve 在协程中通过 done
 LoadCA 在数据目录中创建或重载 ECDSA 密钥对。Server 填写 DNS 与 IP 备用名称。StartServer 用 tls.NewListener 包装套接字。演示只将 CA 公共证书交给 curl。
 
 上游维护多个 CA 与组件身份。本阶段用一个实验 CA，每次启动重新签发服务证书。
+
+## 08-token · 接受有效令牌并拒绝无效令牌
+
+[pkg/clientaccess/token.go](../../pkg/clientaccess/token.go) → [pkg/clientaccess/token.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/clientaccess/token.go)
+
+Secret 加载持久化令牌或生成新令牌。Require 在分发前检查 Authorization 头。演示显式信任公共 CA。
+
+上游支持安全令牌解析和 CA 哈希。实验单独分发 CA 并使用简化的 Bearer 密钥。

@@ -86,3 +86,15 @@ flowchart LR
 ```
 
 仅靠管理服务地址无法确定身份。客户端需要信任签发者，证书还必须覆盖所访问的主机。
+
+## 08-token · 接受有效令牌并拒绝无效令牌
+
+
+```mermaid
+flowchart LR
+    agent --> TLS
+    TLS --> Require
+    Require --> config
+```
+
+TLS 识别服务端，服务端也需要判断客户端是否有权请求集群配置。

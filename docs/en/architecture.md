@@ -86,3 +86,15 @@ flowchart LR
 ```
 
 A supervisor address alone cannot establish identity. The client needs a trusted issuer and the certificate must name the host it contacted.
+
+## 08-token · Accept valid tokens and reject invalid ones
+
+
+```mermaid
+flowchart LR
+    agent --> TLS
+    TLS --> Require
+    Require --> config
+```
+
+TLS identifies the server. The server also needs evidence that the client may request cluster configuration.
