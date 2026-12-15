@@ -159,3 +159,11 @@ tools/flanneld 通过 Kubernetes 子网管理器注册真实 VXLAN 后端。Comm
 Proxy 创建 system:kube-proxy 客户端，选择 iptables 并等待本地健康检查。演示暴露带标签的 Pod。EndpointSlice 与内核规则异步更新，curl 会短暂重试。
 
 上游支持自定义代理参数。这里固定使用 iptables 并禁用自动调整连接跟踪参数。
+
+## 21-single-node · 以子进程运行 Kubernetes 组件，在单节点集群部署并访问应用
+
+[pkg/server/server.go](../../pkg/server/server.go) → [pkg/server/server.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/server/server.go)
+
+StartServer 构造完整命令表，执行器现在拒绝缺失组件。scripts/demo.sh 验证 Pod 和 Service 后创建两个副本，删除一个 Pod，等待恢复两个就绪副本，再缩容到一个。
+
+上游通常在进程内运行 Kubernetes 命令。本分支保留独立子进程以供观察和后续对比。

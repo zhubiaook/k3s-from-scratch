@@ -257,3 +257,20 @@ flowchart LR
 ```
 
 Pod 沙箱被替换时地址可能变化。Service 提供固定入口，由 kube-proxy 更新转发规则。
+
+## 21-single-node · 以子进程运行 Kubernetes 组件，在单节点集群部署并访问应用
+
+
+```mermaid
+flowchart LR
+    Kine --> API
+    API --> controllers
+    controllers --> scheduler
+    scheduler --> kubelet
+    kubelet --> containerd
+    Flannel --> CNI
+    Service --> proxy
+    proxy --> nginx
+```
+
+首次请求成功尚未验证调谐。实验保持 Service 地址不变，替换一个副本，再调整期望副本数。

@@ -2,18 +2,21 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**20/37** · [通过 Service 访问工作负载](docs/zh-CN/stages/20-kube-proxy.md)
+**21/37** · [以子进程运行 Kubernetes 组件，在单节点集群部署并访问应用](docs/zh-CN/stages/21-single-node.md)
 
-Linux 服务端使用真实 kube-proxy 转发 Service。第二个节点代理只演示注册。
+单 Linux 节点使用真实 Kubernetes 子进程。独立节点代理仅注册。默认路径已无模拟组件。
 
 
 ```mermaid
 flowchart LR
-    client --> ClusterIP
-    ClusterIP --> iptables
-    iptables --> Pod
-    EndpointSlice --> proxy
-    proxy --> iptables
+    Kine --> API
+    API --> controllers
+    controllers --> scheduler
+    scheduler --> kubelet
+    kubelet --> containerd
+    Flannel --> CNI
+    Service --> proxy
+    proxy --> nginx
 ```
 
 
@@ -27,9 +30,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-上一阶段 · `stage-19-flannel` · 检查 Flannel 子网分配和路由
+上一阶段 · `stage-20-kube-proxy` · 通过 Service 访问工作负载
 
-下一阶段 · `stage-21-single-node` · 以子进程运行 Kubernetes 组件，在单节点集群部署并访问应用
+下一阶段 · `stage-21a-embedded-executor` · 用进程内嵌入的 Kubernetes 命令运行相同工作负载，与第 21 阶段对比结果
 
 ## 当前分支的进度
 
@@ -53,7 +56,7 @@ make verify
 - VERIFIED · [stage-18-cni](docs/zh-CN/stages/18-cni.md) · 将 Pod 接入本地网络
 - VERIFIED · [stage-19-flannel](docs/zh-CN/stages/19-flannel.md) · 检查 Flannel 子网分配和路由
 - VERIFIED · [stage-20-kube-proxy](docs/zh-CN/stages/20-kube-proxy.md) · 通过 Service 访问工作负载
-- PLANNED · `stage-21-single-node` · 以子进程运行 Kubernetes 组件，在单节点集群部署并访问应用
+- VERIFIED · [stage-21-single-node](docs/zh-CN/stages/21-single-node.md) · 以子进程运行 Kubernetes 组件，在单节点集群部署并访问应用
 - PLANNED · `stage-21a-embedded-executor` · 用进程内嵌入的 Kubernetes 命令运行相同工作负载，与第 21 阶段对比结果
 - PLANNED · `stage-22-load-balancer` · 观察节点代理切换服务端地址
 - PLANNED · `stage-23-tunnel` · 验证服务端与节点代理之间的反向隧道

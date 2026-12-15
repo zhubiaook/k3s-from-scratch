@@ -159,3 +159,11 @@ Upstream embeds several backends. This helper imports only VXLAN and uses a lab 
 Proxy creates a system:kube-proxy client, selects iptables and waits for local health. The demo exposes a labeled Pod. EndpointSlice updates and kernel rule updates are asynchronous, so curl retries briefly.
 
 Upstream supports configurable proxy flags. This lab fixes the iptables mode and disables automatic conntrack tuning.
+
+## 21-single-node · Run Kubernetes as child processes and reach an application on one node
+
+[pkg/server/server.go](../../pkg/server/server.go) → [pkg/server/server.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/server/server.go)
+
+StartServer constructs the complete command map. The executor now rejects missing components. scripts/demo.sh verifies Pod and Service access, creates a two-replica Deployment, deletes one Pod, waits for two ready replicas, then scales to one.
+
+The upstream server normally runs Kubernetes commands in process. This branch intentionally keeps distinct child processes for inspection and later comparison.

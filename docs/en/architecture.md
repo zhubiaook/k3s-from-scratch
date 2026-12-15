@@ -257,3 +257,20 @@ flowchart LR
 ```
 
 A Pod address changes when its sandbox is replaced. A Service gives the client one destination while kube-proxy updates forwarding rules.
+
+## 21-single-node · Run Kubernetes as child processes and reach an application on one node
+
+
+```mermaid
+flowchart LR
+    Kine --> API
+    API --> controllers
+    controllers --> scheduler
+    scheduler --> kubelet
+    kubelet --> containerd
+    Flannel --> CNI
+    Service --> proxy
+    proxy --> nginx
+```
+
+A successful first response does not demonstrate reconciliation. This lab replaces a replica while keeping the same Service, then changes the desired replica count.

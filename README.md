@@ -2,18 +2,21 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**20/37** · [Reach a workload through a Service](docs/en/stages/20-kube-proxy.md)
+**21/37** · [Run Kubernetes as child processes and reach an application on one node](docs/en/stages/21-single-node.md)
 
-Real Service forwarding through kube-proxy on the Linux server. The second agent demonstrates registration only.
+Single Linux node with real Kubernetes child processes. The separate agent only registers. No simulated components on the default path.
 
 
 ```mermaid
 flowchart LR
-    client --> ClusterIP
-    ClusterIP --> iptables
-    iptables --> Pod
-    EndpointSlice --> proxy
-    proxy --> iptables
+    Kine --> API
+    API --> controllers
+    controllers --> scheduler
+    scheduler --> kubelet
+    kubelet --> containerd
+    Flannel --> CNI
+    Service --> proxy
+    proxy --> nginx
 ```
 
 
@@ -27,9 +30,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-Previous · `stage-19-flannel` · Inspect Flannel subnet allocation and routes
+Previous · `stage-20-kube-proxy` · Reach a workload through a Service
 
-Next · `stage-21-single-node` · Run Kubernetes as child processes and reach an application on one node
+Next · `stage-21a-embedded-executor` · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
 
 ## Progress at this checkout
 
@@ -53,7 +56,7 @@ Next · `stage-21-single-node` · Run Kubernetes as child processes and reach an
 - VERIFIED · [stage-18-cni](docs/en/stages/18-cni.md) · Connect a Pod to a local network
 - VERIFIED · [stage-19-flannel](docs/en/stages/19-flannel.md) · Inspect Flannel subnet allocation and routes
 - VERIFIED · [stage-20-kube-proxy](docs/en/stages/20-kube-proxy.md) · Reach a workload through a Service
-- PLANNED · `stage-21-single-node` · Run Kubernetes as child processes and reach an application on one node
+- VERIFIED · [stage-21-single-node](docs/en/stages/21-single-node.md) · Run Kubernetes as child processes and reach an application on one node
 - PLANNED · `stage-21a-embedded-executor` · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
 - PLANNED · `stage-22-load-balancer` · Observe agent endpoint failover
 - PLANNED · `stage-23-tunnel` · Verify a reverse tunnel between server and agent
