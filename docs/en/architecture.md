@@ -203,3 +203,16 @@ flowchart LR
 ```
 
 A real runtime needs Linux namespaces and cgroups. Use a dedicated Ubuntu 24.04 AMD64 host with SSH, apt, systemd and root access. Substitute its address below. Install Skopeo on your development machine.
+
+## 17-kubelet · Register a node and start a host-network Pod
+
+
+```mermaid
+flowchart LR
+    API --> kubelet
+    kubelet --> CRI
+    CRI --> containerd
+    containerd --> witness
+```
+
+Complete the image cache steps in the README first. We need to distinguish a real container from a scheduler binding. A host-network Pod can run before a CNI network is configured.

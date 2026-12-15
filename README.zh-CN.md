@@ -2,17 +2,17 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**16/37** · [通过 CRI 检查运行中的 containerd](docs/zh-CN/stages/16-containerd.md)
+**17/37** · [注册节点并启动使用宿主机网络的 Pod](docs/zh-CN/stages/17-kubelet.md)
 
-Linux 阶段。服务端使用真实 containerd 与 CRI。kubelet、代理及独立工作节点组件仍为模拟。远程准备步骤见本阶段教程。
+服务端运行真实 Linux kubelet 和宿主机网络工作负载。独立节点进程与 kube-proxy 仍为模拟。请使用专用 Ubuntu 实验机。
 
 
 ```mermaid
 flowchart LR
-    K3s --> containerd
-    containerd --> CRI
-    archives --> ctr
-    ctr --> containerd
+    API --> kubelet
+    kubelet --> CRI
+    CRI --> containerd
+    containerd --> witness
 ```
 
 
@@ -26,9 +26,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-上一阶段 · `stage-15-scheduler` · 用测试节点观察调度决策
+上一阶段 · `stage-16-containerd` · 通过 CRI 检查运行中的 containerd
 
-下一阶段 · `stage-17-kubelet` · 注册节点并启动使用宿主机网络的 Pod
+下一阶段 · `stage-18-cni` · 将 Pod 接入本地网络
 
 ## 当前分支的进度
 
@@ -48,7 +48,7 @@ make verify
 - VERIFIED · [stage-14-controller-manager](docs/zh-CN/stages/14-controller-manager.md) · 观察控制器协调副本数
 - VERIFIED · [stage-15-scheduler](docs/zh-CN/stages/15-scheduler.md) · 用测试节点观察调度决策
 - VERIFIED · [stage-16-containerd](docs/zh-CN/stages/16-containerd.md) · 通过 CRI 检查运行中的 containerd
-- PLANNED · `stage-17-kubelet` · 注册节点并启动使用宿主机网络的 Pod
+- VERIFIED · [stage-17-kubelet](docs/zh-CN/stages/17-kubelet.md) · 注册节点并启动使用宿主机网络的 Pod
 - PLANNED · `stage-18-cni` · 将 Pod 接入本地网络
 - PLANNED · `stage-19-flannel` · 检查 Flannel 子网分配和路由
 - PLANNED · `stage-20-kube-proxy` · 通过 Service 访问工作负载

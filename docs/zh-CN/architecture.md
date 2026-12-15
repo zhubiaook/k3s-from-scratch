@@ -203,3 +203,16 @@ flowchart LR
 ```
 
 真实运行时依赖 Linux 命名空间和控制组。准备独立的 Ubuntu 24.04 AMD64 主机，具备 SSH、apt、systemd 和 root 权限。替换下方地址，并在开发机安装 Skopeo。
+
+## 17-kubelet · 注册节点并启动使用宿主机网络的 Pod
+
+
+```mermaid
+flowchart LR
+    API --> kubelet
+    kubelet --> CRI
+    CRI --> containerd
+    containerd --> witness
+```
+
+先完成 README 的镜像缓存步骤。要区分调度绑定与真实容器，可在配置 CNI 前运行一个使用宿主机网络的 Pod。

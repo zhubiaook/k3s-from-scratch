@@ -127,3 +127,11 @@ The upstream scheduler is embedded. This command runs separately with leader ele
 Command writes containerd v3 settings under the data directory. Version calls CRI over a Unix socket before ctr imports archives into k8s.io. The remote host needs no Docker Hub connection. lab-setup builds on the development host and extracts Ubuntu packages under /opt/k3s-from-scratch.
 
 Upstream manages runtime templates and image watchers. Here a startup import and Ubuntu containerd 2.x provide the same lab boundary.
+
+## 17-kubelet · Register a node and start a host-network Pod
+
+[pkg/daemons/agent/agent.go](../../pkg/daemons/agent/agent.go) → [pkg/daemons/agent/agent.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/agent/agent.go)
+
+Kubelet writes a system:node identity and a configuration pointing to the local CRI socket. Both runtime and kubelet use systemd cgroups. The Pod directly names local, skips token mounts and runs sleep with imagePullPolicy Never.
+
+Upstream assembles a larger kubelet configuration. Here we keep the runtime socket, identity, serving address and lab directories explicit.

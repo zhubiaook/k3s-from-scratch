@@ -2,17 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**16/37** · [Inspect the running container runtime through CRI](docs/en/stages/16-containerd.md)
+**17/37** · [Register a node and start a host-network Pod](docs/en/stages/17-kubelet.md)
 
-Linux stage. Real containerd and CRI on the server. Kubelet, proxy and standalone worker components are simulated. Follow the linked lesson for remote setup.
+Real Linux kubelet on the server and a host-network workload. Standalone node processes and kube-proxy remain simulated. Use a dedicated Ubuntu lab.
 
 
 ```mermaid
 flowchart LR
-    K3s --> containerd
-    containerd --> CRI
-    archives --> ctr
-    ctr --> containerd
+    API --> kubelet
+    kubelet --> CRI
+    CRI --> containerd
+    containerd --> witness
 ```
 
 
@@ -26,9 +26,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-Previous · `stage-15-scheduler` · Trace a scheduling decision with a test node
+Previous · `stage-16-containerd` · Inspect the running container runtime through CRI
 
-Next · `stage-17-kubelet` · Register a node and start a host-network Pod
+Next · `stage-18-cni` · Connect a Pod to a local network
 
 ## Progress at this checkout
 
@@ -48,7 +48,7 @@ Next · `stage-17-kubelet` · Register a node and start a host-network Pod
 - VERIFIED · [stage-14-controller-manager](docs/en/stages/14-controller-manager.md) · Observe a controller reconcile replicas
 - VERIFIED · [stage-15-scheduler](docs/en/stages/15-scheduler.md) · Trace a scheduling decision with a test node
 - VERIFIED · [stage-16-containerd](docs/en/stages/16-containerd.md) · Inspect the running container runtime through CRI
-- PLANNED · `stage-17-kubelet` · Register a node and start a host-network Pod
+- VERIFIED · [stage-17-kubelet](docs/en/stages/17-kubelet.md) · Register a node and start a host-network Pod
 - PLANNED · `stage-18-cni` · Connect a Pod to a local network
 - PLANNED · `stage-19-flannel` · Inspect Flannel subnet allocation and routes
 - PLANNED · `stage-20-kube-proxy` · Reach a workload through a Service
