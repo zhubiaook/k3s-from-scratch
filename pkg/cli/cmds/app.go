@@ -15,8 +15,17 @@ func NewApp(server, agent cli.ActionFunc) *cli.App {
 	return &cli.App{
 		Name: "k3s", Usage: usage[0], HideVersion: true,
 		Commands: []*cli.Command{
-			{Name: "server", Usage: usage[1], Action: server},
-			{Name: "agent", Usage: usage[2], Action: agent},
+			{Name: "server", Usage: usage[1], Flags: flags(usage), Action: server},
+			{Name: "agent", Usage: usage[2], Flags: flags(usage), Action: agent},
 		},
+	}
+}
+
+func flags(usage []string) []cli.Flag {
+	return []cli.Flag{
+		&cli.StringFlag{Name: "config", EnvVars: []string{"K3S_CONFIG_FILE"}, Usage: usage[3]},
+		&cli.StringFlag{Name: "node-name", EnvVars: []string{"K3S_NODE_NAME"}, Usage: usage[4]},
+		&cli.StringFlag{Name: "data-dir", EnvVars: []string{"K3S_DATA_DIR"}, Usage: usage[5]},
+		&cli.BoolFlag{Name: "print-config", Usage: usage[6]},
 	}
 }

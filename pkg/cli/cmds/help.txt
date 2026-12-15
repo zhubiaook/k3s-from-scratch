@@ -1,3 +1,7 @@
 Explore cluster startup / 探索集群启动过程
 Start the control plane and local agent / 启动控制平面与本地节点代理
 Start a worker / 启动工作节点
+Read a YAML file / 读取 YAML 配置
+Node name / 节点名
+State directory / 数据目录
+Print effective settings and exit / 显示最终配置并退出

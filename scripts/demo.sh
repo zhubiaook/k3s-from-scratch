@@ -20,3 +20,5 @@ for role in server agent; do
     pid=
     cat "$dir/$role"
 done
+printf 'node-name: from-file\n' > "$dir/config.yaml"
+K3S_NODE_NAME=from-env ./bin/k3s agent --config "$dir/config.yaml" --node-name from-cli --print-config
