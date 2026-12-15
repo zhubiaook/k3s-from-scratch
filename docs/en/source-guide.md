@@ -63,3 +63,11 @@ Upstream provisions multiple authorities and component identities. This lesson u
 Secret loads the persisted token or generates one. Require checks the Authorization header before dispatch. The demo trusts the public CA explicitly.
 
 K3s has secure token parsing and CA hashes. The lab distributes the CA separately and uses a simple bearer secret.
+
+## 09-bootstrap · Initialize and reload cluster bootstrap data
+
+[pkg/bootstrap/bootstrap.go](../../pkg/bootstrap/bootstrap.go) → [pkg/bootstrap/bootstrap.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/bootstrap/bootstrap.go)
+
+Load initializes bootstrap.json only when absent. It compares the stored fingerprint with SHA-256 of the CA PEM before returning existing state. The protected handler encodes this public subset as JSON.
+
+Upstream also transports protected server bootstrap files. The lab keeps private keys local and returns only cluster metadata.

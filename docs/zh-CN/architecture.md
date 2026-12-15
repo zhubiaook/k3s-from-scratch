@@ -98,3 +98,16 @@ flowchart LR
 ```
 
 TLS 识别服务端，服务端也需要判断客户端是否有权请求集群配置。
+
+## 09-bootstrap · 初始化并重新加载集群引导数据
+
+
+```mermaid
+flowchart LR
+    CA --> Load
+    Load --> disk
+    Load --> config
+    config --> agent
+```
+
+每次重启重新生成集群标识会让节点悄然加入其他集群。将网络范围、CA 指纹与标识共同持久化。

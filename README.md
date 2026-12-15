@@ -2,16 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**8/37** · [Accept valid tokens and reject invalid ones](docs/en/stages/08-token.md)
+**9/37** · [Initialize and reload cluster bootstrap data](docs/en/stages/09-bootstrap.md)
 
-Real HTTPS and token checks. Cluster processes remain simulated.
+Real cluster metadata and restart checks. Kubernetes components remain simulated.
 
 
 ```mermaid
 flowchart LR
-    agent --> TLS
-    TLS --> Require
-    Require --> config
+    CA --> Load
+    Load --> disk
+    Load --> config
+    config --> agent
 ```
 
 
@@ -23,9 +24,9 @@ make demo
 make verify
 ```
 
-Previous · `stage-07-pki` · Issue and verify TLS certificates
+Previous · `stage-08-token` · Accept valid tokens and reject invalid ones
 
-Next · `stage-09-bootstrap` · Initialize and reload cluster bootstrap data
+Next · `stage-10-registration` · Register an agent and verify node identity
 
 ## Progress at this checkout
 
@@ -37,7 +38,7 @@ Next · `stage-09-bootstrap` · Initialize and reload cluster bootstrap data
 - VERIFIED · [stage-06-supervisor](docs/en/stages/06-supervisor.md) · Reach the supervisor over HTTP
 - VERIFIED · [stage-07-pki](docs/en/stages/07-pki.md) · Issue and verify TLS certificates
 - VERIFIED · [stage-08-token](docs/en/stages/08-token.md) · Accept valid tokens and reject invalid ones
-- PLANNED · `stage-09-bootstrap` · Initialize and reload cluster bootstrap data
+- VERIFIED · [stage-09-bootstrap](docs/en/stages/09-bootstrap.md) · Initialize and reload cluster bootstrap data
 - PLANNED · `stage-10-registration` · Register an agent and verify node identity
 - PLANNED · `stage-11-datastore` · Persist data with Kine and SQLite across restarts
 - PLANNED · `stage-12-apiserver` · Start a real Kubernetes API server and check readiness

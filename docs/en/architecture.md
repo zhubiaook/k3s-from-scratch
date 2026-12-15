@@ -98,3 +98,16 @@ flowchart LR
 ```
 
 TLS identifies the server. The server also needs evidence that the client may request cluster configuration.
+
+## 09-bootstrap · Initialize and reload cluster bootstrap data
+
+
+```mermaid
+flowchart LR
+    CA --> Load
+    Load --> disk
+    Load --> config
+    config --> agent
+```
+
+If each restart generated a new cluster ID, a worker could silently join a different cluster. Persist the network ranges and authority fingerprint with that ID.

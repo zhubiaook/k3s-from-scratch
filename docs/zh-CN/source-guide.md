@@ -63,3 +63,11 @@ LoadCA 在数据目录中创建或重载 ECDSA 密钥对。Server 填写 DNS 与
 Secret 加载持久化令牌或生成新令牌。Require 在分发前检查 Authorization 头。演示显式信任公共 CA。
 
 上游支持安全令牌解析和 CA 哈希。实验单独分发 CA 并使用简化的 Bearer 密钥。
+
+## 09-bootstrap · 初始化并重新加载集群引导数据
+
+[pkg/bootstrap/bootstrap.go](../../pkg/bootstrap/bootstrap.go) → [pkg/bootstrap/bootstrap.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/bootstrap/bootstrap.go)
+
+Load 只在缺少 bootstrap.json 时初始化。返回已有状态前，将记录的指纹与 CA PEM 的 SHA-256 比较。受保护的接口用 JSON 返回可分发的字段。
+
+上游还传输受保护的服务端引导文件。实验保留本地私钥，仅返回集群元数据。
