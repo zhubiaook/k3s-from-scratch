@@ -2,21 +2,21 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**21/37** · [以子进程运行 Kubernetes 组件，在单节点集群部署并访问应用](docs/zh-CN/stages/21-single-node.md)
+**22/37** · [用进程内嵌入的 Kubernetes 命令运行相同工作负载，与第 21 阶段对比结果](docs/zh-CN/stages/21a-embedded-executor.md)
 
-单 Linux 节点使用真实 Kubernetes 子进程。独立节点代理仅注册。默认路径已无模拟组件。
+Linux 内嵌 Kubernetes，containerd 和 VXLAN 辅助程序仍为外部进程。首次编译需预留磁盘空间。
 
 
 ```mermaid
 flowchart LR
-    Kine --> API
-    API --> controllers
-    controllers --> scheduler
-    scheduler --> kubelet
-    kubelet --> containerd
-    Flannel --> CNI
-    Service --> proxy
-    proxy --> nginx
+    K3s --> Embedded
+    Embedded --> API
+    Embedded --> controllers
+    Embedded --> scheduler
+    Embedded --> kubelet
+    Embedded --> proxy
+    K3s --> containerd
+    K3s --> Flannel
 ```
 
 
@@ -30,9 +30,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-上一阶段 · `stage-20-kube-proxy` · 通过 Service 访问工作负载
+上一阶段 · `stage-21-single-node` · 以子进程运行 Kubernetes 组件，在单节点集群部署并访问应用
 
-下一阶段 · `stage-21a-embedded-executor` · 用进程内嵌入的 Kubernetes 命令运行相同工作负载，与第 21 阶段对比结果
+下一阶段 · `stage-22-load-balancer` · 观察节点代理切换服务端地址
 
 ## 当前分支的进度
 
@@ -57,7 +57,7 @@ make verify
 - VERIFIED · [stage-19-flannel](docs/zh-CN/stages/19-flannel.md) · 检查 Flannel 子网分配和路由
 - VERIFIED · [stage-20-kube-proxy](docs/zh-CN/stages/20-kube-proxy.md) · 通过 Service 访问工作负载
 - VERIFIED · [stage-21-single-node](docs/zh-CN/stages/21-single-node.md) · 以子进程运行 Kubernetes 组件，在单节点集群部署并访问应用
-- PLANNED · `stage-21a-embedded-executor` · 用进程内嵌入的 Kubernetes 命令运行相同工作负载，与第 21 阶段对比结果
+- VERIFIED · [stage-21a-embedded-executor](docs/zh-CN/stages/21a-embedded-executor.md) · 用进程内嵌入的 Kubernetes 命令运行相同工作负载，与第 21 阶段对比结果
 - PLANNED · `stage-22-load-balancer` · 观察节点代理切换服务端地址
 - PLANNED · `stage-23-tunnel` · 验证服务端与节点代理之间的反向隧道
 - PLANNED · `stage-24-multi-node` · 加入第二个节点并验证 Pod 跨节点通信

@@ -274,3 +274,20 @@ flowchart LR
 ```
 
 A successful first response does not demonstrate reconciliation. This lab replaces a replica while keeping the same Service, then changes the desired replica count.
+
+## 21a-embedded-executor · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
+
+
+```mermaid
+flowchart LR
+    K3s --> Embedded
+    Embedded --> API
+    Embedded --> controllers
+    Embedded --> scheduler
+    Embedded --> kubelet
+    Embedded --> proxy
+    K3s --> containerd
+    K3s --> Flannel
+```
+
+Repeat the stage 21 workload with the same API arguments and readiness probes. The execution boundary changes. Five Kubernetes commands now share one process and one logging configuration.

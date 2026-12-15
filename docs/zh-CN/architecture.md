@@ -274,3 +274,20 @@ flowchart LR
 ```
 
 首次请求成功尚未验证调谐。实验保持 Service 地址不变，替换一个副本，再调整期望副本数。
+
+## 21a-embedded-executor · 用进程内嵌入的 Kubernetes 命令运行相同工作负载，与第 21 阶段对比结果
+
+
+```mermaid
+flowchart LR
+    K3s --> Embedded
+    Embedded --> API
+    Embedded --> controllers
+    Embedded --> scheduler
+    Embedded --> kubelet
+    Embedded --> proxy
+    K3s --> containerd
+    K3s --> Flannel
+```
+
+保留第 21 阶段的 API 参数和就绪探针，重复相同工作负载。本阶段改变执行边界，五个 Kubernetes 命令共享一个进程和一套日志配置。

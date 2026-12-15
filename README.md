@@ -2,21 +2,21 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**21/37** · [Run Kubernetes as child processes and reach an application on one node](docs/en/stages/21-single-node.md)
+**22/37** · [Run the same workload with embedded Kubernetes commands and compare the result with stage 21](docs/en/stages/21a-embedded-executor.md)
 
-Single Linux node with real Kubernetes child processes. The separate agent only registers. No simulated components on the default path.
+Embedded Kubernetes on Linux. Containerd and the VXLAN helper remain external. Reserve disk space for the first Go build.
 
 
 ```mermaid
 flowchart LR
-    Kine --> API
-    API --> controllers
-    controllers --> scheduler
-    scheduler --> kubelet
-    kubelet --> containerd
-    Flannel --> CNI
-    Service --> proxy
-    proxy --> nginx
+    K3s --> Embedded
+    Embedded --> API
+    Embedded --> controllers
+    Embedded --> scheduler
+    Embedded --> kubelet
+    Embedded --> proxy
+    K3s --> containerd
+    K3s --> Flannel
 ```
 
 
@@ -30,9 +30,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-Previous · `stage-20-kube-proxy` · Reach a workload through a Service
+Previous · `stage-21-single-node` · Run Kubernetes as child processes and reach an application on one node
 
-Next · `stage-21a-embedded-executor` · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
+Next · `stage-22-load-balancer` · Observe agent endpoint failover
 
 ## Progress at this checkout
 
@@ -57,7 +57,7 @@ Next · `stage-21a-embedded-executor` · Run the same workload with embedded Kub
 - VERIFIED · [stage-19-flannel](docs/en/stages/19-flannel.md) · Inspect Flannel subnet allocation and routes
 - VERIFIED · [stage-20-kube-proxy](docs/en/stages/20-kube-proxy.md) · Reach a workload through a Service
 - VERIFIED · [stage-21-single-node](docs/en/stages/21-single-node.md) · Run Kubernetes as child processes and reach an application on one node
-- PLANNED · `stage-21a-embedded-executor` · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
+- VERIFIED · [stage-21a-embedded-executor](docs/en/stages/21a-embedded-executor.md) · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
 - PLANNED · `stage-22-load-balancer` · Observe agent endpoint failover
 - PLANNED · `stage-23-tunnel` · Verify a reverse tunnel between server and agent
 - PLANNED · `stage-24-multi-node` · Join a second node and test cross-node Pod traffic

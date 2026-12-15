@@ -167,3 +167,11 @@ Proxy 创建 system:kube-proxy 客户端，选择 iptables 并等待本地健康
 StartServer 构造完整命令表，执行器现在拒绝缺失组件。scripts/demo.sh 验证 Pod 和 Service 后创建两个副本，删除一个 Pod，等待恢复两个就绪副本，再缩容到一个。
 
 上游通常在进程内运行 Kubernetes 命令。本分支保留独立子进程以供观察和后续对比。
+
+## 21a-embedded-executor · 用进程内嵌入的 Kubernetes 命令运行相同工作负载，与第 21 阶段对比结果
+
+[pkg/executor/embed/embedded_linux.go](../../pkg/executor/embed/embedded_linux.go) → [pkg/executor/embed/embed.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/executor/embed/embed.go)
+
+Embedded 选择 Cobra 命令，传递原参数并调用 ExecuteContext。每次就绪均需真实 HTTP 探针通过。Flannel 和 containerd 仍为子进程。部分工作协程存活至进程退出，取消后为内嵌命令设置有限等待时间。
+
+上游为各内嵌组件提供专用方法。实验在不同执行方式间复用同一个命令描述。

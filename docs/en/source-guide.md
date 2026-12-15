@@ -167,3 +167,11 @@ Upstream supports configurable proxy flags. This lab fixes the iptables mode and
 StartServer constructs the complete command map. The executor now rejects missing components. scripts/demo.sh verifies Pod and Service access, creates a two-replica Deployment, deletes one Pod, waits for two ready replicas, then scales to one.
 
 The upstream server normally runs Kubernetes commands in process. This branch intentionally keeps distinct child processes for inspection and later comparison.
+
+## 21a-embedded-executor · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
+
+[pkg/executor/embed/embedded_linux.go](../../pkg/executor/embed/embedded_linux.go) → [pkg/executor/embed/embed.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/executor/embed/embed.go)
+
+Embedded selects a Cobra command, supplies the original flags and calls ExecuteContext. Each ready signal follows a real HTTP probe. Flannel and containerd still run as children. Cancellation gives embedded commands a bounded grace period because some workers live until process exit.
+
+Upstream exposes typed methods for each embedded component. This lab reuses one command specification across execution modes.
