@@ -17,7 +17,7 @@ for role in server agent; do
     done
     if [ "$role" = server ]; then
         url=$(sed -n "s/^supervisor=//p" "$dir/server")
-        curl -fsS --max-time 5 "$url/ping"
+        curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 "$url/ping"
     fi
     kill -TERM "$pid"
     wait "$pid"

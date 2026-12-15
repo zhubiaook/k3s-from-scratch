@@ -2,10 +2,13 @@ package server
 
 import (
 	"context"
+	"crypto/tls"
 	"fmt"
 	"io"
+	"k3s-from-scratch/pkg/daemons/control/deps"
 	"net"
 	"net/http"
+	"path/filepath"
 	"time"
 
 	"k3s-from-scratch/pkg/agent"
@@ -28,7 +31,24 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		return fmt.Errorf("listen: %w", err)
 	}
 	defer ln.Close()
-	if _, err := fmt.Fprintf(w, "supervisor=http://%s\n", ln.Addr()); err != nil {
+	ca, err := deps.LoadCA(filepath.Join(cfg.DataDir, "tls"))
+	if err != nil {
+		return fmt.Errorf("load authority: %w", err)
+	}
+	host, _, err := net.SplitHostPort(cfg.Listen)
+	if err != nil {
+		return err
+	}
+	cert, key, err := ca.Server("supervisor", "localhost", "127.0.0.1", "::1", host, cfg.NodeName)
+	if err != nil {
+		return err
+	}
+	pair, err := tls.X509KeyPair(cert, key)
+	if err != nil {
+		return err
+	}
+	ln = tls.NewListener(ln, &tls.Config{Certificates: []tls.Certificate{pair}, MinVersion: tls.VersionTLS12})
+	if _, err := fmt.Fprintf(w, "supervisor=https://%s\n", ln.Addr()); err != nil {
 		return err
 	}
 	srv := &http.Server{Handler: routes(), ReadHeaderTimeout: 5 * time.Second}
