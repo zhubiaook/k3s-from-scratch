@@ -8,7 +8,7 @@ remote() { ssh -o ConnectionAttempts=3 "$LAB_HOST" "set -e; cd '$root'; export P
 case "$1" in
     setup)
         ssh "$LAB_HOST" "umask 077; mkdir -p '$root/bin'"
-        scp bin/linux/* "$LAB_HOST:$root/bin/"
+        scp bin/linux/k3s bin/linux/kubectl bin/linux/flanneld bin/linux/kube-proxy "$LAB_HOST:$root/bin/"
         tar czf - scripts tests | remote 'tar xzf -'
         remote 'test -x bin/containerd || sh scripts/runtime.sh'
         ;;

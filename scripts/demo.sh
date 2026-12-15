@@ -30,6 +30,10 @@ wait_for_worker() {
 server=$!
 pids=$server
 wait_for_worker "$dir/server.log"
+if ps -o comm= --ppid "$server" | grep -Eq '^(kube-apiserver|kube-controller|kube-scheduler|kubelet|kube-proxy)'; then
+    echo "Unexpected Kubernetes subprocess" >&2
+    exit 1
+fi
 ./bin/ctr --address "$dir/run/containerd.sock" --namespace k8s.io plugins ls | grep "io.containerd.grpc.v1.*cri.*ok"
 ./bin/ctr --address "$dir/run/containerd.sock" --namespace k8s.io images ls -q
 cat "$dir/subnet.env"

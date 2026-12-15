@@ -64,20 +64,20 @@ func (p *Process) Run(ctx context.Context, name string, ready func()) error {
 			if last = spec.Probe(deadline); last != nil {
 				continue
 			}
-			if err := p.log("ready", name); err != nil {
+			if err := p.Log("ready", name); err != nil {
 				stop()
 				<-done
 				return err
 			}
 			ready()
 			err := <-done
-			p.log("stopped", name)
+			p.Log("stopped", name)
 			return err
 		}
 	}
 }
 
-func (p *Process) log(state, name string) error {
+func (p *Process) Log(state, name string) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	_, err := fmt.Fprintln(p.Writer, state, name)

@@ -23,6 +23,7 @@ import (
 	node "k3s-from-scratch/pkg/daemons/agent"
 	"k3s-from-scratch/pkg/daemons/control"
 	"k3s-from-scratch/pkg/daemons/executor"
+	"k3s-from-scratch/pkg/executor/embed"
 )
 
 func routes(token string, state bootstrap.State, dir string) http.Handler {
@@ -136,7 +137,7 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		done <- err
 		cancel()
 	}()
-	runErr := executor.Supervise(ctx, runner, append(control.Components(), agent.Components()...))
+	runErr := executor.Supervise(ctx, embed.New(runner), append(control.Components(), agent.Components()...))
 	shutdown, stop := context.WithTimeout(context.Background(), 3*time.Second)
 	defer stop()
 	if err := srv.Shutdown(shutdown); err != nil {
