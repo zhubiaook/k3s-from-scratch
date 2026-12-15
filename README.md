@@ -2,18 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**13/37** · [Query the API with kubectl and generated credentials](docs/en/stages/13-kubeconfig.md)
+**14/37** · [Observe a controller reconcile replicas](docs/en/stages/14-controller-manager.md)
 
-Real kubectl and API object writes. Controllers, scheduler and node components remain simulated.
+Real API, Kine and controller manager. Scheduler and node components remain simulated. Use curl and reserve ports 6444 and 10257.
 
 
 ```mermaid
 flowchart LR
-    CA --> admin
-    admin --> kubeconfig
-    kubeconfig --> kubectl
-    kubectl --> API
-    API --> Kine
+    Deployment --> controller
+    controller --> ReplicaSet
+    ReplicaSet --> PodA
+    ReplicaSet --> PodB
 ```
 
 
@@ -25,9 +24,9 @@ make demo
 make verify
 ```
 
-Previous · `stage-12-apiserver` · Start a real Kubernetes API server and check readiness
+Previous · `stage-13-kubeconfig` · Query the API with kubectl and generated credentials
 
-Next · `stage-14-controller-manager` · Observe a controller reconcile replicas
+Next · `stage-15-scheduler` · Trace a scheduling decision with a test node
 
 ## Progress at this checkout
 
@@ -44,7 +43,7 @@ Next · `stage-14-controller-manager` · Observe a controller reconcile replicas
 - VERIFIED · [stage-11-datastore](docs/en/stages/11-datastore.md) · Persist data with Kine and SQLite across restarts
 - VERIFIED · [stage-12-apiserver](docs/en/stages/12-apiserver.md) · Start a real Kubernetes API server and check readiness
 - VERIFIED · [stage-13-kubeconfig](docs/en/stages/13-kubeconfig.md) · Query the API with kubectl and generated credentials
-- PLANNED · `stage-14-controller-manager` · Observe a controller reconcile replicas
+- VERIFIED · [stage-14-controller-manager](docs/en/stages/14-controller-manager.md) · Observe a controller reconcile replicas
 - PLANNED · `stage-15-scheduler` · Trace a scheduling decision with a test node
 - PLANNED · `stage-16-containerd` · Inspect the running container runtime through CRI
 - PLANNED · `stage-17-kubelet` · Register a node and start a host-network Pod

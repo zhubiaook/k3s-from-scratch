@@ -164,3 +164,16 @@ flowchart LR
 ```
 
 加入令牌负责注册，Kubernetes 有独立的身份体系。这里为临时实验签发管理员证书。
+
+## 14-controller-manager · 观察控制器协调副本数
+
+
+```mermaid
+flowchart LR
+    Deployment --> controller
+    controller --> ReplicaSet
+    ReplicaSet --> PodA
+    ReplicaSet --> PodB
+```
+
+写入 API 只保存期望状态。控制器比较期望和观察到的对象，创建缺失资源。

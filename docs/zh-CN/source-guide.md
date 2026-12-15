@@ -103,3 +103,11 @@ APIServer 构造参数和信任 CA 的探针。Process 启动同目录程序，�
 WriteConfig 把 CA、客户端证书和私钥嵌入权限为 0600 的文件。kubectl 子命令转发参数，尊重 KUBECONFIG，默认使用 .local/k3s/admin.kubeconfig。
 
 上游为多个客户端提供辅助函数。这里使用专门的管理员身份。该文件拥有完整权限，请妥善保管。
+
+## 14-controller-manager · 观察控制器协调副本数
+
+[pkg/daemons/control/controller.go](../../pkg/daemons/control/controller.go) → [pkg/daemons/control/server.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/control/server.go)
+
+Component 创建 system:kube-controller-manager 身份并启用独立服务账户。Process 等待健康端点。演示等待默认服务账户就绪后再创建部署。
+
+上游支持多服务端和选主。单控制器实验关闭选主，使用独立代理 CA 管理聚合 API 身份。

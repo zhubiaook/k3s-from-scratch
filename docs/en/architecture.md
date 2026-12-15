@@ -164,3 +164,16 @@ flowchart LR
 ```
 
 The join token authorizes registration. Kubernetes has a separate identity system. We issue an administrator certificate for a disposable lab.
+
+## 14-controller-manager · Observe a controller reconcile replicas
+
+
+```mermaid
+flowchart LR
+    Deployment --> controller
+    controller --> ReplicaSet
+    ReplicaSet --> PodA
+    ReplicaSet --> PodB
+```
+
+An API write stores intent. A controller compares that intent with the objects it watches and creates missing resources.

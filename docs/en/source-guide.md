@@ -103,3 +103,11 @@ Upstream builds component flags and invokes an embedded executor. This branch is
 WriteConfig embeds the CA, client certificate and private key in a mode 0600 file. The kubectl command forwards arguments and respects KUBECONFIG. Its fallback is .local/k3s/admin.kubeconfig.
 
 Upstream has helpers for multiple clients. This stage uses a dedicated admin identity. Keep the file private because it grants full lab access.
+
+## 14-controller-manager · Observe a controller reconcile replicas
+
+[pkg/daemons/control/controller.go](../../pkg/daemons/control/controller.go) → [pkg/daemons/control/server.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/control/server.go)
+
+Component creates a system:kube-controller-manager identity and enables individual service accounts. Process waits for its health endpoint. The demo waits for the default service account before creating the deployment.
+
+Upstream supports multiple servers and leader election. This single-controller lab disables election and uses an independent proxy CA for aggregated API identity.
