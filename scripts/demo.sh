@@ -1,8 +1,12 @@
 set -eu
+if ip link show course0 >/dev/null 2>&1; then echo "course0 already exists" >&2; exit 1; fi
+forwarding=$(cat /proc/sys/net/ipv4/ip_forward)
 dir=$(mktemp -d)
 pids=""
 cleanup() {
     for pid in $pids; do kill "$pid" 2>/dev/null || true; wait "$pid" || true; done
+    ip link delete course0 type bridge 2>/dev/null || true
+    sysctl -q -w "net.ipv4.ip_forward=$forwarding"
     if findmnt -rn -o TARGET | grep -Fq "$dir/"; then
         echo "Active lab mounts, keeping $dir" >&2
     else
@@ -33,21 +37,20 @@ export KUBECONFIG="$dir/admin.kubeconfig"
 echo
 ./bin/k3s kubectl wait --for=create sa/default --timeout=60s
 ./bin/k3s kubectl wait --for=create node/local --timeout=60s
+./bin/k3s kubectl wait --for=condition=Ready node/local --timeout=60s
 ./bin/k3s kubectl create -f - <<'YAML'
 apiVersion: v1
 kind: Pod
 metadata:
   name: classroom
 spec:
-  nodeName: local
-  hostNetwork: true
   automountServiceAccountToken: false
   terminationGracePeriodSeconds: 1
   containers:
     - name: witness
       image: docker.io/library/nginx:1.27-alpine
       imagePullPolicy: Never
-      command: ["/bin/sh", "-c", "sleep 300"]
+      ports: [{containerPort: 80}]
 YAML
 if ! ./bin/k3s kubectl wait --for=condition=Ready pod/classroom --timeout=60s; then
     ./bin/k3s kubectl describe pod classroom >&2
@@ -55,6 +58,9 @@ if ! ./bin/k3s kubectl wait --for=condition=Ready pod/classroom --timeout=60s; t
 fi
 ./bin/k3s kubectl get pod classroom -o jsonpath='{.status.containerStatuses[0].containerID}'
 echo
+podip=$(./bin/k3s kubectl get pod classroom -o jsonpath='{.status.podIP}')
+echo "pod-ip=$podip"
+curl --noproxy '*' --retry 5 --retry-connrefused -fsS --max-time 5 "http://$podip/" | grep 'Welcome to nginx!'
 ./bin/k3s kubectl delete pod classroom --timeout=45s
 url=$(sed -n "s/^supervisor=//p" "$dir/server.log")
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 "$url/ping"

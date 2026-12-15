@@ -24,3 +24,5 @@ echo "$out" | grep -qx ok
 echo "$out" | grep -qx blue
 echo "$out" | grep -qx "ready node=containerd"
 echo "$out" | grep -q "^containerd://"
+echo "$out" | grep -q '^pod-ip=10\.42\.'
+echo "$out" | grep -q 'Welcome to nginx!'

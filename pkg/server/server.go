@@ -17,6 +17,7 @@ import (
 
 	"k3s-from-scratch/pkg/agent"
 	"k3s-from-scratch/pkg/agent/containerd"
+	"k3s-from-scratch/pkg/agent/flannel"
 	"k3s-from-scratch/pkg/cluster"
 	"k3s-from-scratch/pkg/configfilearg"
 	node "k3s-from-scratch/pkg/daemons/agent"
@@ -103,6 +104,9 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		return err
 	}
 	runner.Commands["control=kube-scheduler"] = scheduler
+	if err := flannel.WriteBridge(cfg.DataDir, "10.42.0.0/24"); err != nil {
+		return err
+	}
 	runtime, err := containerd.Command(cfg.DataDir)
 	if err != nil {
 		return err
