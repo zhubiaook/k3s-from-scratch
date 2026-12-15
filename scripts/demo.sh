@@ -7,7 +7,7 @@ cleanup() {
 }
 trap cleanup EXIT
 for role in server agent; do
-    ./bin/k3s "$role" > "$dir/$role" &
+    ./bin/k3s "$role" --listen 127.0.0.1:0 --data-dir "$dir" > "$dir/$role" &
     pid=$!
     tries=0
     until grep -q 'mock node=kube-proxy' "$dir/$role"; do
@@ -15,6 +15,10 @@ for role in server agent; do
         [ "$tries" -lt 100 ] || exit 1
         sleep .05
     done
+    if [ "$role" = server ]; then
+        url=$(sed -n "s/^supervisor=//p" "$dir/server")
+        curl -fsS --max-time 5 "$url/ping"
+    fi
     kill -TERM "$pid"
     wait "$pid"
     pid=

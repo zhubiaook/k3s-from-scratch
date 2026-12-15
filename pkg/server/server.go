@@ -2,14 +2,56 @@ package server
 
 import (
 	"context"
+	"fmt"
 	"io"
+	"net"
+	"net/http"
+	"time"
 
 	"k3s-from-scratch/pkg/agent"
+	"k3s-from-scratch/pkg/configfilearg"
 	"k3s-from-scratch/pkg/daemons/control"
 	"k3s-from-scratch/pkg/daemons/executor"
 )
 
-// StartServer includes a local worker so a single host can run workloads.
-func StartServer(ctx context.Context, w io.Writer) error {
-	return executor.Run(ctx, w, append(control.Components(), agent.Components()...))
+func routes() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, "pong")
+	})
+	return mux
+}
+
+func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) error {
+	ln, err := net.Listen("tcp", cfg.Listen)
+	if err != nil {
+		return fmt.Errorf("listen: %w", err)
+	}
+	defer ln.Close()
+	if _, err := fmt.Fprintf(w, "supervisor=http://%s\n", ln.Addr()); err != nil {
+		return err
+	}
+	srv := &http.Server{Handler: routes(), ReadHeaderTimeout: 5 * time.Second}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() {
+		err := srv.Serve(ln)
+		if err == http.ErrServerClosed {
+			err = nil
+		}
+		done <- err
+		cancel()
+	}()
+	runErr := executor.Run(ctx, w, append(control.Components(), agent.Components()...))
+	shutdown, stop := context.WithTimeout(context.Background(), 3*time.Second)
+	defer stop()
+	if err := srv.Shutdown(shutdown); err != nil {
+		srv.Close()
+		return err
+	}
+	if err := <-done; err != nil {
+		return fmt.Errorf("serve: %w", err)
+	}
+	return runErr
 }

@@ -5,3 +5,4 @@ Read a YAML file / 读取 YAML 配置
 Node name / 节点名
 State directory / 数据目录
 Print effective settings and exit / 显示最终配置并退出
+Supervisor address / 集群管理服务监听地址

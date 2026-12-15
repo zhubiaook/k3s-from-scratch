@@ -15,3 +15,4 @@ trap 'rm -f "$config"' EXIT
 printf 'node-name: from-file\n' > "$config"
 unset K3S_NODE_NAME
 ./bin/k3s agent --config "$config" --print-config | grep -qx node-name=from-file
+echo "$out" | grep -qx pong

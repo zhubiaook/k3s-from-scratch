@@ -10,13 +10,14 @@ import (
 )
 
 type Config struct {
+	Listen   string `json:"listen"`
 	NodeName string `json:"node-name"`
 	DataDir  string `json:"data-dir"`
 }
 
 // Load overlays explicit flags and environment values on top of file defaults.
 func Load(c *cli.Context) (Config, error) {
-	cfg := Config{NodeName: "local", DataDir: ".local/k3s"}
+	cfg := Config{Listen: "127.0.0.1:6443", NodeName: "local", DataDir: ".local/k3s"}
 	if c.Args().Present() {
 		return cfg, fmt.Errorf("unexpected argument %q", c.Args().First())
 	}
@@ -28,6 +29,9 @@ func Load(c *cli.Context) (Config, error) {
 		if err := yaml.UnmarshalStrict(data, &cfg); err != nil {
 			return cfg, fmt.Errorf("parse config: %w", err)
 		}
+	}
+	if c.IsSet("listen") {
+		cfg.Listen = c.String("listen")
 	}
 	if c.IsSet("node-name") {
 		cfg.NodeName = c.String("node-name")
