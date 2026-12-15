@@ -1,31 +1,37 @@
 set -eu
 dir=$(mktemp -d)
-pid=
+pids=""
 cleanup() {
-    if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || true; wait "$pid" || true; fi
+    for pid in $pids; do kill "$pid" 2>/dev/null || true; wait "$pid" || true; done
     rm -rf "$dir"
 }
 trap cleanup EXIT
-for role in server agent; do
-    ./bin/k3s "$role" --listen 127.0.0.1:0 --data-dir "$dir" > "$dir/$role" &
-    pid=$!
+wait_for_worker() {
     tries=0
-    until grep -q 'mock node=kube-proxy' "$dir/$role"; do
+    until grep -q 'mock node=kube-proxy' "$1"; do
         tries=$((tries+1))
-        [ "$tries" -lt 100 ] || exit 1
+        [ "$tries" -lt 150 ] || { cat "$1"; exit 1; }
         sleep .05
     done
-    if [ "$role" = server ]; then
-        url=$(sed -n "s/^supervisor=//p" "$dir/server")
-        curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 "$url/ping"
-        status=$(curl --cacert "$dir/tls/ca.crt" -sS --max-time 5 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid' "$url/v1-k3s/config")
-        test "$status" = 401
-        curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 -H "Authorization: Bearer $(cat "$dir/token")" "$url/v1-k3s/config"
-    fi
-    kill -TERM "$pid"
-    wait "$pid"
-    pid=
-    cat "$dir/$role"
-done
+}
+./bin/k3s server --listen 127.0.0.1:0 --data-dir "$dir" > "$dir/server.log" &
+server=$!
+pids=$server
+wait_for_worker "$dir/server.log"
+url=$(sed -n "s/^supervisor=//p" "$dir/server.log")
+curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 "$url/ping"
+status=$(curl --cacert "$dir/tls/ca.crt" -sS --max-time 5 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer invalid' "$url/v1-k3s/config")
+test "$status" = 401
+export K3S_TOKEN="$(cat "$dir/token")"
+curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 -H "Authorization: Bearer $K3S_TOKEN" "$url/v1-k3s/config"
+./bin/k3s agent --server "$url" --ca-file "$dir/tls/ca.crt" --node-name blue --data-dir "$dir/worker" > "$dir/agent.log" &
+agent=$!
+pids="$agent $server"
+wait_for_worker "$dir/agent.log"
+kill -TERM "$agent" "$server"
+wait "$agent"
+wait "$server"
+pids=""
+cat "$dir/server.log" "$dir/agent.log"
 printf 'node-name: from-file\n' > "$dir/config.yaml"
 K3S_NODE_NAME=from-env ./bin/k3s agent --config "$dir/config.yaml" --node-name from-cli --print-config

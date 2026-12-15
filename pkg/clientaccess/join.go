@@ -1,0 +1,62 @@
+package clientaccess
+
+import (
+	"context"
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"time"
+
+	"k3s-from-scratch/pkg/bootstrap"
+	"k3s-from-scratch/pkg/configfilearg"
+)
+
+func Join(ctx context.Context, cfg configfilearg.Config) (bootstrap.State, error) {
+	var state bootstrap.State
+	u, err := url.Parse(cfg.Server)
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || cfg.Token == "" {
+		return state, fmt.Errorf("join requires HTTPS server and token")
+	}
+	raw, err := os.ReadFile(cfg.CAFile)
+	if err != nil {
+		return state, err
+	}
+	roots := x509.NewCertPool()
+	if !roots.AppendCertsFromPEM(raw) {
+		return state, fmt.Errorf("invalid CA")
+	}
+	transport := &http.Transport{TLSClientConfig: &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12}}
+	defer transport.CloseIdleConnections()
+	client := http.Client{Transport: transport, Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	password, err := Secret(filepath.Join(cfg.DataDir, "agent", "password"), "")
+	if err != nil {
+		return state, err
+	}
+	req, err := http.NewRequestWithContext(ctx, "POST", u.JoinPath("v1-k3s", "register").String(), nil)
+	if err != nil {
+		return state, err
+	}
+	req.Header.Set("Authorization", "Bearer "+cfg.Token)
+	req.Header.Set("K3s-Node-Name", cfg.NodeName)
+	req.Header.Set("K3s-Node-Password", password)
+	resp, err := client.Do(req)
+	if err != nil {
+		return state, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return state, fmt.Errorf("registration: %s", resp.Status)
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&state); err != nil {
+		return state, err
+	}
+	if state.ID == "" {
+		return state, fmt.Errorf("empty cluster ID")
+	}
+	return state, nil
+}

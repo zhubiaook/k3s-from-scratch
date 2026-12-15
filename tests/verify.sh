@@ -18,3 +18,4 @@ unset K3S_NODE_NAME
 echo "$out" | grep -qx pong
 if ./bin/k3s server --token hidden --print-config | grep -q hidden; then exit 1; fi
 echo "$out" | grep -q clusterID
+echo "$out" | grep -q "^registered=blue cluster="

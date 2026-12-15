@@ -7,3 +7,5 @@ State directory / 数据目录
 Print effective settings and exit / 显示最终配置并退出
 Supervisor address / 集群管理服务监听地址
 Cluster join token / 集群加入令牌
+Supervisor URL / 服务端地址
+Trusted CA certificate / 受信任的 CA 证书

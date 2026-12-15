@@ -9,6 +9,7 @@ import (
 	"k3s-from-scratch/pkg/bootstrap"
 	"k3s-from-scratch/pkg/clientaccess"
 	"k3s-from-scratch/pkg/daemons/control/deps"
+	"k3s-from-scratch/pkg/nodepassword"
 	"net"
 	"net/http"
 	"path/filepath"
@@ -20,12 +21,21 @@ import (
 	"k3s-from-scratch/pkg/daemons/executor"
 )
 
-func routes(token string, state bootstrap.State) http.Handler {
+func routes(token string, state bootstrap.State, dir string) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "pong")
 	})
 	mux.HandleFunc("GET /v1-k3s/config", clientaccess.Require(token, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(state)
+	}))
+	registry := &nodepassword.Registry{Dir: filepath.Join(dir, "nodes")}
+	mux.HandleFunc("POST /v1-k3s/register", clientaccess.Require(token, func(w http.ResponseWriter, r *http.Request) {
+		if err := registry.Ensure(r.Header.Get("K3s-Node-Name"), r.Header.Get("K3s-Node-Password")); err != nil {
+			http.Error(w, "node rejected", http.StatusForbidden)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(state)
 	}))
@@ -66,7 +76,7 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: routes(token, state), ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Handler: routes(token, state, cfg.DataDir), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	done := make(chan error, 1)
