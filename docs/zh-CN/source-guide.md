@@ -119,3 +119,11 @@ Component 创建 system:kube-controller-manager 身份并启用独立服务账�
 StartServer 在控制器管理器后加入 kube-scheduler。专用系统身份观察未绑定 Pod。演示创建合成节点 classroom，更新 status 中的容量和 Ready，并移除启动污点。
 
 上游内嵌调度器。这里独立运行并关闭选主，仅在本实验用合成节点代替 kubelet 状态。
+
+## 16-containerd · 通过 CRI 检查运行中的 containerd
+
+[pkg/agent/containerd/containerd.go](../../pkg/agent/containerd/containerd.go) → [pkg/agent/containerd/containerd.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/containerd/containerd.go)
+
+Command 在数据目录生成 containerd v3 配置。Version 通过 Unix 套接字调用 CRI，再由 ctr 将归档导入 k8s.io。远端无需访问 Docker Hub。lab-setup 在开发机编译并在远端 /opt/k3s-from-scratch 解压 Ubuntu 软件包。
+
+上游维护运行时模板和镜像监视器。实验使用启动时导入和 Ubuntu containerd 2.x。

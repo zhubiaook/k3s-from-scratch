@@ -2,31 +2,33 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**15/37** · [用测试节点观察调度决策](docs/zh-CN/stages/15-scheduler.md)
+**16/37** · [通过 CRI 检查运行中的 containerd](docs/zh-CN/stages/16-containerd.md)
 
-控制平面和调度决策真实，classroom 为合成节点，暂未运行容器。
+Linux 阶段。服务端使用真实 containerd 与 CRI。kubelet、代理及独立工作节点组件仍为模拟。远程准备步骤见本阶段教程。
 
 
 ```mermaid
 flowchart LR
-    Pods --> Scheduler
-    Node --> Scheduler
-    Scheduler --> Binding
-    Binding --> API
+    K3s --> containerd
+    containerd --> CRI
+    archives --> ctr
+    ctr --> containerd
 ```
 
 
 准备 Go 1.26.12 或更高版本、Make 和 POSIX shell。在仓库根目录执行。
 
 ```sh
-make help
-make demo
+export LAB_HOST=root@your-lab
+make lab-setup
+sh scripts/cache-image.sh registry.k8s.io/pause:3.10.1
+sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-上一阶段 · `stage-14-controller-manager` · 观察控制器协调副本数
+上一阶段 · `stage-15-scheduler` · 用测试节点观察调度决策
 
-下一阶段 · `stage-16-containerd` · 通过 CRI 检查运行中的 containerd
+下一阶段 · `stage-17-kubelet` · 注册节点并启动使用宿主机网络的 Pod
 
 ## 当前分支的进度
 
@@ -45,7 +47,7 @@ make verify
 - VERIFIED · [stage-13-kubeconfig](docs/zh-CN/stages/13-kubeconfig.md) · 使用生成的凭据通过 kubectl 查询 API
 - VERIFIED · [stage-14-controller-manager](docs/zh-CN/stages/14-controller-manager.md) · 观察控制器协调副本数
 - VERIFIED · [stage-15-scheduler](docs/zh-CN/stages/15-scheduler.md) · 用测试节点观察调度决策
-- PLANNED · `stage-16-containerd` · 通过 CRI 检查运行中的 containerd
+- VERIFIED · [stage-16-containerd](docs/zh-CN/stages/16-containerd.md) · 通过 CRI 检查运行中的 containerd
 - PLANNED · `stage-17-kubelet` · 注册节点并启动使用宿主机网络的 Pod
 - PLANNED · `stage-18-cni` · 将 Pod 接入本地网络
 - PLANNED · `stage-19-flannel` · 检查 Flannel 子网分配和路由

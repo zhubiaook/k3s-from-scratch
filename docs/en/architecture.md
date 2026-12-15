@@ -190,3 +190,16 @@ flowchart LR
 ```
 
 Controllers create Pods without a target. The scheduler selects a feasible Node and records the binding in the API. We can observe this decision before installing a runtime.
+
+## 16-containerd · Inspect the running container runtime through CRI
+
+
+```mermaid
+flowchart LR
+    K3s --> containerd
+    containerd --> CRI
+    archives --> ctr
+    ctr --> containerd
+```
+
+A real runtime needs Linux namespaces and cgroups. Use a dedicated Ubuntu 24.04 AMD64 host with SSH, apt, systemd and root access. Substitute its address below. Install Skopeo on your development machine.

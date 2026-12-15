@@ -190,3 +190,16 @@ flowchart LR
 ```
 
 控制器创建尚无目标节点的 Pod。调度器选择可行节点并通过 API 记录绑定。安装运行时前就可以观察此决策。
+
+## 16-containerd · 通过 CRI 检查运行中的 containerd
+
+
+```mermaid
+flowchart LR
+    K3s --> containerd
+    containerd --> CRI
+    archives --> ctr
+    ctr --> containerd
+```
+
+真实运行时依赖 Linux 命名空间和控制组。准备独立的 Ubuntu 24.04 AMD64 主机，具备 SSH、apt、systemd 和 root 权限。替换下方地址，并在开发机安装 Skopeo。

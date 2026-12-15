@@ -2,31 +2,33 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**15/37** · [Trace a scheduling decision with a test node](docs/en/stages/15-scheduler.md)
+**16/37** · [Inspect the running container runtime through CRI](docs/en/stages/16-containerd.md)
 
-Real control plane and scheduling decisions. The classroom Node is synthetic. No containers run yet.
+Linux stage. Real containerd and CRI on the server. Kubelet, proxy and standalone worker components are simulated. Follow the linked lesson for remote setup.
 
 
 ```mermaid
 flowchart LR
-    Pods --> Scheduler
-    Node --> Scheduler
-    Scheduler --> Binding
-    Binding --> API
+    K3s --> containerd
+    containerd --> CRI
+    archives --> ctr
+    ctr --> containerd
 ```
 
 
 Go 1.26.12+, Make and a POSIX shell. Run in the repository root.
 
 ```sh
-make help
-make demo
+export LAB_HOST=root@your-lab
+make lab-setup
+sh scripts/cache-image.sh registry.k8s.io/pause:3.10.1
+sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-Previous · `stage-14-controller-manager` · Observe a controller reconcile replicas
+Previous · `stage-15-scheduler` · Trace a scheduling decision with a test node
 
-Next · `stage-16-containerd` · Inspect the running container runtime through CRI
+Next · `stage-17-kubelet` · Register a node and start a host-network Pod
 
 ## Progress at this checkout
 
@@ -45,7 +47,7 @@ Next · `stage-16-containerd` · Inspect the running container runtime through C
 - VERIFIED · [stage-13-kubeconfig](docs/en/stages/13-kubeconfig.md) · Query the API with kubectl and generated credentials
 - VERIFIED · [stage-14-controller-manager](docs/en/stages/14-controller-manager.md) · Observe a controller reconcile replicas
 - VERIFIED · [stage-15-scheduler](docs/en/stages/15-scheduler.md) · Trace a scheduling decision with a test node
-- PLANNED · `stage-16-containerd` · Inspect the running container runtime through CRI
+- VERIFIED · [stage-16-containerd](docs/en/stages/16-containerd.md) · Inspect the running container runtime through CRI
 - PLANNED · `stage-17-kubelet` · Register a node and start a host-network Pod
 - PLANNED · `stage-18-cni` · Connect a Pod to a local network
 - PLANNED · `stage-19-flannel` · Inspect Flannel subnet allocation and routes

@@ -119,3 +119,11 @@ Upstream supports multiple servers and leader election. This single-controller l
 StartServer adds kube-scheduler after the manager. Its dedicated system identity watches unbound Pods. The demo creates a synthetic classroom Node, patches status with capacity and Ready, then removes the startup taint.
 
 The upstream scheduler is embedded. This command runs separately with leader election disabled. A synthetic Node replaces kubelet status only for this experiment.
+
+## 16-containerd · Inspect the running container runtime through CRI
+
+[pkg/agent/containerd/containerd.go](../../pkg/agent/containerd/containerd.go) → [pkg/agent/containerd/containerd.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/containerd/containerd.go)
+
+Command writes containerd v3 settings under the data directory. Version calls CRI over a Unix socket before ctr imports archives into k8s.io. The remote host needs no Docker Hub connection. lab-setup builds on the development host and extracts Ubuntu packages under /opt/k3s-from-scratch.
+
+Upstream manages runtime templates and image watchers. Here a startup import and Ubuntu containerd 2.x provide the same lab boundary.
