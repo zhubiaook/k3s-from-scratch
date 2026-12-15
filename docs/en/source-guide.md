@@ -151,3 +151,11 @@ K3s derives network settings from Flannel. Here one fixed subnet makes the local
 The tools/flanneld program registers the real VXLAN backend using the Kubernetes subnet manager. Command waits for subnet.env. parseLease masks the gateway address to derive the subnet and passes the advertised MTU to the bridge plugin.
 
 Upstream embeds several backends. This helper imports only VXLAN and uses a lab admin config. It omits outbound masquerading.
+
+## 20-kube-proxy · Reach a workload through a Service
+
+[pkg/daemons/agent/agent.go](../../pkg/daemons/agent/agent.go) → [pkg/daemons/agent/agent.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/agent/agent.go)
+
+Proxy creates a system:kube-proxy client, selects iptables and waits for local health. The demo exposes a labeled Pod. EndpointSlice updates and kernel rule updates are asynchronous, so curl retries briefly.
+
+Upstream supports configurable proxy flags. This lab fixes the iptables mode and disables automatic conntrack tuning.

@@ -2,18 +2,18 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**19/37** · [Inspect Flannel subnet allocation and routes](docs/en/stages/19-flannel.md)
+**20/37** · [Reach a workload through a Service](docs/en/stages/20-kube-proxy.md)
 
-Real Flannel lease, VXLAN interface and local Pod traffic. Remote peers are not yet tested. kube-proxy is simulated.
+Real Service forwarding through kube-proxy on the Linux server. The second agent demonstrates registration only.
 
 
 ```mermaid
 flowchart LR
-    Node --> PodCIDR
-    PodCIDR --> Flannel
-    Flannel --> VXLAN
-    Flannel --> lease
-    lease --> CNI
+    client --> ClusterIP
+    ClusterIP --> iptables
+    iptables --> Pod
+    EndpointSlice --> proxy
+    proxy --> iptables
 ```
 
 
@@ -27,9 +27,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-Previous · `stage-18-cni` · Connect a Pod to a local network
+Previous · `stage-19-flannel` · Inspect Flannel subnet allocation and routes
 
-Next · `stage-20-kube-proxy` · Reach a workload through a Service
+Next · `stage-21-single-node` · Run Kubernetes as child processes and reach an application on one node
 
 ## Progress at this checkout
 
@@ -52,7 +52,7 @@ Next · `stage-20-kube-proxy` · Reach a workload through a Service
 - VERIFIED · [stage-17-kubelet](docs/en/stages/17-kubelet.md) · Register a node and start a host-network Pod
 - VERIFIED · [stage-18-cni](docs/en/stages/18-cni.md) · Connect a Pod to a local network
 - VERIFIED · [stage-19-flannel](docs/en/stages/19-flannel.md) · Inspect Flannel subnet allocation and routes
-- PLANNED · `stage-20-kube-proxy` · Reach a workload through a Service
+- VERIFIED · [stage-20-kube-proxy](docs/en/stages/20-kube-proxy.md) · Reach a workload through a Service
 - PLANNED · `stage-21-single-node` · Run Kubernetes as child processes and reach an application on one node
 - PLANNED · `stage-21a-embedded-executor` · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
 - PLANNED · `stage-22-load-balancer` · Observe agent endpoint failover

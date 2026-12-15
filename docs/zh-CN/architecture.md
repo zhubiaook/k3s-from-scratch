@@ -243,3 +243,17 @@ flowchart LR
 ```
 
 固定子网在多节点上会造成地址重叠。让节点控制器分配 PodCIDR，再交给 Flannel 管理覆盖网络。
+
+## 20-kube-proxy · 通过 Service 访问工作负载
+
+
+```mermaid
+flowchart LR
+    client --> ClusterIP
+    ClusterIP --> iptables
+    iptables --> Pod
+    EndpointSlice --> proxy
+    proxy --> iptables
+```
+
+Pod 沙箱被替换时地址可能变化。Service 提供固定入口，由 kube-proxy 更新转发规则。

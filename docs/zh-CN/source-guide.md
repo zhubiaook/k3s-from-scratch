@@ -151,3 +151,11 @@ K3s 从 Flannel 获取网络设置。这里先使用固定子网观察本地 CNI
 tools/flanneld 通过 Kubernetes 子网管理器注册真实 VXLAN 后端。Command 等待 subnet.env。parseLease 将网关地址转换为子网，并将通告的 MTU 传给网桥插件。
 
 上游内嵌多个后端。实验进程仅导入 VXLAN，使用实验管理员配置，省略出口地址伪装。
+
+## 20-kube-proxy · 通过 Service 访问工作负载
+
+[pkg/daemons/agent/agent.go](../../pkg/daemons/agent/agent.go) → [pkg/daemons/agent/agent.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/agent/agent.go)
+
+Proxy 创建 system:kube-proxy 客户端，选择 iptables 并等待本地健康检查。演示暴露带标签的 Pod。EndpointSlice 与内核规则异步更新，curl 会短暂重试。
+
+上游支持自定义代理参数。这里固定使用 iptables 并禁用自动调整连接跟踪参数。

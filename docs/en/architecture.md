@@ -243,3 +243,17 @@ flowchart LR
 ```
 
 A fixed subnet would give multiple nodes overlapping addresses. Let the node controller allocate a PodCIDR and ask Flannel to manage the overlay.
+
+## 20-kube-proxy · Reach a workload through a Service
+
+
+```mermaid
+flowchart LR
+    client --> ClusterIP
+    ClusterIP --> iptables
+    iptables --> Pod
+    EndpointSlice --> proxy
+    proxy --> iptables
+```
+
+A Pod address changes when its sandbox is replaced. A Service gives the client one destination while kube-proxy updates forwarding rules.
