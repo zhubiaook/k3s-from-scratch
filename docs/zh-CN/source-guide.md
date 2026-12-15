@@ -95,3 +95,11 @@ Open 绑定本地随机端口、启动 SQLite 后端并注册 Kine gRPC 桥。Cl
 APIServer 构造参数和信任 CA 的探针。Process 启动同目录程序，通过 TLS 轮询并传播提前退出错误。子进程退出后再关闭存储。tools 模块固定 fork 版本并避免重复初始化信号处理。
 
 上游构造组件参数后调用嵌入式执行器。这里单独启动 Kubernetes 子进程以观察生命周期。
+
+## 13-kubeconfig · 使用生成的凭据通过 kubectl 查询 API
+
+[pkg/clientaccess/kubeconfig.go](../../pkg/clientaccess/kubeconfig.go) → [pkg/clientaccess/kubeconfig.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/clientaccess/kubeconfig.go)
+
+WriteConfig 把 CA、客户端证书和私钥嵌入权限为 0600 的文件。kubectl 子命令转发参数，尊重 KUBECONFIG，默认使用 .local/k3s/admin.kubeconfig。
+
+上游为多个客户端提供辅助函数。这里使用专门的管理员身份。该文件拥有完整权限，请妥善保管。

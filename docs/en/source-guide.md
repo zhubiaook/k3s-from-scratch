@@ -95,3 +95,11 @@ Upstream also encrypts and stores bootstrap files through its datastore layer. H
 APIServer builds flags and a CA-backed probe. Process launches the sibling binary, polls over TLS and propagates early exits. Storage remains open until the child has exited. The tools module pins the fork and gives its command one signal setup path.
 
 Upstream builds component flags and invokes an embedded executor. This branch isolates Kubernetes in a child process to make its lifetime observable.
+
+## 13-kubeconfig · Query the API with kubectl and generated credentials
+
+[pkg/clientaccess/kubeconfig.go](../../pkg/clientaccess/kubeconfig.go) → [pkg/clientaccess/kubeconfig.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/clientaccess/kubeconfig.go)
+
+WriteConfig embeds the CA, client certificate and private key in a mode 0600 file. The kubectl command forwards arguments and respects KUBECONFIG. Its fallback is .local/k3s/admin.kubeconfig.
+
+Upstream has helpers for multiple clients. This stage uses a dedicated admin identity. Keep the file private because it grants full lab access.

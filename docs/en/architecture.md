@@ -150,3 +150,17 @@ flowchart LR
 ```
 
 A running child process may still be installing resources. We wait for /readyz before starting anything that needs Kubernetes.
+
+## 13-kubeconfig · Query the API with kubectl and generated credentials
+
+
+```mermaid
+flowchart LR
+    CA --> admin
+    admin --> kubeconfig
+    kubeconfig --> kubectl
+    kubectl --> API
+    API --> Kine
+```
+
+The join token authorizes registration. Kubernetes has a separate identity system. We issue an administrator certificate for a disposable lab.

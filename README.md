@@ -2,18 +2,18 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**12/37** · [Start a real Kubernetes API server and check readiness](docs/en/stages/12-apiserver.md)
+**13/37** · [Query the API with kubectl and generated credentials](docs/en/stages/13-kubeconfig.md)
 
-Real API server on 127.0.0.1:6444, Kine and agent registration. Controller manager, scheduler and node components are simulated.
+Real kubectl and API object writes. Controllers, scheduler and node components remain simulated.
 
 
 ```mermaid
 flowchart LR
-    Supervisor --> Process
-    Process --> API
+    CA --> admin
+    admin --> kubeconfig
+    kubeconfig --> kubectl
+    kubectl --> API
     API --> Kine
-    Kine --> SQLite
-    Probe --> API
 ```
 
 
@@ -25,9 +25,9 @@ make demo
 make verify
 ```
 
-Previous · `stage-11-datastore` · Persist data with Kine and SQLite across restarts
+Previous · `stage-12-apiserver` · Start a real Kubernetes API server and check readiness
 
-Next · `stage-13-kubeconfig` · Query the API with kubectl and generated credentials
+Next · `stage-14-controller-manager` · Observe a controller reconcile replicas
 
 ## Progress at this checkout
 
@@ -43,7 +43,7 @@ Next · `stage-13-kubeconfig` · Query the API with kubectl and generated creden
 - VERIFIED · [stage-10-registration](docs/en/stages/10-registration.md) · Register an agent and verify node identity
 - VERIFIED · [stage-11-datastore](docs/en/stages/11-datastore.md) · Persist data with Kine and SQLite across restarts
 - VERIFIED · [stage-12-apiserver](docs/en/stages/12-apiserver.md) · Start a real Kubernetes API server and check readiness
-- PLANNED · `stage-13-kubeconfig` · Query the API with kubectl and generated credentials
+- VERIFIED · [stage-13-kubeconfig](docs/en/stages/13-kubeconfig.md) · Query the API with kubectl and generated credentials
 - PLANNED · `stage-14-controller-manager` · Observe a controller reconcile replicas
 - PLANNED · `stage-15-scheduler` · Trace a scheduling decision with a test node
 - PLANNED · `stage-16-containerd` · Inspect the running container runtime through CRI

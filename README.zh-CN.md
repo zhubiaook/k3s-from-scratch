@@ -2,18 +2,18 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**12/37** · [启动真实 Kubernetes API 服务并检查就绪状态](docs/zh-CN/stages/12-apiserver.md)
+**13/37** · [使用生成的凭据通过 kubectl 查询 API](docs/zh-CN/stages/13-kubeconfig.md)
 
-127.0.0.1:6444 提供真实 API，Kine 和注册已实现。控制器管理器、调度器及节点组件仍为模拟。
+真实 kubectl 与 API 对象读写，控制器、调度器及节点组件仍为模拟。
 
 
 ```mermaid
 flowchart LR
-    Supervisor --> Process
-    Process --> API
+    CA --> admin
+    admin --> kubeconfig
+    kubeconfig --> kubectl
+    kubectl --> API
     API --> Kine
-    Kine --> SQLite
-    Probe --> API
 ```
 
 
@@ -25,9 +25,9 @@ make demo
 make verify
 ```
 
-上一阶段 · `stage-11-datastore` · 用 Kine 和 SQLite 验证重启后数据仍在
+上一阶段 · `stage-12-apiserver` · 启动真实 Kubernetes API 服务并检查就绪状态
 
-下一阶段 · `stage-13-kubeconfig` · 使用生成的凭据通过 kubectl 查询 API
+下一阶段 · `stage-14-controller-manager` · 观察控制器协调副本数
 
 ## 当前分支的进度
 
@@ -43,7 +43,7 @@ make verify
 - VERIFIED · [stage-10-registration](docs/zh-CN/stages/10-registration.md) · 注册节点代理并验证节点身份
 - VERIFIED · [stage-11-datastore](docs/zh-CN/stages/11-datastore.md) · 用 Kine 和 SQLite 验证重启后数据仍在
 - VERIFIED · [stage-12-apiserver](docs/zh-CN/stages/12-apiserver.md) · 启动真实 Kubernetes API 服务并检查就绪状态
-- PLANNED · `stage-13-kubeconfig` · 使用生成的凭据通过 kubectl 查询 API
+- VERIFIED · [stage-13-kubeconfig](docs/zh-CN/stages/13-kubeconfig.md) · 使用生成的凭据通过 kubectl 查询 API
 - PLANNED · `stage-14-controller-manager` · 观察控制器协调副本数
 - PLANNED · `stage-15-scheduler` · 用测试节点观察调度决策
 - PLANNED · `stage-16-containerd` · 通过 CRI 检查运行中的 containerd

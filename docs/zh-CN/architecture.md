@@ -150,3 +150,17 @@ flowchart LR
 ```
 
 子进程存在时可能还在安装资源。只有 /readyz 成功后才启动依赖 Kubernetes 的组件。
+
+## 13-kubeconfig · 使用生成的凭据通过 kubectl 查询 API
+
+
+```mermaid
+flowchart LR
+    CA --> admin
+    admin --> kubeconfig
+    kubeconfig --> kubectl
+    kubectl --> API
+    API --> Kine
+```
+
+加入令牌负责注册，Kubernetes 有独立的身份体系。这里为临时实验签发管理员证书。
