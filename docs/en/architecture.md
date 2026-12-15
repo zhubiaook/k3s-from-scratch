@@ -23,3 +23,15 @@ flowchart LR
 ```
 
 A single machine can both schedule and run a workload. Compare the component lists before deciding whether the two roles are mutually exclusive.
+
+## 03-lifecycle · Cancel concurrent tasks and shut down cleanly
+
+
+```mermaid
+flowchart LR
+    SIGTERM --> NotifyContext
+    NotifyContext --> workers
+    workers --> Wait
+```
+
+A server command now remains active until interrupted. If main returned as soon as it launched workers, they would never finish their cleanup.

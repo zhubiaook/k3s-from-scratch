@@ -23,3 +23,15 @@ flowchart LR
 ```
 
 一台机器既能调度又能运行工作负载。比较两份组件清单，判断两种角色能否共存。
+
+## 03-lifecycle · 取消并发任务并优雅退出
+
+
+```mermaid
+flowchart LR
+    SIGTERM --> NotifyContext
+    NotifyContext --> workers
+    workers --> Wait
+```
+
+服务端现在持续运行直到收到中断。如果 main 启动工作协程后立即返回，它们就来不及清理资源。

@@ -15,3 +15,11 @@
 StartServer 依次调用 control.Server 和 agent.Run。工作节点命令跳过 control.Server。两条路径都传递同一个输出目标，测试可以直接检查轨迹。
 
 上游服务端命令允许关闭本地节点代理。这里的协调函数始终包含它，并同步输出轨迹。
+
+## 03-lifecycle · 取消并发任务并优雅退出
+
+[pkg/daemons/executor/lifecycle.go](../../pkg/daemons/executor/lifecycle.go) → [pkg/signals/signals.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/signals/signals.go)
+
+signal.NotifyContext 取消根上下文。各协程等待 Done，记录退出事件后返回。Wait 等待所有协程结束。互斥锁保护并发写入和首个错误。
+
+上游在 pkg/signals 集中处理信号。这里由入口函数通过标准库负责取消。

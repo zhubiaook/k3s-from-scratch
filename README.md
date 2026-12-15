@@ -2,16 +2,16 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**2/37** · [Trace simulated control plane and node startup](docs/en/stages/02-architecture.md)
+**3/37** · [Cancel concurrent tasks and shut down cleanly](docs/en/stages/03-lifecycle.md)
 
-Real command routing. Simulated datastore, API, controllers, scheduler and node processes.
+Real signal handling and concurrent shutdown. Components still simulate work.
 
 
 ```mermaid
 flowchart LR
-    server --> control.Server
-    server --> agent.Run
-    worker --> agent.Run
+    SIGTERM --> NotifyContext
+    NotifyContext --> workers
+    workers --> Wait
 ```
 
 
@@ -23,15 +23,15 @@ make demo
 make verify
 ```
 
-Previous · `stage-01-cli` · Run server and agent commands
+Previous · `stage-02-architecture` · Trace simulated control plane and node startup
 
-Next · `stage-03-lifecycle` · Cancel concurrent tasks and shut down cleanly
+Next · `stage-04-configuration` · Verify flag, environment and file precedence
 
 ## Progress at this checkout
 
 - VERIFIED · [stage-01-cli](docs/en/stages/01-cli.md) · Run server and agent commands
 - VERIFIED · [stage-02-architecture](docs/en/stages/02-architecture.md) · Trace simulated control plane and node startup
-- PLANNED · `stage-03-lifecycle` · Cancel concurrent tasks and shut down cleanly
+- VERIFIED · [stage-03-lifecycle](docs/en/stages/03-lifecycle.md) · Cancel concurrent tasks and shut down cleanly
 - PLANNED · `stage-04-configuration` · Verify flag, environment and file precedence
 - PLANNED · `stage-05-executor` · Gate startup on component readiness
 - PLANNED · `stage-06-supervisor` · Reach the supervisor over HTTP

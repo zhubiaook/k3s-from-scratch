@@ -15,3 +15,11 @@ Upstream wraps handlers with initExecutor. We defer that step until we have comp
 StartServer sequences control.Server and agent.Run. The worker command skips control.Server. Both routes pass the writer through unchanged, so the trace is also testable.
 
 The upstream server CLI can disable the local agent. Our coordinator always includes it and runs a synchronous trace.
+
+## 03-lifecycle · Cancel concurrent tasks and shut down cleanly
+
+[pkg/daemons/executor/lifecycle.go](../../pkg/daemons/executor/lifecycle.go) → [pkg/signals/signals.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/signals/signals.go)
+
+signal.NotifyContext cancels the root context. Each worker waits on Done and writes its stop event before returning. Wait joins all goroutines. A mutex serializes concurrent writes and protects the first error.
+
+Upstream centralizes signal handling in pkg/signals. Our entry point uses the standard library and owns the cancellation boundary.

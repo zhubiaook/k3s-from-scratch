@@ -2,16 +2,16 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**2/37** · [观察模拟控制平面与节点组件的启动过程](docs/zh-CN/stages/02-architecture.md)
+**3/37** · [取消并发任务并优雅退出](docs/zh-CN/stages/03-lifecycle.md)
 
-真实命令分发。存储、API、控制器、调度器和节点进程均为模拟。
+信号处理和并发退出已实现，组件仍模拟运行。
 
 
 ```mermaid
 flowchart LR
-    server --> control.Server
-    server --> agent.Run
-    worker --> agent.Run
+    SIGTERM --> NotifyContext
+    NotifyContext --> workers
+    workers --> Wait
 ```
 
 
@@ -23,15 +23,15 @@ make demo
 make verify
 ```
 
-上一阶段 · `stage-01-cli` · 运行 server 和 agent 命令
+上一阶段 · `stage-02-architecture` · 观察模拟控制平面与节点组件的启动过程
 
-下一阶段 · `stage-03-lifecycle` · 取消并发任务并优雅退出
+下一阶段 · `stage-04-configuration` · 验证参数、环境变量和文件的配置优先级
 
 ## 当前分支的进度
 
 - VERIFIED · [stage-01-cli](docs/zh-CN/stages/01-cli.md) · 运行 server 和 agent 命令
 - VERIFIED · [stage-02-architecture](docs/zh-CN/stages/02-architecture.md) · 观察模拟控制平面与节点组件的启动过程
-- PLANNED · `stage-03-lifecycle` · 取消并发任务并优雅退出
+- VERIFIED · [stage-03-lifecycle](docs/zh-CN/stages/03-lifecycle.md) · 取消并发任务并优雅退出
 - PLANNED · `stage-04-configuration` · 验证参数、环境变量和文件的配置优先级
 - PLANNED · `stage-05-executor` · 按组件就绪状态控制启动顺序
 - PLANNED · `stage-06-supervisor` · 请求集群管理服务的 HTTP 接口
