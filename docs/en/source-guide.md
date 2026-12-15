@@ -143,3 +143,11 @@ Upstream assembles a larger kubelet configuration. Here we keep the runtime sock
 WriteBridge creates a CNI list before containerd starts. The bridge plugin attaches a veth pair to course0 and host-local stores leases under the lab directory. The demo waits for a Ready node and lets the scheduler bind nginx.
 
 K3s derives network settings from Flannel. Here one fixed subnet makes the local CNI path visible before an overlay is introduced.
+
+## 19-flannel · Inspect Flannel subnet allocation and routes
+
+[pkg/agent/flannel/flannel.go](../../pkg/agent/flannel/flannel.go) → [pkg/agent/flannel/flannel.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/flannel/flannel.go)
+
+The tools/flanneld program registers the real VXLAN backend using the Kubernetes subnet manager. Command waits for subnet.env. parseLease masks the gateway address to derive the subnet and passes the advertised MTU to the bridge plugin.
+
+Upstream embeds several backends. This helper imports only VXLAN and uses a lab admin config. It omits outbound masquerading.

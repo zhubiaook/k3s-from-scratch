@@ -229,3 +229,17 @@ flowchart LR
 ```
 
 第 17 阶段共享宿主机网络。独立 Pod 地址需要虚拟链路、网关和分配器。使用 README 的专用 Ubuntu 主机和缓存镜像。
+
+## 19-flannel · 检查 Flannel 子网分配和路由
+
+
+```mermaid
+flowchart LR
+    Node --> PodCIDR
+    PodCIDR --> Flannel
+    Flannel --> VXLAN
+    Flannel --> lease
+    lease --> CNI
+```
+
+固定子网在多节点上会造成地址重叠。让节点控制器分配 PodCIDR，再交给 Flannel 管理覆盖网络。

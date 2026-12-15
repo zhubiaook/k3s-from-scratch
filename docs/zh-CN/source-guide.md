@@ -143,3 +143,11 @@ Kubelet 写入 system:node 身份和指向本地 CRI 套接字的配置。运行
 WriteBridge 在启动 containerd 前生成 CNI 清单。bridge 插件通过 veth 对接入 course0，host-local 在实验目录保存租约。演示等待节点就绪后由调度器绑定 nginx。
 
 K3s 从 Flannel 获取网络设置。这里先使用固定子网观察本地 CNI 路径，再引入覆盖网络。
+
+## 19-flannel · 检查 Flannel 子网分配和路由
+
+[pkg/agent/flannel/flannel.go](../../pkg/agent/flannel/flannel.go) → [pkg/agent/flannel/flannel.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/flannel/flannel.go)
+
+tools/flanneld 通过 Kubernetes 子网管理器注册真实 VXLAN 后端。Command 等待 subnet.env。parseLease 将网关地址转换为子网，并将通告的 MTU 传给网桥插件。
+
+上游内嵌多个后端。实验进程仅导入 VXLAN，使用实验管理员配置，省略出口地址伪装。

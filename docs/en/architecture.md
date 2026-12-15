@@ -229,3 +229,17 @@ flowchart LR
 ```
 
 Stage 17 shared the host network. To give a Pod its own address we need a virtual link, a gateway and an allocator. Use the dedicated Ubuntu host and cached images from the README.
+
+## 19-flannel · Inspect Flannel subnet allocation and routes
+
+
+```mermaid
+flowchart LR
+    Node --> PodCIDR
+    PodCIDR --> Flannel
+    Flannel --> VXLAN
+    Flannel --> lease
+    lease --> CNI
+```
+
+A fixed subnet would give multiple nodes overlapping addresses. Let the node controller allocate a PodCIDR and ask Flannel to manage the overlay.

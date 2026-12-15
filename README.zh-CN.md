@@ -2,17 +2,18 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**18/37** · [将 Pod 接入本地网络](docs/zh-CN/stages/18-cni.md)
+**19/37** · [检查 Flannel 子网分配和路由](docs/zh-CN/stages/19-flannel.md)
 
-真实调度 nginx 并通过 CNI 直接访问 HTTP，跨节点路由和 Service 代理尚未接入。
+真实 Flannel 租约、VXLAN 接口和本地 Pod 流量。远端通信尚未验证，kube-proxy 仍为模拟。
 
 
 ```mermaid
 flowchart LR
-    kubelet --> CRI
-    CRI --> bridge
-    bridge --> IPAM
-    IPAM --> Pod
+    Node --> PodCIDR
+    PodCIDR --> Flannel
+    Flannel --> VXLAN
+    Flannel --> lease
+    lease --> CNI
 ```
 
 
@@ -26,9 +27,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-上一阶段 · `stage-17-kubelet` · 注册节点并启动使用宿主机网络的 Pod
+上一阶段 · `stage-18-cni` · 将 Pod 接入本地网络
 
-下一阶段 · `stage-19-flannel` · 检查 Flannel 子网分配和路由
+下一阶段 · `stage-20-kube-proxy` · 通过 Service 访问工作负载
 
 ## 当前分支的进度
 
@@ -50,7 +51,7 @@ make verify
 - VERIFIED · [stage-16-containerd](docs/zh-CN/stages/16-containerd.md) · 通过 CRI 检查运行中的 containerd
 - VERIFIED · [stage-17-kubelet](docs/zh-CN/stages/17-kubelet.md) · 注册节点并启动使用宿主机网络的 Pod
 - VERIFIED · [stage-18-cni](docs/zh-CN/stages/18-cni.md) · 将 Pod 接入本地网络
-- PLANNED · `stage-19-flannel` · 检查 Flannel 子网分配和路由
+- VERIFIED · [stage-19-flannel](docs/zh-CN/stages/19-flannel.md) · 检查 Flannel 子网分配和路由
 - PLANNED · `stage-20-kube-proxy` · 通过 Service 访问工作负载
 - PLANNED · `stage-21-single-node` · 以子进程运行 Kubernetes 组件，在单节点集群部署并访问应用
 - PLANNED · `stage-21a-embedded-executor` · 用进程内嵌入的 Kubernetes 命令运行相同工作负载，与第 21 阶段对比结果
