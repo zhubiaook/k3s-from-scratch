@@ -9,7 +9,7 @@ echo "$out" | grep -q 'ready control=kube-apiserver'
 echo "$out" | grep -q 'ready node=kubelet'
 worker=$(echo "$out" | sed -n '/^role=agent/,$p')
 case "$worker" in *control=*) exit 1;; esac
-test "$(echo "$out" | grep -c '^stopped ')" -eq 9
+test "$(echo "$out" | grep -c '^stopped ')" -eq 11
 config=$(mktemp)
 trap 'rm -f "$config"' EXIT
 printf 'node-name: from-file\n' > "$config"
@@ -26,3 +26,5 @@ echo "$out" | grep -qx "ready node=containerd"
 echo "$out" | grep -q "^containerd://"
 echo "$out" | grep -q '^pod-ip=10\.42\.'
 echo "$out" | grep -q 'Welcome to nginx!'
+echo "$out" | grep -qx 'ready node=flannel'
+echo "$out" | grep -q '^FLANNEL_SUBNET=10.42.'

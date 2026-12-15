@@ -1,10 +1,11 @@
 set -eu
-if ip link show course0 >/dev/null 2>&1; then echo "course0 already exists" >&2; exit 1; fi
+if ip link show flannel.1 >/dev/null 2>&1 || ip link show course0 >/dev/null 2>&1; then echo "course0 already exists" >&2; exit 1; fi
 forwarding=$(cat /proc/sys/net/ipv4/ip_forward)
 dir=$(mktemp -d)
 pids=""
 cleanup() {
     for pid in $pids; do kill "$pid" 2>/dev/null || true; wait "$pid" || true; done
+    ip link delete flannel.1 2>/dev/null || true
     ip link delete course0 type bridge 2>/dev/null || true
     sysctl -q -w "net.ipv4.ip_forward=$forwarding"
     if findmnt -rn -o TARGET | grep -Fq "$dir/"; then
@@ -29,6 +30,9 @@ pids=$server
 wait_for_worker "$dir/server.log"
 ./bin/ctr --address "$dir/run/containerd.sock" --namespace k8s.io plugins ls | grep "io.containerd.grpc.v1.*cri.*ok"
 ./bin/ctr --address "$dir/run/containerd.sock" --namespace k8s.io images ls -q
+cat "$dir/subnet.env"
+ip -d link show flannel.1
+ip route show dev flannel.1
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 https://127.0.0.1:6444/readyz
 echo
 export KUBECONFIG="$dir/admin.kubeconfig"

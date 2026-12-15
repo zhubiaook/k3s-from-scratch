@@ -104,9 +104,11 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		return err
 	}
 	runner.Commands["control=kube-scheduler"] = scheduler
-	if err := flannel.WriteBridge(cfg.DataDir, "10.42.0.0/24"); err != nil {
+	overlay, err := flannel.Command(cfg.DataDir, cfg.NodeName)
+	if err != nil {
 		return err
 	}
+	runner.Commands["node=flannel"] = overlay
 	runtime, err := containerd.Command(cfg.DataDir)
 	if err != nil {
 		return err

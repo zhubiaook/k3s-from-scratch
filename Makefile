@@ -3,7 +3,7 @@ help:
 	@echo 'build / 编译    run / 运行    demo / 演示    test / 测试    verify / 验收    clean / 清理构建产物'
 	@echo 'make run ARGS="agent"    make demo    make verify'
 	@echo "Linux lab / 实验机: LAB_HOST=user@host make lab-setup; make test-e2e; make lab-up; make lab-status; make lab-down"
-build: bin/kube-apiserver bin/kubectl bin/kube-controller-manager bin/kube-scheduler bin/kubelet
+build: bin/flanneld bin/kube-apiserver bin/kubectl bin/kube-controller-manager bin/kube-scheduler bin/kubelet
 	go build -o bin/k3s .
 ARGS ?= server
 run: build
@@ -22,7 +22,7 @@ else
 	$(MAKE) test-e2e
 endif
 clean:
-	rm -f bin/k3s bin/kube-apiserver bin/kubectl bin/kube-controller-manager bin/kube-scheduler bin/kubelet
+	rm -f bin/flanneld bin/k3s bin/kube-apiserver bin/kubectl bin/kube-controller-manager bin/kube-scheduler bin/kubelet
 
 bin/kube-apiserver: tools/apiserver/main.go tools/go.mod tools/go.sum
 	cd tools && CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../$@ ./apiserver
@@ -35,6 +35,7 @@ export LAB_HOST LAB_ARCH LAB_ROOT SERVERS AGENTS
 .PHONY: linux lab-setup lab-up lab-down lab-status test-integration test-e2e
 linux:
 	mkdir -p bin/linux
+	cd tools && GOOS=linux GOARCH=$(LAB_ARCH) CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../bin/linux/flanneld ./flanneld
 	GOOS=linux GOARCH=$(LAB_ARCH) CGO_ENABLED=0 go build -ldflags='-s -w' -o bin/linux/k3s .
 	cd tools && GOOS=linux GOARCH=$(LAB_ARCH) CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../bin/linux/kube-apiserver ./apiserver
 	cd tools && GOOS=linux GOARCH=$(LAB_ARCH) CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../bin/linux/ k8s.io/kubernetes/cmd/kubectl k8s.io/kubernetes/cmd/kube-controller-manager k8s.io/kubernetes/cmd/kube-scheduler k8s.io/kubernetes/cmd/kubelet
@@ -50,3 +51,6 @@ test-integration:
 	go test -count=1 ./pkg/cluster ./pkg/server
 test-e2e:
 	sh scripts/lab.sh verify
+
+bin/flanneld: tools/go.mod tools/go.sum tools/flanneld/main.go
+	cd tools && CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../$@ ./flanneld
