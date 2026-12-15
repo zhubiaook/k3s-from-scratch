@@ -5,12 +5,13 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestDefaultServer(t *testing.T) {
 	var out bytes.Buffer
-	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
+	ctx, cancel := context.WithTimeout(t.Context(), 100*time.Millisecond)
+	defer cancel()
 	if err := StartServer(ctx, &out); err != nil {
 		t.Fatal(err)
 	}

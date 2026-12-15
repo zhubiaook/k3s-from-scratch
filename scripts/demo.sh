@@ -10,7 +10,7 @@ for role in server agent; do
     ./bin/k3s "$role" > "$dir/$role" &
     pid=$!
     tries=0
-    until grep -q 'mock node=kubelet' "$dir/$role"; do
+    until grep -q 'mock node=kube-proxy' "$dir/$role"; do
         tries=$((tries+1))
         [ "$tries" -lt 100 ] || exit 1
         sleep .05
