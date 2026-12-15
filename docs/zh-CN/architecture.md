@@ -291,3 +291,16 @@ flowchart LR
 ```
 
 保留第 21 阶段的 API 参数和就绪探针，重复相同工作负载。本阶段改变执行边界，五个 Kubernetes 命令共享一个进程和一套日志配置。
+
+## 22-load-balancer · 观察节点代理切换服务端地址
+
+
+```mermaid
+flowchart LR
+    agent --> Pool
+    Pool --> A
+    Pool --> B
+    B --> register
+```
+
+首个管理地址不可用时节点仍需要加入。提供多个 HTTPS 地址，逐一探测后再发送注册请求。

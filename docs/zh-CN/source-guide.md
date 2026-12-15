@@ -175,3 +175,11 @@ StartServer 构造完整命令表，执行器现在拒绝缺失组件。scripts/
 Embedded 选择 Cobra 命令，传递原参数并调用 ExecuteContext。每次就绪均需真实 HTTP 探针通过。Flannel 和 containerd 仍为子进程。部分工作协程存活至进程退出，取消后为内嵌命令设置有限等待时间。
 
 上游为各内嵌组件提供专用方法。实验在不同执行方式间复用同一个命令描述。
+
+## 22-load-balancer · 观察节点代理切换服务端地址
+
+[pkg/agent/loadbalancer/servers.go](../../pkg/agent/loadbalancer/servers.go) → [pkg/agent/loadbalancer/servers.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/loadbalancer/servers.go)
+
+Pool.Select 原子轮换起始下标并检查 /ping。Join 使用选中的 URL 和原信任根。注册被拒绝时直接返回错误，不重放请求。
+
+上游维护后端健康和连接权重。实验按请求选择，权重相同。

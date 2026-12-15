@@ -2,21 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**22/37** · [Run the same workload with embedded Kubernetes commands and compare the result with stage 21](docs/en/stages/21a-embedded-executor.md)
+**23/37** · [Observe agent endpoint failover](docs/en/stages/22-load-balancer.md)
 
-Embedded Kubernetes on Linux. Containerd and the VXLAN helper remain external. Reserve disk space for the first Go build.
+Real supervisor failover on registration. The remote worker has not started its own kubelet yet.
 
 
 ```mermaid
 flowchart LR
-    K3s --> Embedded
-    Embedded --> API
-    Embedded --> controllers
-    Embedded --> scheduler
-    Embedded --> kubelet
-    Embedded --> proxy
-    K3s --> containerd
-    K3s --> Flannel
+    agent --> Pool
+    Pool --> A
+    Pool --> B
+    B --> register
 ```
 
 
@@ -30,9 +26,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-Previous · `stage-21-single-node` · Run Kubernetes as child processes and reach an application on one node
+Previous · `stage-21a-embedded-executor` · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
 
-Next · `stage-22-load-balancer` · Observe agent endpoint failover
+Next · `stage-23-tunnel` · Verify a reverse tunnel between server and agent
 
 ## Progress at this checkout
 
@@ -58,7 +54,7 @@ Next · `stage-22-load-balancer` · Observe agent endpoint failover
 - VERIFIED · [stage-20-kube-proxy](docs/en/stages/20-kube-proxy.md) · Reach a workload through a Service
 - VERIFIED · [stage-21-single-node](docs/en/stages/21-single-node.md) · Run Kubernetes as child processes and reach an application on one node
 - VERIFIED · [stage-21a-embedded-executor](docs/en/stages/21a-embedded-executor.md) · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
-- PLANNED · `stage-22-load-balancer` · Observe agent endpoint failover
+- VERIFIED · [stage-22-load-balancer](docs/en/stages/22-load-balancer.md) · Observe agent endpoint failover
 - PLANNED · `stage-23-tunnel` · Verify a reverse tunnel between server and agent
 - PLANNED · `stage-24-multi-node` · Join a second node and test cross-node Pod traffic
 - PLANNED · `stage-25-network-policy` · Verify allowed and denied traffic

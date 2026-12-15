@@ -291,3 +291,16 @@ flowchart LR
 ```
 
 Repeat the stage 21 workload with the same API arguments and readiness probes. The execution boundary changes. Five Kubernetes commands now share one process and one logging configuration.
+
+## 22-load-balancer · Observe agent endpoint failover
+
+
+```mermaid
+flowchart LR
+    agent --> Pool
+    Pool --> A
+    Pool --> B
+    B --> register
+```
+
+An agent must still join when its first supervisor is unavailable. Give it a list of HTTPS endpoints and probe one at a time before sending a registration request.

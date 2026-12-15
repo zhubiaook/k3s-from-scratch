@@ -175,3 +175,11 @@ The upstream server normally runs Kubernetes commands in process. This branch in
 Embedded selects a Cobra command, supplies the original flags and calls ExecuteContext. Each ready signal follows a real HTTP probe. Flannel and containerd still run as children. Cancellation gives embedded commands a bounded grace period because some workers live until process exit.
 
 Upstream exposes typed methods for each embedded component. This lab reuses one command specification across execution modes.
+
+## 22-load-balancer · Observe agent endpoint failover
+
+[pkg/agent/loadbalancer/servers.go](../../pkg/agent/loadbalancer/servers.go) → [pkg/agent/loadbalancer/servers.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/loadbalancer/servers.go)
+
+Pool.Select rotates the start index atomically and checks /ping. Join uses the selected URL with the original trust roots. A rejected registration is returned to the caller without replay.
+
+Upstream tracks backend health and connection weights. This lab uses request-time selection with equal weights.
