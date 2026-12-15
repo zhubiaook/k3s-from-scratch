@@ -1,0 +1,68 @@
+# K3s from Scratch
+
+[简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
+
+**1/37** · [Run server and agent commands](docs/en/stages/01-cli.md)
+
+Real CLI. Both roles print their names. No cluster starts.
+
+
+```mermaid
+flowchart LR
+    main --> NewApp
+    NewApp --> server.Run
+    NewApp --> agent.Run
+```
+
+
+Go 1.26.12+, Make and a POSIX shell. Run in the repository root.
+
+```sh
+make help
+make demo
+make verify
+```
+
+Previous · —
+
+Next · `stage-02-architecture` · Trace simulated control plane and node startup
+
+## Progress at this checkout
+
+- VERIFIED · [stage-01-cli](docs/en/stages/01-cli.md) · Run server and agent commands
+- PLANNED · `stage-02-architecture` · Trace simulated control plane and node startup
+- PLANNED · `stage-03-lifecycle` · Cancel concurrent tasks and shut down cleanly
+- PLANNED · `stage-04-configuration` · Verify flag, environment and file precedence
+- PLANNED · `stage-05-executor` · Gate startup on component readiness
+- PLANNED · `stage-06-supervisor` · Reach the supervisor over HTTP
+- PLANNED · `stage-07-pki` · Issue and verify TLS certificates
+- PLANNED · `stage-08-token` · Accept valid tokens and reject invalid ones
+- PLANNED · `stage-09-bootstrap` · Initialize and reload cluster bootstrap data
+- PLANNED · `stage-10-registration` · Register an agent and verify node identity
+- PLANNED · `stage-11-datastore` · Persist data with Kine and SQLite across restarts
+- PLANNED · `stage-12-apiserver` · Start a real Kubernetes API server and check readiness
+- PLANNED · `stage-13-kubeconfig` · Query the API with kubectl and generated credentials
+- PLANNED · `stage-14-controller-manager` · Observe a controller reconcile replicas
+- PLANNED · `stage-15-scheduler` · Trace a scheduling decision with a test node
+- PLANNED · `stage-16-containerd` · Inspect the running container runtime through CRI
+- PLANNED · `stage-17-kubelet` · Register a node and start a host-network Pod
+- PLANNED · `stage-18-cni` · Connect a Pod to a local network
+- PLANNED · `stage-19-flannel` · Inspect Flannel subnet allocation and routes
+- PLANNED · `stage-20-kube-proxy` · Reach a workload through a Service
+- PLANNED · `stage-21-single-node` · Run Kubernetes as child processes and reach an application on one node
+- PLANNED · `stage-21a-embedded-executor` · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
+- PLANNED · `stage-22-load-balancer` · Observe agent endpoint failover
+- PLANNED · `stage-23-tunnel` · Verify a reverse tunnel between server and agent
+- PLANNED · `stage-24-multi-node` · Join a second node and test cross-node Pod traffic
+- PLANNED · `stage-25-network-policy` · Verify allowed and denied traffic
+- PLANNED · `stage-26-manifests` · Reconcile manifests and install a Helm chart
+- PLANNED · `stage-27-coredns` · Resolve a Service name from a Pod
+- PLANNED · `stage-28-local-storage` · Retain PVC data across Pod replacement
+- PLANNED · `stage-29-ingress` · Route an HTTP request through Traefik
+- PLANNED · `stage-30-servicelb` · Expose a LoadBalancer Service with the cloud controller
+- PLANNED · `stage-31-metrics` · Read resource usage from Metrics Server
+- PLANNED · `stage-32-external-db` · Share an external datastore across servers
+- PLANNED · `stage-33-embedded-etcd` · Verify quorum and failover with embedded etcd
+- PLANNED · `stage-34-snapshot` · Restore cluster state from a snapshot
+- PLANNED · `stage-35-cluster-operations` · Rotate certificates and tokens and verify Secrets encryption
+- PLANNED · `stage-36-distribution` · Package, install, run under systemd, verify and uninstall

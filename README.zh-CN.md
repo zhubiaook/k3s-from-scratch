@@ -1,0 +1,68 @@
+# K3s from Scratch
+
+[English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
+
+**1/37** · [运行 server 和 agent 命令](docs/zh-CN/stages/01-cli.md)
+
+真实 CLI，两个角色仅输出角色名，尚未启动集群。
+
+
+```mermaid
+flowchart LR
+    main --> NewApp
+    NewApp --> server.Run
+    NewApp --> agent.Run
+```
+
+
+准备 Go 1.26.12 或更高版本、Make 和 POSIX shell。在仓库根目录执行。
+
+```sh
+make help
+make demo
+make verify
+```
+
+上一阶段 · —
+
+下一阶段 · `stage-02-architecture` · 观察模拟控制平面与节点组件的启动过程
+
+## 当前分支的进度
+
+- VERIFIED · [stage-01-cli](docs/zh-CN/stages/01-cli.md) · 运行 server 和 agent 命令
+- PLANNED · `stage-02-architecture` · 观察模拟控制平面与节点组件的启动过程
+- PLANNED · `stage-03-lifecycle` · 取消并发任务并优雅退出
+- PLANNED · `stage-04-configuration` · 验证参数、环境变量和文件的配置优先级
+- PLANNED · `stage-05-executor` · 按组件就绪状态控制启动顺序
+- PLANNED · `stage-06-supervisor` · 请求集群管理服务的 HTTP 接口
+- PLANNED · `stage-07-pki` · 签发并验证 TLS 证书
+- PLANNED · `stage-08-token` · 接受有效令牌并拒绝无效令牌
+- PLANNED · `stage-09-bootstrap` · 初始化并重新加载集群引导数据
+- PLANNED · `stage-10-registration` · 注册节点代理并验证节点身份
+- PLANNED · `stage-11-datastore` · 用 Kine 和 SQLite 验证重启后数据仍在
+- PLANNED · `stage-12-apiserver` · 启动真实 Kubernetes API 服务并检查就绪状态
+- PLANNED · `stage-13-kubeconfig` · 使用生成的凭据通过 kubectl 查询 API
+- PLANNED · `stage-14-controller-manager` · 观察控制器协调副本数
+- PLANNED · `stage-15-scheduler` · 用测试节点观察调度决策
+- PLANNED · `stage-16-containerd` · 通过 CRI 检查运行中的 containerd
+- PLANNED · `stage-17-kubelet` · 注册节点并启动使用宿主机网络的 Pod
+- PLANNED · `stage-18-cni` · 将 Pod 接入本地网络
+- PLANNED · `stage-19-flannel` · 检查 Flannel 子网分配和路由
+- PLANNED · `stage-20-kube-proxy` · 通过 Service 访问工作负载
+- PLANNED · `stage-21-single-node` · 以子进程运行 Kubernetes 组件，在单节点集群部署并访问应用
+- PLANNED · `stage-21a-embedded-executor` · 用进程内嵌入的 Kubernetes 命令运行相同工作负载，与第 21 阶段对比结果
+- PLANNED · `stage-22-load-balancer` · 观察节点代理切换服务端地址
+- PLANNED · `stage-23-tunnel` · 验证服务端与节点代理之间的反向隧道
+- PLANNED · `stage-24-multi-node` · 加入第二个节点并验证 Pod 跨节点通信
+- PLANNED · `stage-25-network-policy` · 验证网络策略放行和阻断流量
+- PLANNED · `stage-26-manifests` · 自动部署清单并安装 Helm Chart
+- PLANNED · `stage-27-coredns` · 在 Pod 内解析 Service 名称
+- PLANNED · `stage-28-local-storage` · 替换 Pod 后验证 PVC 数据
+- PLANNED · `stage-29-ingress` · 通过 Traefik 转发 HTTP 请求
+- PLANNED · `stage-30-servicelb` · 通过云控制器和 ServiceLB 暴露服务
+- PLANNED · `stage-31-metrics` · 通过 Metrics Server 查看资源用量
+- PLANNED · `stage-32-external-db` · 多个服务端共享外部数据库
+- PLANNED · `stage-33-embedded-etcd` · 验证嵌入式 etcd 的多数派和故障切换
+- PLANNED · `stage-34-snapshot` · 从快照恢复集群状态
+- PLANNED · `stage-35-cluster-operations` · 轮换证书和令牌并验证 Secret 加密
+- PLANNED · `stage-36-distribution` · 打包、安装、通过 systemd 运行、端到端验证并卸载
