@@ -6,8 +6,8 @@ import (
 	"crypto/x509"
 	"encoding/json"
 	"fmt"
+	"k3s-from-scratch/pkg/agent/loadbalancer"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
 	"time"
@@ -18,8 +18,8 @@ import (
 
 func Join(ctx context.Context, cfg configfilearg.Config) (bootstrap.State, error) {
 	var state bootstrap.State
-	u, err := url.Parse(cfg.Server)
-	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || cfg.Token == "" {
+	pool, err := loadbalancer.New(cfg.Server)
+	if err != nil || cfg.Token == "" {
 		return state, fmt.Errorf("join requires HTTPS server and token")
 	}
 	raw, err := os.ReadFile(cfg.CAFile)
@@ -33,6 +33,10 @@ func Join(ctx context.Context, cfg configfilearg.Config) (bootstrap.State, error
 	transport := &http.Transport{TLSClientConfig: &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12}}
 	defer transport.CloseIdleConnections()
 	client := http.Client{Transport: transport, Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	u, err := pool.Select(ctx, &client)
+	if err != nil {
+		return state, err
+	}
 	password, err := Secret(filepath.Join(cfg.DataDir, "agent", "password"), "")
 	if err != nil {
 		return state, err

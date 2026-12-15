@@ -7,6 +7,6 @@ State directory / 数据目录
 Print effective settings and exit / 显示最终配置并退出
 Supervisor address / 集群管理服务监听地址
 Cluster join token / 集群加入令牌
-Supervisor URL / 服务端地址
+Comma-separated HTTPS supervisors / 逗号分隔的 HTTPS 服务端地址
 Trusted CA certificate / 受信任的 CA 证书
 Run kubectl with the lab kubeconfig / 使用实验集群凭据运行 kubectl
