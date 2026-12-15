@@ -87,3 +87,11 @@ Upstream can persist node credentials in Kubernetes Secrets. Here registration u
 Open binds a random loopback port, starts the SQLite backend and registers the Kine gRPC bridge. Close stops RPCs before joining backend workers. TestRestart uses a real etcd client.
 
 Upstream also encrypts and stores bootstrap files through its datastore layer. Here we focus on a local gRPC endpoint for a trusted single-user lab.
+
+## 12-apiserver · Start a real Kubernetes API server and check readiness
+
+[pkg/daemons/control/apiserver.go](../../pkg/daemons/control/apiserver.go) → [pkg/daemons/control/server.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/control/server.go)
+
+APIServer builds flags and a CA-backed probe. Process launches the sibling binary, polls over TLS and propagates early exits. Storage remains open until the child has exited. The tools module pins the fork and gives its command one signal setup path.
+
+Upstream builds component flags and invokes an embedded executor. This branch isolates Kubernetes in a child process to make its lifetime observable.

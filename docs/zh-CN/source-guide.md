@@ -87,3 +87,11 @@ Join 读取 CA、保存密码并提交节点请求头。Require 检查令牌，R
 Open 绑定本地随机端口、启动 SQLite 后端并注册 Kine gRPC 桥。Close 先停止 RPC 再等待后端协程。TestRestart 使用真实 etcd 客户端。
 
 上游还通过存储层加密保存引导文件。本阶段聚焦可信单用户实验机上的本地 gRPC 服务。
+
+## 12-apiserver · 启动真实 Kubernetes API 服务并检查就绪状态
+
+[pkg/daemons/control/apiserver.go](../../pkg/daemons/control/apiserver.go) → [pkg/daemons/control/server.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/control/server.go)
+
+APIServer 构造参数和信任 CA 的探针。Process 启动同目录程序，通过 TLS 轮询并传播提前退出错误。子进程退出后再关闭存储。tools 模块固定 fork 版本并避免重复初始化信号处理。
+
+上游构造组件参数后调用嵌入式执行器。这里单独启动 Kubernetes 子进程以观察生命周期。

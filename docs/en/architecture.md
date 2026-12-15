@@ -136,3 +136,17 @@ flowchart LR
 ```
 
 Kubernetes speaks the etcd API. Kine translates its operations into SQL, so a single host can persist objects without an etcd cluster.
+
+## 12-apiserver · Start a real Kubernetes API server and check readiness
+
+
+```mermaid
+flowchart LR
+    Supervisor --> Process
+    Process --> API
+    API --> Kine
+    Kine --> SQLite
+    Probe --> API
+```
+
+A running child process may still be installing resources. We wait for /readyz before starting anything that needs Kubernetes.

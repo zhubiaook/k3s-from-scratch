@@ -2,16 +2,18 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**11/37** · [用 Kine 和 SQLite 验证重启后数据仍在](docs/zh-CN/stages/11-datastore.md)
+**12/37** · [启动真实 Kubernetes API 服务并检查就绪状态](docs/zh-CN/stages/12-apiserver.md)
 
-Kine、SQLite、TLS 和注册已实现，Kubernetes 进程仍为模拟。使用 C 编译器或设置 CGO_ENABLED=0 选择纯 Go SQLite。
+127.0.0.1:6444 提供真实 API，Kine 和注册已实现。控制器管理器、调度器及节点组件仍为模拟。
 
 
 ```mermaid
 flowchart LR
-    client --> gRPC
-    gRPC --> Kine
+    Supervisor --> Process
+    Process --> API
+    API --> Kine
     Kine --> SQLite
+    Probe --> API
 ```
 
 
@@ -23,9 +25,9 @@ make demo
 make verify
 ```
 
-上一阶段 · `stage-10-registration` · 注册节点代理并验证节点身份
+上一阶段 · `stage-11-datastore` · 用 Kine 和 SQLite 验证重启后数据仍在
 
-下一阶段 · `stage-12-apiserver` · 启动真实 Kubernetes API 服务并检查就绪状态
+下一阶段 · `stage-13-kubeconfig` · 使用生成的凭据通过 kubectl 查询 API
 
 ## 当前分支的进度
 
@@ -40,7 +42,7 @@ make verify
 - VERIFIED · [stage-09-bootstrap](docs/zh-CN/stages/09-bootstrap.md) · 初始化并重新加载集群引导数据
 - VERIFIED · [stage-10-registration](docs/zh-CN/stages/10-registration.md) · 注册节点代理并验证节点身份
 - VERIFIED · [stage-11-datastore](docs/zh-CN/stages/11-datastore.md) · 用 Kine 和 SQLite 验证重启后数据仍在
-- PLANNED · `stage-12-apiserver` · 启动真实 Kubernetes API 服务并检查就绪状态
+- VERIFIED · [stage-12-apiserver](docs/zh-CN/stages/12-apiserver.md) · 启动真实 Kubernetes API 服务并检查就绪状态
 - PLANNED · `stage-13-kubeconfig` · 使用生成的凭据通过 kubectl 查询 API
 - PLANNED · `stage-14-controller-manager` · 观察控制器协调副本数
 - PLANNED · `stage-15-scheduler` · 用测试节点观察调度决策

@@ -136,3 +136,17 @@ flowchart LR
 ```
 
 Kubernetes 使用 etcd API。Kine 将操作翻译为 SQL，让单机无需部署 etcd 集群就能持久化对象。
+
+## 12-apiserver · 启动真实 Kubernetes API 服务并检查就绪状态
+
+
+```mermaid
+flowchart LR
+    Supervisor --> Process
+    Process --> API
+    API --> Kine
+    Kine --> SQLite
+    Probe --> API
+```
+
+子进程存在时可能还在安装资源。只有 /readyz 成功后才启动依赖 Kubernetes 的组件。
