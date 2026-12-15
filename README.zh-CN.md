@@ -2,17 +2,17 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**14/37** · [观察控制器协调副本数](docs/zh-CN/stages/14-controller-manager.md)
+**15/37** · [用测试节点观察调度决策](docs/zh-CN/stages/15-scheduler.md)
 
-真实 API、Kine 和控制器管理器，调度器及节点组件仍为模拟。需要 curl 以及空闲的 6444 和 10257 端口。
+控制平面和调度决策真实，classroom 为合成节点，暂未运行容器。
 
 
 ```mermaid
 flowchart LR
-    Deployment --> controller
-    controller --> ReplicaSet
-    ReplicaSet --> PodA
-    ReplicaSet --> PodB
+    Pods --> Scheduler
+    Node --> Scheduler
+    Scheduler --> Binding
+    Binding --> API
 ```
 
 
@@ -24,9 +24,9 @@ make demo
 make verify
 ```
 
-上一阶段 · `stage-13-kubeconfig` · 使用生成的凭据通过 kubectl 查询 API
+上一阶段 · `stage-14-controller-manager` · 观察控制器协调副本数
 
-下一阶段 · `stage-15-scheduler` · 用测试节点观察调度决策
+下一阶段 · `stage-16-containerd` · 通过 CRI 检查运行中的 containerd
 
 ## 当前分支的进度
 
@@ -44,7 +44,7 @@ make verify
 - VERIFIED · [stage-12-apiserver](docs/zh-CN/stages/12-apiserver.md) · 启动真实 Kubernetes API 服务并检查就绪状态
 - VERIFIED · [stage-13-kubeconfig](docs/zh-CN/stages/13-kubeconfig.md) · 使用生成的凭据通过 kubectl 查询 API
 - VERIFIED · [stage-14-controller-manager](docs/zh-CN/stages/14-controller-manager.md) · 观察控制器协调副本数
-- PLANNED · `stage-15-scheduler` · 用测试节点观察调度决策
+- VERIFIED · [stage-15-scheduler](docs/zh-CN/stages/15-scheduler.md) · 用测试节点观察调度决策
 - PLANNED · `stage-16-containerd` · 通过 CRI 检查运行中的 containerd
 - PLANNED · `stage-17-kubelet` · 注册节点并启动使用宿主机网络的 Pod
 - PLANNED · `stage-18-cni` · 将 Pod 接入本地网络

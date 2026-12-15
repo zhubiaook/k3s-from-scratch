@@ -177,3 +177,16 @@ flowchart LR
 ```
 
 写入 API 只保存期望状态。控制器比较期望和观察到的对象，创建缺失资源。
+
+## 15-scheduler · 用测试节点观察调度决策
+
+
+```mermaid
+flowchart LR
+    Pods --> Scheduler
+    Node --> Scheduler
+    Scheduler --> Binding
+    Binding --> API
+```
+
+控制器创建尚无目标节点的 Pod。调度器选择可行节点并通过 API 记录绑定。安装运行时前就可以观察此决策。

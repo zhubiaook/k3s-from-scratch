@@ -111,3 +111,11 @@ Upstream has helpers for multiple clients. This stage uses a dedicated admin ide
 Component creates a system:kube-controller-manager identity and enables individual service accounts. Process waits for its health endpoint. The demo waits for the default service account before creating the deployment.
 
 Upstream supports multiple servers and leader election. This single-controller lab disables election and uses an independent proxy CA for aggregated API identity.
+
+## 15-scheduler · Trace a scheduling decision with a test node
+
+[pkg/daemons/control/controller.go](../../pkg/daemons/control/controller.go) → [pkg/daemons/control/server.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/control/server.go)
+
+StartServer adds kube-scheduler after the manager. Its dedicated system identity watches unbound Pods. The demo creates a synthetic classroom Node, patches status with capacity and Ready, then removes the startup taint.
+
+The upstream scheduler is embedded. This command runs separately with leader election disabled. A synthetic Node replaces kubelet status only for this experiment.

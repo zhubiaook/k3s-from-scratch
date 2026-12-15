@@ -111,3 +111,11 @@ WriteConfig 把 CA、客户端证书和私钥嵌入权限为 0600 的文件。ku
 Component 创建 system:kube-controller-manager 身份并启用独立服务账户。Process 等待健康端点。演示等待默认服务账户就绪后再创建部署。
 
 上游支持多服务端和选主。单控制器实验关闭选主，使用独立代理 CA 管理聚合 API 身份。
+
+## 15-scheduler · 用测试节点观察调度决策
+
+[pkg/daemons/control/controller.go](../../pkg/daemons/control/controller.go) → [pkg/daemons/control/server.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/daemons/control/server.go)
+
+StartServer 在控制器管理器后加入 kube-scheduler。专用系统身份观察未绑定 Pod。演示创建合成节点 classroom，更新 status 中的容量和 Ready，并移除启动污点。
+
+上游内嵌调度器。这里独立运行并关闭选主，仅在本实验用合成节点代替 kubelet 状态。

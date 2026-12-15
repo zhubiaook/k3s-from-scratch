@@ -2,17 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**14/37** · [Observe a controller reconcile replicas](docs/en/stages/14-controller-manager.md)
+**15/37** · [Trace a scheduling decision with a test node](docs/en/stages/15-scheduler.md)
 
-Real API, Kine and controller manager. Scheduler and node components remain simulated. Use curl and reserve ports 6444 and 10257.
+Real control plane and scheduling decisions. The classroom Node is synthetic. No containers run yet.
 
 
 ```mermaid
 flowchart LR
-    Deployment --> controller
-    controller --> ReplicaSet
-    ReplicaSet --> PodA
-    ReplicaSet --> PodB
+    Pods --> Scheduler
+    Node --> Scheduler
+    Scheduler --> Binding
+    Binding --> API
 ```
 
 
@@ -24,9 +24,9 @@ make demo
 make verify
 ```
 
-Previous · `stage-13-kubeconfig` · Query the API with kubectl and generated credentials
+Previous · `stage-14-controller-manager` · Observe a controller reconcile replicas
 
-Next · `stage-15-scheduler` · Trace a scheduling decision with a test node
+Next · `stage-16-containerd` · Inspect the running container runtime through CRI
 
 ## Progress at this checkout
 
@@ -44,7 +44,7 @@ Next · `stage-15-scheduler` · Trace a scheduling decision with a test node
 - VERIFIED · [stage-12-apiserver](docs/en/stages/12-apiserver.md) · Start a real Kubernetes API server and check readiness
 - VERIFIED · [stage-13-kubeconfig](docs/en/stages/13-kubeconfig.md) · Query the API with kubectl and generated credentials
 - VERIFIED · [stage-14-controller-manager](docs/en/stages/14-controller-manager.md) · Observe a controller reconcile replicas
-- PLANNED · `stage-15-scheduler` · Trace a scheduling decision with a test node
+- VERIFIED · [stage-15-scheduler](docs/en/stages/15-scheduler.md) · Trace a scheduling decision with a test node
 - PLANNED · `stage-16-containerd` · Inspect the running container runtime through CRI
 - PLANNED · `stage-17-kubelet` · Register a node and start a host-network Pod
 - PLANNED · `stage-18-cni` · Connect a Pod to a local network

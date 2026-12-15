@@ -177,3 +177,16 @@ flowchart LR
 ```
 
 An API write stores intent. A controller compares that intent with the objects it watches and creates missing resources.
+
+## 15-scheduler · Trace a scheduling decision with a test node
+
+
+```mermaid
+flowchart LR
+    Pods --> Scheduler
+    Node --> Scheduler
+    Scheduler --> Binding
+    Binding --> API
+```
+
+Controllers create Pods without a target. The scheduler selects a feasible Node and records the binding in the API. We can observe this decision before installing a runtime.
