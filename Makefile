@@ -3,15 +3,26 @@ help:
 	@echo 'build / 编译    run / 运行    demo / 演示    test / 测试    verify / 验收    clean / 清理构建产物'
 	@echo 'make run ARGS="agent"    make demo    make verify'
 	@echo "Linux lab / 实验机: LAB_HOST=user@host make lab-setup; make test-e2e; make lab-up; make lab-status; make lab-down"
+	@echo 'Linux verification / Linux 验证: make test-ha; make test-operations; make package; make test-distribution'
+	@echo 'Topology / 拓扑: make lab-up SERVERS=3 AGENTS=2'
+	@echo "Branch and Docker tests / 分支与容器测试: make check-stages; make test-docker"
+ifeq ($(shell uname -s),Linux)
 build: bin/flanneld bin/kubectl bin/kube-proxy
+else
+build:
+endif
 	go build -o bin/k3s .
 ARGS ?= server
 run: build
 	./bin/k3s $(ARGS)
 test:
 	go test ./...
+ifeq ($(shell uname -s),Linux)
 demo: build
 	sh scripts/demo.sh
+else
+demo: test-e2e
+endif
 verify: test
 	go vet ./...
 	go test -race ./...
@@ -60,3 +71,16 @@ test-ha:
 .PHONY: test-operations
 test-operations:
 	sh scripts/lab.sh operations
+
+
+.PHONY: package test-distribution
+package:
+	sh scripts/lab.sh package
+test-distribution:
+	sh scripts/lab.sh distribution
+
+.PHONY: test-docker check-stages
+test-docker:
+	sh tests/docker.sh
+check-stages:
+	sh scripts/check-stages.sh

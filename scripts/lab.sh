@@ -9,12 +9,14 @@ case "$1" in
     setup)
         ssh "$LAB_HOST" "umask 077; mkdir -p '$root/bin'"
         scp bin/linux/etcd bin/linux/k3s bin/linux/kubectl bin/linux/flanneld bin/linux/kube-proxy "$LAB_HOST:$root/bin/"
-        tar czf - scripts tests | remote 'tar xzf -'
+        tar czf - scripts tests package LICENSE | remote 'tar xzf -'
         remote 'test -x bin/containerd || sh scripts/runtime.sh'
         remote 'test -x bin/helm || sh scripts/helm.sh'
         ;;
     operations) remote 'sh tests/operations.sh';;
     ha) remote 'sh tests/ha.sh 3';;
+    package) remote 'sh scripts/package.sh';;
+    distribution) remote 'sh tests/distribution.sh';;
     verify) remote 'sh tests/verify.sh';;
     up|status|down)
         case "${SERVERS:-1},${AGENTS:-0}" in [123],[0-9]) ;; *) echo 'Use SERVERS=1..3 AGENTS=0..9 / 请设置 SERVERS=1..3 AGENTS=0..9' >&2;exit 2;; esac

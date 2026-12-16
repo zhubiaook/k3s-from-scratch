@@ -1,0 +1,19 @@
+[Unit]
+Description=K3s teaching cluster / K3s 教学集群
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/k3s-course
+Environment=PATH=/opt/k3s-course/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+EnvironmentFile=/opt/k3s-course/cluster.env
+ExecStart=/bin/sh scripts/cluster.sh up ${SERVERS} ${AGENTS}
+ExecStop=/bin/sh scripts/cluster.sh down ${SERVERS} ${AGENTS}
+TimeoutStartSec=15min
+TimeoutStopSec=10min
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
