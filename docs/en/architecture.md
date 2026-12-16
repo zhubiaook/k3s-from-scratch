@@ -462,3 +462,16 @@ flowchart LR
 ```
 
 Replicas also replicate mistakes. To recover a deleted object, preserve an earlier revision and restore it outside the running cluster.
+
+## 35-cluster-operations · Rotate certificates and tokens and verify Secrets encryption
+
+
+```mermaid
+flowchart LR
+    OfflineRotation --> Restart
+    Restart --> API
+    API --> Rewrite --> Ciphertext
+    Check --> Etcd
+```
+
+Changing a key affects future writes. Existing data must remain readable while being rewritten. Separately, a leaked join token must stop authenticating after rotation.

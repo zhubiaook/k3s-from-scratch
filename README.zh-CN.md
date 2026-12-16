@@ -2,17 +2,17 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**35/37** · [从快照恢复集群状态](docs/zh-CN/stages/34-snapshot.md)
+**36/37** · [轮换证书和令牌并验证 Secret 加密](docs/zh-CN/stages/35-cluster-operations.md)
 
-真实 etcd 快照和独立 API 恢复。快照文件包含敏感数据，请使用专用主机。
+真实证书和令牌轮换与 Kubernetes AES-CBC 静态加密。同步迁移适用于小型实验集群。
 
 
 ```mermaid
 flowchart LR
-    Member --> Snapshot
-    Snapshot --> Restore
-    Bootstrap --> Restore
-    Restore --> IsolatedAPI
+    OfflineRotation --> Restart
+    Restart --> API
+    API --> Rewrite --> Ciphertext
+    Check --> Etcd
 ```
 
 
@@ -25,9 +25,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-上一阶段 · `stage-33-embedded-etcd` · 验证嵌入式 etcd 的多数派和故障切换
+上一阶段 · `stage-34-snapshot` · 从快照恢复集群状态
 
-下一阶段 · `stage-35-cluster-operations` · 轮换证书和令牌并验证 Secret 加密
+下一阶段 · `stage-36-distribution` · 打包、安装、通过 systemd 运行、端到端验证并卸载
 
 ## 当前分支的进度
 
@@ -66,5 +66,5 @@ make verify
 - VERIFIED · [stage-32-external-db](docs/zh-CN/stages/32-external-db.md) · 多个服务端共享外部数据库
 - VERIFIED · [stage-33-embedded-etcd](docs/zh-CN/stages/33-embedded-etcd.md) · 验证嵌入式 etcd 的多数派和故障切换
 - VERIFIED · [stage-34-snapshot](docs/zh-CN/stages/34-snapshot.md) · 从快照恢复集群状态
-- PLANNED · `stage-35-cluster-operations` · 轮换证书和令牌并验证 Secret 加密
+- VERIFIED · [stage-35-cluster-operations](docs/zh-CN/stages/35-cluster-operations.md) · 轮换证书和令牌并验证 Secret 加密
 - PLANNED · `stage-36-distribution` · 打包、安装、通过 systemd 运行、端到端验证并卸载

@@ -279,3 +279,11 @@ Static membership replaces upstream discovery and learner promotion. The experim
 Save streams one authenticated endpoint into a temporary directory and publishes a new file without overwriting. Restore verifies the hash, bumps revisions and bootstraps a fresh single member. Keep the matching bootstrap keys separately.
 
 Only local on-demand snapshots and restore into a new single member are covered. Upstream adds scheduling, retention and object storage.
+
+## 35-cluster-operations · Rotate certificates and tokens and verify Secrets encryption
+
+[pkg/cli/operations/operations.go](../../pkg/cli/operations/operations.go) → [pkg/cli/secretsencrypt/secrets_encrypt.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/cli/secretsencrypt/secrets_encrypt.go)
+
+With the control plane stopped, operations certificate renews serving credentials under the same CA, token replaces the join secret and rotate-key prepends a fresh AES key. Restart loads the configuration. Online rewrite updates Secret annotations to force writes.
+
+This lab uses offline rotation, retains old encryption keys and an identity read fallback, and verifies a single-server migration. It omits CA replacement and upstream distributed rotation coordination. Protect the data directory and snapshots.

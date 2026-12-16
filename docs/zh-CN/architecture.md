@@ -462,3 +462,16 @@ flowchart LR
 ```
 
 副本也会复制误操作。恢复被删除的对象需要保留早期修订，并在运行中的集群之外还原。
+
+## 35-cluster-operations · 轮换证书和令牌并验证 Secret 加密
+
+
+```mermaid
+flowchart LR
+    OfflineRotation --> Restart
+    Restart --> API
+    API --> Rewrite --> Ciphertext
+    Check --> Etcd
+```
+
+更换密钥影响后续写入。重写现有数据时必须保持可读性。另一个需求是轮换后旧加入令牌不再能认证。

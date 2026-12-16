@@ -279,3 +279,11 @@ Metrics Server 向 kubelet 认证，使用挂载的 CA 验证其证书，每 15 
 Save 从一个认证端点把快照写入临时目录，发布新文件时拒绝覆盖。Restore 校验哈希、提升修订号并引导新单成员。配套引导密钥需另行保留。
 
 仅实现本地按需快照和还原至新单成员。上游另有定时、保留和对象存储。
+
+## 35-cluster-operations · 轮换证书和令牌并验证 Secret 加密
+
+[pkg/cli/operations/operations.go](../../pkg/cli/operations/operations.go) → [pkg/cli/secretsencrypt/secrets_encrypt.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/cli/secretsencrypt/secrets_encrypt.go)
+
+停机时 operations certificate 在同一 CA 下更新服务凭据，token 替换加入令牌，rotate-key 将新 AES 密钥放到首位。重启加载配置。在线 rewrite 更新 Secret 注解以触发写入。
+
+实验采用离线轮换，保留旧密钥和 identity 读取回退，验证单服务端迁移。省略 CA 替换和上游分布式轮换协调。请保护数据目录和快照。

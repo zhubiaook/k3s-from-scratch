@@ -2,17 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**35/37** · [Restore cluster state from a snapshot](docs/en/stages/34-snapshot.md)
+**36/37** · [Rotate certificates and tokens and verify Secrets encryption](docs/en/stages/35-cluster-operations.md)
 
-Real etcd snapshot and independent API recovery. Treat snapshot files as sensitive and use a dedicated host.
+Real certificate and token rotation plus Kubernetes AES-CBC encryption at rest. The synchronous migration is for small lab clusters.
 
 
 ```mermaid
 flowchart LR
-    Member --> Snapshot
-    Snapshot --> Restore
-    Bootstrap --> Restore
-    Restore --> IsolatedAPI
+    OfflineRotation --> Restart
+    Restart --> API
+    API --> Rewrite --> Ciphertext
+    Check --> Etcd
 ```
 
 
@@ -25,9 +25,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-Previous · `stage-33-embedded-etcd` · Verify quorum and failover with embedded etcd
+Previous · `stage-34-snapshot` · Restore cluster state from a snapshot
 
-Next · `stage-35-cluster-operations` · Rotate certificates and tokens and verify Secrets encryption
+Next · `stage-36-distribution` · Package, install, run under systemd, verify and uninstall
 
 ## Progress at this checkout
 
@@ -66,5 +66,5 @@ Next · `stage-35-cluster-operations` · Rotate certificates and tokens and veri
 - VERIFIED · [stage-32-external-db](docs/en/stages/32-external-db.md) · Share an external datastore across servers
 - VERIFIED · [stage-33-embedded-etcd](docs/en/stages/33-embedded-etcd.md) · Verify quorum and failover with embedded etcd
 - VERIFIED · [stage-34-snapshot](docs/en/stages/34-snapshot.md) · Restore cluster state from a snapshot
-- PLANNED · `stage-35-cluster-operations` · Rotate certificates and tokens and verify Secrets encryption
+- VERIFIED · [stage-35-cluster-operations](docs/en/stages/35-cluster-operations.md) · Rotate certificates and tokens and verify Secrets encryption
 - PLANNED · `stage-36-distribution` · Package, install, run under systemd, verify and uninstall
