@@ -39,7 +39,7 @@ down() {
         course_node_down "control$index"
     done
     systemctl stop k3s-course-local || true
-    if [ "$servers" -gt 1 ]; then systemctl stop k3s-course-database || true; fi
+    if [ "$servers" -eq 2 ]; then systemctl stop k3s-course-database || true; fi
     if [ -d "$dir/retired" ]; then mv "$dir/retired" "$dir/manifests"; fi
     bin/kube-proxy --cleanup >/dev/null 2>&1 || true
     for dev in course0 flannel.1 coursebr; do ip link delete "$dev" 2>/dev/null || true; done
@@ -62,7 +62,9 @@ up)
     course_network_up
     echo "$servers" > "$state/count"
     : > "$state/servers"
-    if [ "$servers" -gt 1 ]; then
+    if [ "$servers" -eq 3 ]; then
+        embedded_up
+    elif [ "$servers" -eq 2 ]; then
         external_up
     else
         unit local --setenv=K3S_FLANNEL_IFACE=coursebr "$PWD/bin/k3s" server --node-ip 172.27.222.1 --listen 172.27.222.1:6443

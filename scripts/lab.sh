@@ -13,10 +13,10 @@ case "$1" in
         remote 'test -x bin/containerd || sh scripts/runtime.sh'
         remote 'test -x bin/helm || sh scripts/helm.sh'
         ;;
-    ha) remote 'sh tests/ha.sh 2';;
+    ha) remote 'sh tests/ha.sh 3';;
     verify) remote 'sh tests/verify.sh';;
     up|status|down)
-        case "${SERVERS:-1},${AGENTS:-0}" in [12],[0-9]) ;; *) echo 'Use SERVERS=1..2 AGENTS=0..9 / 请设置 SERVERS=1..2 AGENTS=0..9' >&2;exit 2;; esac
+        case "${SERVERS:-1},${AGENTS:-0}" in [123],[0-9]) ;; *) echo 'Use SERVERS=1..3 AGENTS=0..9 / 请设置 SERVERS=1..3 AGENTS=0..9' >&2;exit 2;; esac
         remote "sh scripts/cluster.sh $1 ${SERVERS:-1} ${AGENTS:-0}"
         ;;
     *) exit 2;;

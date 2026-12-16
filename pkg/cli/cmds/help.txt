@@ -13,3 +13,4 @@ Run kubectl with the lab kubeconfig / 使用实验集群凭据运行 kubectl
 Node IPv4 address / 节点 IPv4 地址
 External etcd URL / 外部 etcd 地址
 Server mode full, control or init / 服务模式 full、control 或 init
+Initial etcd member URLs / 初始 etcd 成员地址

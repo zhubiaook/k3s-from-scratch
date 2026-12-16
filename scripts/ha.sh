@@ -44,3 +44,27 @@ external_up() {
         api_ready "server$index" "$other"
     done
 }
+
+members="local=https://172.27.222.1:2380,server2=https://172.27.222.102:2380,server3=https://172.27.222.103:2380"
+start_peer() {
+    index=$1
+    addr=172.27.222.$((100+index))
+    unit "server$index" /usr/bin/nsenter --net="/run/netns/control$index" /usr/bin/unshare --uts /bin/sh scripts/control.sh "server$index" \
+        --node-name "server$index" --node-ip "$addr" --listen "$addr:6443" --server-role control --data-dir "$dir/server$index" --etcd-members "$members"
+}
+embedded_up() {
+    prepare_server "$dir" local 172.27.222.1
+    for index in 2 3; do
+        addr=172.27.222.$((100+index))
+        [ ! -e "/run/netns/control$index" ]
+        echo "$index" >> "$state/servers"
+        course_node_up "control$index" "$addr"
+        prepare_server "$dir/server$index" "server$index" "$addr"
+    done
+    unit local --setenv=K3S_FLANNEL_IFACE=coursebr "$PWD/bin/k3s" server --node-ip 172.27.222.1 --listen 172.27.222.1:6443 --data-dir "$dir" --etcd-members "$members"
+    start_peer 2
+    start_peer 3
+    api_ready local "$dir"
+    api_ready server2 "$dir/server2"
+    api_ready server3 "$dir/server3"
+}

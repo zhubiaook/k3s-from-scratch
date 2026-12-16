@@ -11,6 +11,7 @@ import (
 )
 
 type Config struct {
+	EtcdMembers       string `json:"etcd-members"`
 	ServerRole        string `json:"server-role"`
 	DatastoreEndpoint string `json:"datastore-endpoint"`
 	NodeIP            string `json:"node-ip"`
@@ -24,7 +25,7 @@ type Config struct {
 
 // Load overlays explicit flags and environment values on top of file defaults.
 func Load(c *cli.Context) (Config, error) {
-	cfg := Config{ServerRole: "full", DatastoreEndpoint: "", NodeIP: "", CAFile: "", Server: "", Token: "", Listen: "127.0.0.1:6443", NodeName: "local", DataDir: ".local/k3s"}
+	cfg := Config{EtcdMembers: "", ServerRole: "full", DatastoreEndpoint: "", NodeIP: "", CAFile: "", Server: "", Token: "", Listen: "127.0.0.1:6443", NodeName: "local", DataDir: ".local/k3s"}
 	if c.Args().Present() {
 		return cfg, fmt.Errorf("unexpected argument %q", c.Args().First())
 	}
@@ -57,6 +58,9 @@ func Load(c *cli.Context) (Config, error) {
 	}
 	if c.IsSet("server-role") {
 		cfg.ServerRole = c.String("server-role")
+	}
+	if c.IsSet("etcd-members") {
+		cfg.EtcdMembers = c.String("etcd-members")
 	}
 	if c.IsSet("node-name") {
 		cfg.NodeName = c.String("node-name")

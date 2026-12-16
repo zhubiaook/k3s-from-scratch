@@ -9,6 +9,7 @@ import (
 	"k3s-from-scratch/pkg/bootstrap"
 	"k3s-from-scratch/pkg/clientaccess"
 	"k3s-from-scratch/pkg/daemons/control/deps"
+	"k3s-from-scratch/pkg/etcd"
 	"k3s-from-scratch/pkg/nodepassword"
 	"net"
 	"net/http"
@@ -91,6 +92,17 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	state, err := bootstrap.Load(cfg.DataDir, ca.PEM)
 	if err != nil {
 		return err
+	}
+	if cfg.EtcdMembers != "" {
+		if cfg.DatastoreEndpoint != "" {
+			return fmt.Errorf("choose external or embedded datastore")
+		}
+		member, err := etcd.Start(ctx, cfg.DataDir, cfg.NodeName, cfg.NodeIP, cfg.EtcdMembers)
+		if err != nil {
+			return err
+		}
+		defer member.Close()
+		cfg.DatastoreEndpoint = member.Endpoint
 	}
 	store, err := cluster.Connect(context.WithoutCancel(ctx), filepath.Join(cfg.DataDir, "db"), cfg.DatastoreEndpoint)
 	if err != nil {
