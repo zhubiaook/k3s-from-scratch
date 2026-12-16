@@ -371,3 +371,17 @@ flowchart LR
 ```
 
 Service IP 动态分配。客户端通过集群解析器使用稳定名称找到当前地址。
+
+## 28-local-storage · 替换 Pod 后验证 PVC 数据
+
+
+```mermaid
+flowchart LR
+    PVC --> Scheduler
+    Scheduler --> Provisioner
+    Provisioner --> HelperPod --> Directory
+    Writer --> Directory
+    Reader --> Directory
+```
+
+删除 Pod 会销毁容器可写层。本地持久卷让同一节点上的替代 Pod 可以继续读取笔记。

@@ -223,3 +223,11 @@ Upstream tracks AddOn objects and HelmChart resources. Here Helm runs once per s
 The kubelet writes 10.43.0.10 into Pod DNS configuration. The kube-dns Service forwards queries to CoreDNS, whose service account watches Services and EndpointSlices. The resolver script compares the answer with the API.
 
 The upstream manifest is adapted for one IPv4 domain with a static empty NodeHosts file. External DNS depends on routing to the host resolvers.
+
+## 28-local-storage · Retain PVC data across Pod replacement
+
+[manifests/local-storage.yaml](../../manifests/local-storage.yaml) → [manifests/local-storage.yaml](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/manifests/local-storage.yaml)
+
+The StorageClass waits for the first consumer. A helper creates a directory under /var/lib/k3s-course/storage. The provisioner binds a PV with node affinity. The script deletes the writer before creating a reader.
+
+This uses the upstream provisioner with an explicit lab root and cached helper. The capacity request does not configure disk quotas.

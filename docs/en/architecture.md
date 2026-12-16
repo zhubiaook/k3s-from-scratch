@@ -371,3 +371,17 @@ flowchart LR
 ```
 
 Service IPs are allocated dynamically. A stable name lets clients discover the current address through a cluster resolver.
+
+## 28-local-storage · Retain PVC data across Pod replacement
+
+
+```mermaid
+flowchart LR
+    PVC --> Scheduler
+    Scheduler --> Provisioner
+    Provisioner --> HelperPod --> Directory
+    Writer --> Directory
+    Reader --> Directory
+```
+
+Deleting a Pod destroys its writable container layer. A local persistent volume keeps a notebook available to its replacement on the same node.

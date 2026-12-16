@@ -2,17 +2,18 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**28/37** · [在 Pod 内解析 Service 名称](docs/zh-CN/stages/27-coredns.md)
+**29/37** · [替换 Pod 后验证 PVC 数据](docs/zh-CN/stages/28-local-storage.md)
 
-真实 CoreDNS 和 Pod 内服务发现。请使用专用 Linux 实验机并预加载镜像。
+真实本地卷提供同节点持久性。请使用专用 Linux 实验机。测试会删除自身的声明和卷。
 
 
 ```mermaid
 flowchart LR
-    Pod --> DNSService
-    DNSService --> CoreDNS
-    CoreDNS --> APIServer
-    APIServer --> EndpointSlices
+    PVC --> Scheduler
+    Scheduler --> Provisioner
+    Provisioner --> HelperPod --> Directory
+    Writer --> Directory
+    Reader --> Directory
 ```
 
 
@@ -25,9 +26,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-上一阶段 · `stage-26-manifests` · 自动部署清单并安装 Helm Chart
+上一阶段 · `stage-27-coredns` · 在 Pod 内解析 Service 名称
 
-下一阶段 · `stage-28-local-storage` · 替换 Pod 后验证 PVC 数据
+下一阶段 · `stage-29-ingress` · 通过 Traefik 转发 HTTP 请求
 
 ## 当前分支的进度
 
@@ -59,7 +60,7 @@ make verify
 - VERIFIED · [stage-25-network-policy](docs/zh-CN/stages/25-network-policy.md) · 验证网络策略放行和阻断流量
 - VERIFIED · [stage-26-manifests](docs/zh-CN/stages/26-manifests.md) · 自动部署清单并安装 Helm Chart
 - VERIFIED · [stage-27-coredns](docs/zh-CN/stages/27-coredns.md) · 在 Pod 内解析 Service 名称
-- PLANNED · `stage-28-local-storage` · 替换 Pod 后验证 PVC 数据
+- VERIFIED · [stage-28-local-storage](docs/zh-CN/stages/28-local-storage.md) · 替换 Pod 后验证 PVC 数据
 - PLANNED · `stage-29-ingress` · 通过 Traefik 转发 HTTP 请求
 - PLANNED · `stage-30-servicelb` · 通过云控制器和 ServiceLB 暴露服务
 - PLANNED · `stage-31-metrics` · 通过 Metrics Server 查看资源用量

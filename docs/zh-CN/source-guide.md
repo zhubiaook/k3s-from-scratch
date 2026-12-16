@@ -223,3 +223,11 @@ Stage 把默认文件写入数据目录的 manifests 下。Run 启动时安装 C
 kubelet 将 10.43.0.10 写入 Pod 的 DNS 配置。kube-dns 服务转发到 CoreDNS，后者使用服务账号监听 Service 和 EndpointSlice。脚本比较解析结果与 API 的记录。
 
 上游清单适配为单 IPv4 域，NodeHosts 使用静态空文件。外部解析取决于能否路由到主机上游解析器。
+
+## 28-local-storage · 替换 Pod 后验证 PVC 数据
+
+[manifests/local-storage.yaml](../../manifests/local-storage.yaml) → [manifests/local-storage.yaml](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/manifests/local-storage.yaml)
+
+存储类等待首个使用者。辅助 Pod 在 /var/lib/k3s-course/storage 下创建目录。供应器绑定具有节点亲和性的 PV。脚本删除写入 Pod 后才创建读取 Pod。
+
+使用上游供应器，明确指定实验根目录与缓存的辅助镜像。申请容量不会设置磁盘配额。

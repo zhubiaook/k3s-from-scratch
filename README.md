@@ -2,17 +2,18 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**28/37** · [Resolve a Service name from a Pod](docs/en/stages/27-coredns.md)
+**29/37** · [Retain PVC data across Pod replacement](docs/en/stages/28-local-storage.md)
 
-Real CoreDNS and Service discovery inside a Pod. Use a dedicated Linux lab and preloaded images.
+Real local volumes with same-node persistence. Use a dedicated Linux lab. The test deletes its claim and volume.
 
 
 ```mermaid
 flowchart LR
-    Pod --> DNSService
-    DNSService --> CoreDNS
-    CoreDNS --> APIServer
-    APIServer --> EndpointSlices
+    PVC --> Scheduler
+    Scheduler --> Provisioner
+    Provisioner --> HelperPod --> Directory
+    Writer --> Directory
+    Reader --> Directory
 ```
 
 
@@ -25,9 +26,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-Previous · `stage-26-manifests` · Reconcile manifests and install a Helm chart
+Previous · `stage-27-coredns` · Resolve a Service name from a Pod
 
-Next · `stage-28-local-storage` · Retain PVC data across Pod replacement
+Next · `stage-29-ingress` · Route an HTTP request through Traefik
 
 ## Progress at this checkout
 
@@ -59,7 +60,7 @@ Next · `stage-28-local-storage` · Retain PVC data across Pod replacement
 - VERIFIED · [stage-25-network-policy](docs/en/stages/25-network-policy.md) · Verify allowed and denied traffic
 - VERIFIED · [stage-26-manifests](docs/en/stages/26-manifests.md) · Reconcile manifests and install a Helm chart
 - VERIFIED · [stage-27-coredns](docs/en/stages/27-coredns.md) · Resolve a Service name from a Pod
-- PLANNED · `stage-28-local-storage` · Retain PVC data across Pod replacement
+- VERIFIED · [stage-28-local-storage](docs/en/stages/28-local-storage.md) · Retain PVC data across Pod replacement
 - PLANNED · `stage-29-ingress` · Route an HTTP request through Traefik
 - PLANNED · `stage-30-servicelb` · Expose a LoadBalancer Service with the cloud controller
 - PLANNED · `stage-31-metrics` · Read resource usage from Metrics Server
