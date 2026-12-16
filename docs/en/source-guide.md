@@ -199,3 +199,11 @@ Upstream routes selected kubelet and workload traffic. The lab exposes only an i
 Configure wires the four commands. Join saves signed credentials. An errgroup owns the worker and reverse connection and cancels both on exit. The lab uses nsenter for networking and separate systemd slices so kubelets cannot reap sibling cgroups.
 
 The course sends signed client bundles over authenticated TLS. Upstream has additional bootstrap and renewal paths. A single physical host shares the kernel and failure domain.
+
+## 25-network-policy · Verify allowed and denied traffic
+
+[pkg/agent/netpol/netpol.go](../../pkg/agent/netpol/netpol.go) → [pkg/agent/netpol/netpol.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/netpol/netpol.go)
+
+Run polls the API each second. Batch expands selectors and emits allows before a final drop per isolated IP. Separate hooks evaluate ingress and egress. The supervisor cancels Run and the controller deletes its table.
+
+Upstream integrates kube-router. This teaching compiler handles IPv4 forwarded traffic, selectors, IP blocks and numeric ports. Named port allowances are skipped. Same-bridge enforcement depends on bridge filtering. Polling leaves convergence gaps. Do not use for production isolation.

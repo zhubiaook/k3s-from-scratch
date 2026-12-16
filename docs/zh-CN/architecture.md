@@ -331,3 +331,16 @@ flowchart LR
 ```
 
 仅有注册名无法运行 Pod。两端启动相同的节点组件，每个 kubelet 使用独立地址和客户端身份。
+
+## 25-network-policy · 验证网络策略放行和阻断流量
+
+
+```mermaid
+flowchart LR
+    Policy --> Inventory
+    Pods --> Inventory
+    Inventory --> nftables
+    Client --> Forward --> Server
+```
+
+路由提供可达性。要实现隔离，还需检查新连接的两端。

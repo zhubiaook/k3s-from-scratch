@@ -331,3 +331,16 @@ flowchart LR
 ```
 
 A registered name alone cannot run a Pod. Build the same node stack on each side and give each kubelet its own address and client identity.
+
+## 25-network-policy · Verify allowed and denied traffic
+
+
+```mermaid
+flowchart LR
+    Policy --> Inventory
+    Pods --> Inventory
+    Inventory --> nftables
+    Client --> Forward --> Server
+```
+
+Routing provides reachability. Isolation also requires checking both ends of a new flow.

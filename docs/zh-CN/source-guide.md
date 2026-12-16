@@ -199,3 +199,11 @@ Join 记录选中地址。Run 使用已注册身份建立 TLS WebSocket。revers
 Configure 组装四个命令。Join 写入签发的凭据。errgroup 管理节点和反向连接，退出时同时取消。实验用 nsenter 切换网络，用独立 systemd slice 避免 kubelet 清理另一节点的控制组。
 
 课程通过认证的 TLS 传输签名凭据。上游还有更多引导与续期流程。同一物理机共享内核和故障域。
+
+## 25-network-policy · 验证网络策略放行和阻断流量
+
+[pkg/agent/netpol/netpol.go](../../pkg/agent/netpol/netpol.go) → [pkg/agent/netpol/netpol.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/netpol/netpol.go)
+
+Run 每秒查询 API。Batch 展开选择器，先输出放行规则，再为每个隔离 IP 输出丢弃规则。两个钩子分别检查入站和出站。监督器取消 Run，控制器删除自有规则表。
+
+上游集成 kube-router。教学编译器处理 IPv4 转发流量、选择器、地址块和数字端口，跳过命名端口放行规则。同桥流量依赖网桥过滤。轮询存在收敛窗口，请勿用于生产隔离。

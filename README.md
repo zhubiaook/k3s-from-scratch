@@ -2,18 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**25/37** · [Join a second node and test cross-node Pod traffic](docs/en/stages/24-multi-node.md)
+**26/37** · [Verify allowed and denied traffic](docs/en/stages/25-network-policy.md)
 
-Real kubelets, runtimes, proxies and Flannel on one Linux host with isolated network namespaces. Use a dedicated host without existing Kubernetes rules.
+Real Kubernetes policies and Linux nftables packet counters. Use a dedicated Linux lab with nft installed.
 
 
 ```mermaid
 flowchart LR
-    Server --> CA
-    CA --> Agent
-    Agent --> Kubelet
-    Kubelet --> CRI
-    LocalPod --> VXLAN --> RemotePod
+    Policy --> Inventory
+    Pods --> Inventory
+    Inventory --> nftables
+    Client --> Forward --> Server
 ```
 
 
@@ -27,9 +26,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-Previous · `stage-23-tunnel` · Verify a reverse tunnel between server and agent
+Previous · `stage-24-multi-node` · Join a second node and test cross-node Pod traffic
 
-Next · `stage-25-network-policy` · Verify allowed and denied traffic
+Next · `stage-26-manifests` · Reconcile manifests and install a Helm chart
 
 ## Progress at this checkout
 
@@ -58,7 +57,7 @@ Next · `stage-25-network-policy` · Verify allowed and denied traffic
 - VERIFIED · [stage-22-load-balancer](docs/en/stages/22-load-balancer.md) · Observe agent endpoint failover
 - VERIFIED · [stage-23-tunnel](docs/en/stages/23-tunnel.md) · Verify a reverse tunnel between server and agent
 - VERIFIED · [stage-24-multi-node](docs/en/stages/24-multi-node.md) · Join a second node and test cross-node Pod traffic
-- PLANNED · `stage-25-network-policy` · Verify allowed and denied traffic
+- VERIFIED · [stage-25-network-policy](docs/en/stages/25-network-policy.md) · Verify allowed and denied traffic
 - PLANNED · `stage-26-manifests` · Reconcile manifests and install a Helm chart
 - PLANNED · `stage-27-coredns` · Resolve a Service name from a Pod
 - PLANNED · `stage-28-local-storage` · Retain PVC data across Pod replacement

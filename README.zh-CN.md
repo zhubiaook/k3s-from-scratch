@@ -2,18 +2,17 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**25/37** · [加入第二个节点并验证 Pod 跨节点通信](docs/zh-CN/stages/24-multi-node.md)
+**26/37** · [验证网络策略放行和阻断流量](docs/zh-CN/stages/25-network-policy.md)
 
-单台 Linux 主机上的真实 kubelet、运行时、代理和 Flannel 使用独立网络命名空间。请使用没有已有 Kubernetes 规则的专用主机。
+真实 Kubernetes 策略与 Linux nftables 数据包计数。请使用安装了 nft 的专用 Linux 实验机。
 
 
 ```mermaid
 flowchart LR
-    Server --> CA
-    CA --> Agent
-    Agent --> Kubelet
-    Kubelet --> CRI
-    LocalPod --> VXLAN --> RemotePod
+    Policy --> Inventory
+    Pods --> Inventory
+    Inventory --> nftables
+    Client --> Forward --> Server
 ```
 
 
@@ -27,9 +26,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-上一阶段 · `stage-23-tunnel` · 验证服务端与节点代理之间的反向隧道
+上一阶段 · `stage-24-multi-node` · 加入第二个节点并验证 Pod 跨节点通信
 
-下一阶段 · `stage-25-network-policy` · 验证网络策略放行和阻断流量
+下一阶段 · `stage-26-manifests` · 自动部署清单并安装 Helm Chart
 
 ## 当前分支的进度
 
@@ -58,7 +57,7 @@ make verify
 - VERIFIED · [stage-22-load-balancer](docs/zh-CN/stages/22-load-balancer.md) · 观察节点代理切换服务端地址
 - VERIFIED · [stage-23-tunnel](docs/zh-CN/stages/23-tunnel.md) · 验证服务端与节点代理之间的反向隧道
 - VERIFIED · [stage-24-multi-node](docs/zh-CN/stages/24-multi-node.md) · 加入第二个节点并验证 Pod 跨节点通信
-- PLANNED · `stage-25-network-policy` · 验证网络策略放行和阻断流量
+- VERIFIED · [stage-25-network-policy](docs/zh-CN/stages/25-network-policy.md) · 验证网络策略放行和阻断流量
 - PLANNED · `stage-26-manifests` · 自动部署清单并安装 Helm Chart
 - PLANNED · `stage-27-coredns` · 在 Pod 内解析 Service 名称
 - PLANNED · `stage-28-local-storage` · 替换 Pod 后验证 PVC 数据
