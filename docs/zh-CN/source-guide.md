@@ -255,3 +255,11 @@ Deployment 在 8000 端口启动 Traefik。Service 暴露 80 端口。IngressCla
 Metrics Server 向 kubelet 认证，使用挂载的 CA 验证其证书，每 15 秒采样。APIService 将 metrics.k8s.io 请求转发给对应服务。
 
 上游清单适配了缓存镜像、内部 IP 和实验 CA。未安装历史监控后端。
+
+## 32-external-db · 多个服务端共享外部数据库
+
+[pkg/cluster/storage.go](../../pkg/cluster/storage.go) → [pkg/cluster/cluster.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/cluster/cluster.go)
+
+未指定端点时 Connect 保留 SQLite 路径。Prepare 创建独立存储凭据。scripts/ha.sh 将引导文件分发到仅控制平面的服务端，两个服务端启用选主。外部进程由实验脚本管理。
+
+课程使用双向 TLS 访问外部 etcd，在本机 root 权限下分发引导文件。上游还通过 Kine 支持外部 SQL 和加密引导分发。

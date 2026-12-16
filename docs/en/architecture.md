@@ -421,3 +421,16 @@ flowchart LR
 ```
 
 Resource usage is time-dependent. The aggregated API exposes recent samples without persisting a time series in the Kubernetes store.
+
+## 32-external-db · Share an external datastore across servers
+
+
+```mermaid
+flowchart LR
+    API1 --> ExternalEtcd
+    API2 --> ExternalEtcd
+    RootCA --> API1
+    RootCA --> API2
+```
+
+Two API processes need a shared revision history and common trust. An external etcd instance owns persistence independently of either server.

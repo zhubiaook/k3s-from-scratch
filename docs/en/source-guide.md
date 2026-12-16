@@ -255,3 +255,11 @@ This compact cloud controller implements the load balancer role for default-clas
 Metrics Server authenticates to the kubelet, verifies its certificate with the mounted CA and samples every 15 seconds. APIService delegates metrics.k8s.io requests to its Service.
 
 Upstream manifests are adapted for cached images, internal IPs and the lab CA. No historical monitoring backend is installed.
+
+## 32-external-db · Share an external datastore across servers
+
+[pkg/cluster/storage.go](../../pkg/cluster/storage.go) → [pkg/cluster/cluster.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/cluster/cluster.go)
+
+Connect retains the local SQLite path unless an endpoint is supplied. Prepare creates separate datastore credentials. scripts/ha.sh distributes bootstrap files to a control-only server and starts both with leader election. The lab owns the external process.
+
+The course uses external etcd with mutual TLS. It distributes bootstrap files locally under root permissions. Upstream also supports external SQL through Kine and encrypted bootstrap distribution.

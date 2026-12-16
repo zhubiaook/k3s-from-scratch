@@ -421,3 +421,16 @@ flowchart LR
 ```
 
 资源用量随时间变化。聚合 API 提供近期采样，不把时间序列存入 Kubernetes 数据库。
+
+## 32-external-db · 多个服务端共享外部数据库
+
+
+```mermaid
+flowchart LR
+    API1 --> ExternalEtcd
+    API2 --> ExternalEtcd
+    RootCA --> API1
+    RootCA --> API2
+```
+
+两个 API 进程需要共享修订历史和信任根。独立 etcd 负责持久化，其生命周期独立于两台服务端。

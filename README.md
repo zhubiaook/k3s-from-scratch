@@ -2,15 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**32/37** · [Read resource usage from Metrics Server](docs/en/stages/31-metrics.md)
+**33/37** · [Share an external datastore across servers](docs/en/stages/32-external-db.md)
 
-Real Metrics Server and aggregated resource API. Single-host node counters may reflect shared host resources.
+Two real control planes share one external etcd on a dedicated Linux host. Only one server runs the node stack and add-on controllers.
 
 
 ```mermaid
 flowchart LR
-    Kubectl --> Aggregator --> MetricsServer
-    MetricsServer --> Kubelet --> Runtime
+    API1 --> ExternalEtcd
+    API2 --> ExternalEtcd
+    RootCA --> API1
+    RootCA --> API2
 ```
 
 
@@ -23,9 +25,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-Previous · `stage-30-servicelb` · Expose a LoadBalancer Service with the cloud controller
+Previous · `stage-31-metrics` · Read resource usage from Metrics Server
 
-Next · `stage-32-external-db` · Share an external datastore across servers
+Next · `stage-33-embedded-etcd` · Verify quorum and failover with embedded etcd
 
 ## Progress at this checkout
 
@@ -61,7 +63,7 @@ Next · `stage-32-external-db` · Share an external datastore across servers
 - VERIFIED · [stage-29-ingress](docs/en/stages/29-ingress.md) · Route an HTTP request through Traefik
 - VERIFIED · [stage-30-servicelb](docs/en/stages/30-servicelb.md) · Expose a LoadBalancer Service with the cloud controller
 - VERIFIED · [stage-31-metrics](docs/en/stages/31-metrics.md) · Read resource usage from Metrics Server
-- PLANNED · `stage-32-external-db` · Share an external datastore across servers
+- VERIFIED · [stage-32-external-db](docs/en/stages/32-external-db.md) · Share an external datastore across servers
 - PLANNED · `stage-33-embedded-etcd` · Verify quorum and failover with embedded etcd
 - PLANNED · `stage-34-snapshot` · Restore cluster state from a snapshot
 - PLANNED · `stage-35-cluster-operations` · Rotate certificates and tokens and verify Secrets encryption
