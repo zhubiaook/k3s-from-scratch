@@ -2,17 +2,18 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**26/37** · [验证网络策略放行和阻断流量](docs/zh-CN/stages/25-network-policy.md)
+**27/37** · [自动部署清单并安装 Helm Chart](docs/zh-CN/stages/26-manifests.md)
 
-真实 Kubernetes 策略与 Linux nftables 数据包计数。请使用安装了 nft 的专用 Linux 实验机。
+Linux 上实际运行 kubectl apply 和 Helm 发布。初始化需要能访问 get.helm.sh 或预装 bin/helm。
 
 
 ```mermaid
 flowchart LR
-    Policy --> Inventory
-    Pods --> Inventory
-    Inventory --> nftables
-    Client --> Forward --> Server
+    Embed --> Stage
+    Stage --> YAML --> Apply
+    Stage --> Chart --> Helm
+    Apply --> API
+    Helm --> API
 ```
 
 
@@ -26,9 +27,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-上一阶段 · `stage-24-multi-node` · 加入第二个节点并验证 Pod 跨节点通信
+上一阶段 · `stage-25-network-policy` · 验证网络策略放行和阻断流量
 
-下一阶段 · `stage-26-manifests` · 自动部署清单并安装 Helm Chart
+下一阶段 · `stage-27-coredns` · 在 Pod 内解析 Service 名称
 
 ## 当前分支的进度
 
@@ -58,7 +59,7 @@ make verify
 - VERIFIED · [stage-23-tunnel](docs/zh-CN/stages/23-tunnel.md) · 验证服务端与节点代理之间的反向隧道
 - VERIFIED · [stage-24-multi-node](docs/zh-CN/stages/24-multi-node.md) · 加入第二个节点并验证 Pod 跨节点通信
 - VERIFIED · [stage-25-network-policy](docs/zh-CN/stages/25-network-policy.md) · 验证网络策略放行和阻断流量
-- PLANNED · `stage-26-manifests` · 自动部署清单并安装 Helm Chart
+- VERIFIED · [stage-26-manifests](docs/zh-CN/stages/26-manifests.md) · 自动部署清单并安装 Helm Chart
 - PLANNED · `stage-27-coredns` · 在 Pod 内解析 Service 名称
 - PLANNED · `stage-28-local-storage` · 替换 Pod 后验证 PVC 数据
 - PLANNED · `stage-29-ingress` · 通过 Traefik 转发 HTTP 请求

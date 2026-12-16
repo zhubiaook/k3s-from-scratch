@@ -344,3 +344,17 @@ flowchart LR
 ```
 
 路由提供可达性。要实现隔离，还需检查新连接的两端。
+
+## 26-manifests · 自动部署清单并安装 Helm Chart
+
+
+```mermaid
+flowchart LR
+    Embed --> Stage
+    Stage --> YAML --> Apply
+    Stage --> Chart --> Helm
+    Apply --> API
+    Helm --> API
+```
+
+API 就绪后，用声明式资源分发集群服务。比较周期性应用清单和 Helm 管理发布版本的方式。

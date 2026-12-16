@@ -2,17 +2,18 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**26/37** · [Verify allowed and denied traffic](docs/en/stages/25-network-policy.md)
+**27/37** · [Reconcile manifests and install a Helm chart](docs/en/stages/26-manifests.md)
 
-Real Kubernetes policies and Linux nftables packet counters. Use a dedicated Linux lab with nft installed.
+Real kubectl apply and Helm releases on Linux. Setup needs access to get.helm.sh or a preinstalled bin/helm.
 
 
 ```mermaid
 flowchart LR
-    Policy --> Inventory
-    Pods --> Inventory
-    Inventory --> nftables
-    Client --> Forward --> Server
+    Embed --> Stage
+    Stage --> YAML --> Apply
+    Stage --> Chart --> Helm
+    Apply --> API
+    Helm --> API
 ```
 
 
@@ -26,9 +27,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-Previous · `stage-24-multi-node` · Join a second node and test cross-node Pod traffic
+Previous · `stage-25-network-policy` · Verify allowed and denied traffic
 
-Next · `stage-26-manifests` · Reconcile manifests and install a Helm chart
+Next · `stage-27-coredns` · Resolve a Service name from a Pod
 
 ## Progress at this checkout
 
@@ -58,7 +59,7 @@ Next · `stage-26-manifests` · Reconcile manifests and install a Helm chart
 - VERIFIED · [stage-23-tunnel](docs/en/stages/23-tunnel.md) · Verify a reverse tunnel between server and agent
 - VERIFIED · [stage-24-multi-node](docs/en/stages/24-multi-node.md) · Join a second node and test cross-node Pod traffic
 - VERIFIED · [stage-25-network-policy](docs/en/stages/25-network-policy.md) · Verify allowed and denied traffic
-- PLANNED · `stage-26-manifests` · Reconcile manifests and install a Helm chart
+- VERIFIED · [stage-26-manifests](docs/en/stages/26-manifests.md) · Reconcile manifests and install a Helm chart
 - PLANNED · `stage-27-coredns` · Resolve a Service name from a Pod
 - PLANNED · `stage-28-local-storage` · Retain PVC data across Pod replacement
 - PLANNED · `stage-29-ingress` · Route an HTTP request through Traefik

@@ -207,3 +207,11 @@ Configure 组装四个命令。Join 写入签发的凭据。errgroup 管理节�
 Run 每秒查询 API。Batch 展开选择器，先输出放行规则，再为每个隔离 IP 输出丢弃规则。两个钩子分别检查入站和出站。监督器取消 Run，控制器删除自有规则表。
 
 上游集成 kube-router。教学编译器处理 IPv4 转发流量、选择器、地址块和数字端口，跳过命名端口放行规则。同桥流量依赖网桥过滤。轮询存在收敛窗口，请勿用于生产隔离。
+
+## 26-manifests · 自动部署清单并安装 Helm Chart
+
+[pkg/deploy/controller.go](../../pkg/deploy/controller.go) → [pkg/deploy/controller.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/deploy/controller.go)
+
+Stage 把默认文件写入数据目录的 manifests 下。Run 启动时安装 Chart，每五秒重新应用顶层 YAML。取消上下文会停止定时器和子进程。
+
+上游跟踪 AddOn 和 HelmChart 对象。这里每次服务启动执行一次 Helm，仅普通清单定期修复漂移，不自动清理。

@@ -207,3 +207,11 @@ The course sends signed client bundles over authenticated TLS. Upstream has addi
 Run polls the API each second. Batch expands selectors and emits allows before a final drop per isolated IP. Separate hooks evaluate ingress and egress. The supervisor cancels Run and the controller deletes its table.
 
 Upstream integrates kube-router. This teaching compiler handles IPv4 forwarded traffic, selectors, IP blocks and numeric ports. Named port allowances are skipped. Same-bridge enforcement depends on bridge filtering. Polling leaves convergence gaps. Do not use for production isolation.
+
+## 26-manifests · Reconcile manifests and install a Helm chart
+
+[pkg/deploy/controller.go](../../pkg/deploy/controller.go) → [pkg/deploy/controller.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/deploy/controller.go)
+
+Stage writes defaults to the data directory under manifests. Run installs the chart at startup and reapplies top-level YAML files every five seconds. Cancellation stops the ticker and any active tool.
+
+Upstream tracks AddOn objects and HelmChart resources. Here Helm runs once per server start. Only plain manifests receive periodic drift repair. No automatic pruning.

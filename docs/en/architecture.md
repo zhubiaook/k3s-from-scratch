@@ -344,3 +344,17 @@ flowchart LR
 ```
 
 Routing provides reachability. Isolation also requires checking both ends of a new flow.
+
+## 26-manifests · Reconcile manifests and install a Helm chart
+
+
+```mermaid
+flowchart LR
+    Embed --> Stage
+    Stage --> YAML --> Apply
+    Stage --> Chart --> Helm
+    Apply --> API
+    Helm --> API
+```
+
+Once the API is ready, ship cluster services as declarative resources. Compare a periodic apply loop with Helm release ownership.
