@@ -44,8 +44,8 @@ healthzBindAddress: 127.0.0.1
 address: %s
 tlsCertFile: %q
 tlsPrivateKeyFile: %q
-resolvConf: /etc/resolv.conf
-`, "unix://"+containerd.Socket(dir), filepath.Join(dir, "tls", "ca.crt"), ip, filepath.Join(dir, "tls", "node.crt"), filepath.Join(dir, "tls", "node.key"))
+resolvConf: %q
+`, "unix://"+containerd.Socket(dir), filepath.Join(dir, "tls", "ca.crt"), ip, filepath.Join(dir, "tls", "node.crt"), filepath.Join(dir, "tls", "node.key"), resolver())
 	if err := deps.WriteFile(settings, []byte(raw)); err != nil {
 		return executor.Command{}, err
 	}
@@ -91,4 +91,13 @@ func Proxy(dir, name string) (executor.Command, error) {
 		"--conntrack-max-per-core=0", "--conntrack-tcp-timeout-established=0s", "--conntrack-tcp-timeout-close-wait=0s",
 		"--iptables-localhost-nodeports=false",
 	}, Probe: localHealth("http://127.0.0.1:10256/healthz")}, nil
+}
+
+// Avoid passing systemd-resolved's host-only loopback stub to Pods.
+func resolver() string {
+	const path = "/run/systemd/resolve/resolv.conf"
+	if _, err := os.Stat(path); err == nil {
+		return path
+	}
+	return "/etc/resolv.conf"
 }

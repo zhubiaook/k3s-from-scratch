@@ -24,12 +24,14 @@ ready() {
 }
 down() {
     [ -d "$state" ] || return 0
+    timeout 70 sh scripts/stop-addons.sh "$dir" || true
     for i in $(cat "$state/agents"); do
         systemctl stop "k3s-course-agent$i" || true
         course_node_down "course$i"
         systemctl stop "course$i.slice" || true
     done
     systemctl stop k3s-course-local || true
+    if [ -d "$dir/retired" ]; then mv "$dir/retired" "$dir/manifests"; fi
     bin/kube-proxy --cleanup >/dev/null 2>&1 || true
     for dev in course0 flannel.1 coursebr; do ip link delete "$dev" 2>/dev/null || true; done
     sysctl -q -w "net.ipv4.ip_forward=$(cat "$state/forwarding")"

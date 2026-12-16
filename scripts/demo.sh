@@ -8,6 +8,7 @@ dir=$(mktemp -d)
 pids=""
 cleanup() {
     if [ -f "$dir/admin.kubeconfig" ] && [ -n "$pids" ]; then
+        timeout 70 sh scripts/stop-addons.sh "$dir" || true
         timeout 30 ./bin/k3s kubectl --kubeconfig "$dir/admin.kubeconfig" delete pod remote-web local-client classroom --ignore-not-found --timeout=20s >/dev/null 2>&1 || true
     fi
     for pid in $pids; do kill "$pid" 2>/dev/null || true; wait "$pid" || true; done
@@ -125,6 +126,8 @@ reply=$(curl --cacert "$dir/tls/ca.crt" -fsS --retry 10 --retry-delay 1 --retry-
 test "$reply" = blue
 echo "reverse=$reply"
 sh scripts/cross-node.sh
+sh scripts/addons.sh
+sh scripts/stop-addons.sh "$dir"
 kill -TERM "$agent"
 wait "$agent"
 pids=$server
