@@ -263,3 +263,11 @@ Metrics Server 向 kubelet 认证，使用挂载的 CA 验证其证书，每 15 
 未指定端点时 Connect 保留 SQLite 路径。Prepare 创建独立存储凭据。scripts/ha.sh 将引导文件分发到仅控制平面的服务端，两个服务端启用选主。外部进程由实验脚本管理。
 
 课程使用双向 TLS 访问外部 etcd，在本机 root 权限下分发引导文件。上游还通过 Kine 支持外部 SQL 和加密引导分发。
+
+## 33-embedded-etcd · 验证嵌入式 etcd 的多数派和故障切换
+
+[pkg/etcd/etcd.go](../../pkg/etcd/etcd.go) → [pkg/etcd/etcd.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/etcd/etcd.go)
+
+每个服务端启动嵌入式成员，等待就绪后将 API 指向本地成员。成员间通信和客户端端口都要求双向 TLS。Kubernetes 命令停止后服务端关闭 etcd。
+
+用静态成员代替上游发现和学习者晋升。实验显式切换 API 客户端。所有成员共用一台物理机，因此不能证明能容忍主机故障。

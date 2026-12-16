@@ -434,3 +434,18 @@ flowchart LR
 ```
 
 Two API processes need a shared revision history and common trust. An external etcd instance owns persistence independently of either server.
+
+## 33-embedded-etcd · Verify quorum and failover with embedded etcd
+
+
+```mermaid
+flowchart LR
+    API1 --> A
+    API2 --> B
+    API3 --> C
+    A <--> B
+    B <--> C
+    C <--> A
+```
+
+An external single member remains a failure point. Three voting members can continue committing writes after one becomes unavailable.

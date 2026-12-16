@@ -434,3 +434,18 @@ flowchart LR
 ```
 
 两个 API 进程需要共享修订历史和信任根。独立 etcd 负责持久化，其生命周期独立于两台服务端。
+
+## 33-embedded-etcd · 验证嵌入式 etcd 的多数派和故障切换
+
+
+```mermaid
+flowchart LR
+    API1 --> A
+    API2 --> B
+    API3 --> C
+    A <--> B
+    B <--> C
+    C <--> A
+```
+
+单个外部成员仍是故障点。三个投票成员在一个不可用时仍能提交写入。

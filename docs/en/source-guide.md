@@ -263,3 +263,11 @@ Upstream manifests are adapted for cached images, internal IPs and the lab CA. N
 Connect retains the local SQLite path unless an endpoint is supplied. Prepare creates separate datastore credentials. scripts/ha.sh distributes bootstrap files to a control-only server and starts both with leader election. The lab owns the external process.
 
 The course uses external etcd with mutual TLS. It distributes bootstrap files locally under root permissions. Upstream also supports external SQL through Kine and encrypted bootstrap distribution.
+
+## 33-embedded-etcd · Verify quorum and failover with embedded etcd
+
+[pkg/etcd/etcd.go](../../pkg/etcd/etcd.go) → [pkg/etcd/etcd.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/etcd/etcd.go)
+
+Each supervisor starts an embedded member, waits for readiness, then points its API at that member. Peer and client ports require mutual TLS. The supervisor closes etcd after its Kubernetes commands stop.
+
+Static membership replaces upstream discovery and learner promotion. The experiment switches API clients explicitly. All members share a physical host, so this cannot establish host failure tolerance.

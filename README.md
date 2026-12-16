@@ -2,17 +2,19 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**33/37** · [Share an external datastore across servers](docs/en/stages/32-external-db.md)
+**34/37** · [Verify quorum and failover with embedded etcd](docs/en/stages/33-embedded-etcd.md)
 
-Two real control planes share one external etcd on a dedicated Linux host. Only one server runs the node stack and add-on controllers.
+Three real embedded etcd members and three API servers. SERVERS=3 selects this topology. SERVERS=2 retains the external store.
 
 
 ```mermaid
 flowchart LR
-    API1 --> ExternalEtcd
-    API2 --> ExternalEtcd
-    RootCA --> API1
-    RootCA --> API2
+    API1 --> A
+    API2 --> B
+    API3 --> C
+    A <--> B
+    B <--> C
+    C <--> A
 ```
 
 
@@ -25,9 +27,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-Previous · `stage-31-metrics` · Read resource usage from Metrics Server
+Previous · `stage-32-external-db` · Share an external datastore across servers
 
-Next · `stage-33-embedded-etcd` · Verify quorum and failover with embedded etcd
+Next · `stage-34-snapshot` · Restore cluster state from a snapshot
 
 ## Progress at this checkout
 
@@ -64,7 +66,7 @@ Next · `stage-33-embedded-etcd` · Verify quorum and failover with embedded etc
 - VERIFIED · [stage-30-servicelb](docs/en/stages/30-servicelb.md) · Expose a LoadBalancer Service with the cloud controller
 - VERIFIED · [stage-31-metrics](docs/en/stages/31-metrics.md) · Read resource usage from Metrics Server
 - VERIFIED · [stage-32-external-db](docs/en/stages/32-external-db.md) · Share an external datastore across servers
-- PLANNED · `stage-33-embedded-etcd` · Verify quorum and failover with embedded etcd
+- VERIFIED · [stage-33-embedded-etcd](docs/en/stages/33-embedded-etcd.md) · Verify quorum and failover with embedded etcd
 - PLANNED · `stage-34-snapshot` · Restore cluster state from a snapshot
 - PLANNED · `stage-35-cluster-operations` · Rotate certificates and tokens and verify Secrets encryption
 - PLANNED · `stage-36-distribution` · Package, install, run under systemd, verify and uninstall
