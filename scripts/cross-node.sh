@@ -39,4 +39,5 @@ target=$(k get pod remote-web -o jsonpath='{.status.podIP}')
 ip route get "$target"
 k exec local-client -- wget -T 5 -qO- "http://$target/" | grep 'Welcome to nginx!'
 echo cross-node-http=ok
+sh scripts/policy.sh "$target"
 k delete pod local-client remote-web --timeout=45s

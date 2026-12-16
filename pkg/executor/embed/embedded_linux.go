@@ -3,6 +3,7 @@ package embed
 import (
 	"context"
 	"fmt"
+	"k3s-from-scratch/pkg/agent/netpol"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -27,6 +28,9 @@ func (e *Embedded) Run(ctx context.Context, name string, ready func()) error {
 	spec := e.Commands[name]
 	var cmd *cobra.Command
 	switch spec.Binary {
+	case "netpol":
+		defer e.Log("stopped", name)
+		return netpol.Run(ctx, spec.Args[0], func() { e.Log("ready", name); ready() })
 	case "kube-apiserver":
 		cmd = api.NewAPIServerCommand(ctx.Done())
 	case "kube-controller-manager":

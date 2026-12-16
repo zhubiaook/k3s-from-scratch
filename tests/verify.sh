@@ -9,7 +9,7 @@ echo "$out" | grep -q 'ready control=kube-apiserver'
 echo "$out" | grep -q 'ready node=kubelet'
 worker=$(echo "$out" | sed -n '/^role=agent/,$p')
 case "$worker" in *control=*) exit 1;; esac
-test "$(echo "$out" | grep -c '^stopped ')" -eq 11
+test "$(echo "$out" | grep -c '^stopped ')" -eq 13
 config=$(mktemp)
 trap 'rm -f "$config"' EXIT
 printf 'node-name: from-file\n' > "$config"
@@ -35,3 +35,4 @@ if echo "$out" | grep -q '^mock '; then exit 1; fi
 test "$(echo "$out" | grep -c '^embedded ')" -eq 7
 echo "$out" | grep -qx reverse=blue
 echo "$out" | grep -qx cross-node-http=ok
+echo "$out" | grep -qx policy-allowed=ok
