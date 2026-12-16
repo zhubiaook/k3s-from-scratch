@@ -2,17 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**23/37** · [Observe agent endpoint failover](docs/en/stages/22-load-balancer.md)
+**24/37** · [Verify a reverse tunnel between server and agent](docs/en/stages/23-tunnel.md)
 
-Real supervisor failover on registration. The remote worker has not started its own kubelet yet.
+Real TLS reverse request through remotedialer. The second agent has no workload runtime yet.
 
 
 ```mermaid
 flowchart LR
-    agent --> Pool
-    Pool --> A
-    Pool --> B
-    B --> register
+    Agent --> WebSocket
+    WebSocket --> Supervisor
+    Supervisor --> Hub
+    Hub --> Identity
 ```
 
 
@@ -26,9 +26,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-Previous · `stage-21a-embedded-executor` · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
+Previous · `stage-22-load-balancer` · Observe agent endpoint failover
 
-Next · `stage-23-tunnel` · Verify a reverse tunnel between server and agent
+Next · `stage-24-multi-node` · Join a second node and test cross-node Pod traffic
 
 ## Progress at this checkout
 
@@ -55,7 +55,7 @@ Next · `stage-23-tunnel` · Verify a reverse tunnel between server and agent
 - VERIFIED · [stage-21-single-node](docs/en/stages/21-single-node.md) · Run Kubernetes as child processes and reach an application on one node
 - VERIFIED · [stage-21a-embedded-executor](docs/en/stages/21a-embedded-executor.md) · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
 - VERIFIED · [stage-22-load-balancer](docs/en/stages/22-load-balancer.md) · Observe agent endpoint failover
-- PLANNED · `stage-23-tunnel` · Verify a reverse tunnel between server and agent
+- VERIFIED · [stage-23-tunnel](docs/en/stages/23-tunnel.md) · Verify a reverse tunnel between server and agent
 - PLANNED · `stage-24-multi-node` · Join a second node and test cross-node Pod traffic
 - PLANNED · `stage-25-network-policy` · Verify allowed and denied traffic
 - PLANNED · `stage-26-manifests` · Reconcile manifests and install a Helm chart

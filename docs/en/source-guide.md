@@ -183,3 +183,11 @@ Upstream exposes typed methods for each embedded component. This lab reuses one 
 Pool.Select rotates the start index atomically and checks /ping. Join uses the selected URL with the original trust roots. A rejected registration is returned to the caller without replay.
 
 Upstream tracks backend health and connection weights. This lab uses request-time selection with equal weights.
+
+## 23-tunnel · Verify a reverse tunnel between server and agent
+
+[pkg/agent/tunnel/tunnel.go](../../pkg/agent/tunnel/tunnel.go) → [pkg/agent/tunnel/tunnel.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/tunnel/tunnel.go)
+
+Join records the selected endpoint. Run opens a TLS WebSocket with the registered identity. reverseRoutes checks both credentials before the hub accepts requests. The only destination is the local identity handler.
+
+Upstream routes selected kubelet and workload traffic. The lab exposes only an identity probe on the reverse channel.

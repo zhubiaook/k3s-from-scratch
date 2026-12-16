@@ -183,3 +183,11 @@ Embedded 选择 Cobra 命令，传递原参数并调用 ExecuteContext。每次�
 Pool.Select 原子轮换起始下标并检查 /ping。Join 使用选中的 URL 和原信任根。注册被拒绝时直接返回错误，不重放请求。
 
 上游维护后端健康和连接权重。实验按请求选择，权重相同。
+
+## 23-tunnel · 验证服务端与节点代理之间的反向隧道
+
+[pkg/agent/tunnel/tunnel.go](../../pkg/agent/tunnel/tunnel.go) → [pkg/agent/tunnel/tunnel.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/tunnel/tunnel.go)
+
+Join 记录选中地址。Run 使用已注册身份建立 TLS WebSocket。reverseRoutes 检查两种凭据后才允许转发。唯一目标是本地身份处理函数。
+
+上游支持转发选定的 kubelet 和工作负载流量。实验反向通道目前只提供身份探针。

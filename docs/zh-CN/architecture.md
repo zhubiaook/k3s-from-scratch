@@ -304,3 +304,16 @@ flowchart LR
 ```
 
 首个管理地址不可用时节点仍需要加入。提供多个 HTTPS 地址，逐一探测后再发送注册请求。
+
+## 23-tunnel · 验证服务端与节点代理之间的反向隧道
+
+
+```mermaid
+flowchart LR
+    Agent --> WebSocket
+    WebSocket --> Supervisor
+    Supervisor --> Hub
+    Hub --> Identity
+```
+
+节点可以主动连接服务端，而服务端有时无法主动访问节点。通过节点建立的 WebSocket 可以反向发送请求。

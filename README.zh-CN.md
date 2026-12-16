@@ -2,17 +2,17 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**23/37** · [观察节点代理切换服务端地址](docs/zh-CN/stages/22-load-balancer.md)
+**24/37** · [验证服务端与节点代理之间的反向隧道](docs/zh-CN/stages/23-tunnel.md)
 
-注册时实现真实服务端故障切换，远端节点尚未启动独立 kubelet。
+通过 remotedialer 发送真实 TLS 反向请求，第二个节点尚无工作负载运行时。
 
 
 ```mermaid
 flowchart LR
-    agent --> Pool
-    Pool --> A
-    Pool --> B
-    B --> register
+    Agent --> WebSocket
+    WebSocket --> Supervisor
+    Supervisor --> Hub
+    Hub --> Identity
 ```
 
 
@@ -26,9 +26,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-上一阶段 · `stage-21a-embedded-executor` · 用进程内嵌入的 Kubernetes 命令运行相同工作负载，与第 21 阶段对比结果
+上一阶段 · `stage-22-load-balancer` · 观察节点代理切换服务端地址
 
-下一阶段 · `stage-23-tunnel` · 验证服务端与节点代理之间的反向隧道
+下一阶段 · `stage-24-multi-node` · 加入第二个节点并验证 Pod 跨节点通信
 
 ## 当前分支的进度
 
@@ -55,7 +55,7 @@ make verify
 - VERIFIED · [stage-21-single-node](docs/zh-CN/stages/21-single-node.md) · 以子进程运行 Kubernetes 组件，在单节点集群部署并访问应用
 - VERIFIED · [stage-21a-embedded-executor](docs/zh-CN/stages/21a-embedded-executor.md) · 用进程内嵌入的 Kubernetes 命令运行相同工作负载，与第 21 阶段对比结果
 - VERIFIED · [stage-22-load-balancer](docs/zh-CN/stages/22-load-balancer.md) · 观察节点代理切换服务端地址
-- PLANNED · `stage-23-tunnel` · 验证服务端与节点代理之间的反向隧道
+- VERIFIED · [stage-23-tunnel](docs/zh-CN/stages/23-tunnel.md) · 验证服务端与节点代理之间的反向隧道
 - PLANNED · `stage-24-multi-node` · 加入第二个节点并验证 Pod 跨节点通信
 - PLANNED · `stage-25-network-policy` · 验证网络策略放行和阻断流量
 - PLANNED · `stage-26-manifests` · 自动部署清单并安装 Helm Chart

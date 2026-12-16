@@ -304,3 +304,16 @@ flowchart LR
 ```
 
 An agent must still join when its first supervisor is unavailable. Give it a list of HTTPS endpoints and probe one at a time before sending a registration request.
+
+## 23-tunnel · Verify a reverse tunnel between server and agent
+
+
+```mermaid
+flowchart LR
+    Agent --> WebSocket
+    WebSocket --> Supervisor
+    Supervisor --> Hub
+    Hub --> Identity
+```
+
+An agent may reach a server even when the server cannot initiate a new connection back to it. An outbound WebSocket carries a request in the opposite direction.
