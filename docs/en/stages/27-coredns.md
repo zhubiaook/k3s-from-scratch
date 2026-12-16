@@ -1,13 +1,12 @@
 # 27-coredns · Resolve a Service name from a Pod
 
-Previous · `stage-26-manifests` · Reconcile manifests and install a Helm chart
+Previous · [`stage-26-manifests`](26-manifests.md) · Reconcile manifests and install a Helm chart
 
 Use Go 1.26.12+ and Make. Check out `stage-27-coredns`.
 
 ## Why this change matters
 
 Service IPs are allocated dynamically. A stable name lets clients discover the current address through a cluster resolver.
-
 
 ```mermaid
 flowchart LR
@@ -17,13 +16,11 @@ flowchart LR
     APIServer --> EndpointSlices
 ```
 
-
 ## Follow the code
 
 [manifests/coredns.yaml](../../../manifests/coredns.yaml) · The kubelet writes 10.43.0.10 into Pod DNS configuration. The kube-dns Service forwards queries to CoreDNS, whose service account watches Services and EndpointSlices. The resolver script compares the answer with the API.
 
 ## Run and observe
-
 
 ```sh
 make lab-setup
@@ -31,17 +28,14 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-
 Cache all images from the development host first. Look for Address: 10.43.0.1 and dns=ok from the resolver Pod.
 
 ## Failure experiment
-
 
 ```sh
 make lab-up
 make lab-status
 ```
-
 
 On a fresh lab without the CoreDNS archive, status shows an image error. Run make lab-down, cache the image and restart. Pods use Never for reproducibility.
 
@@ -71,4 +65,4 @@ Hint · Find resolver in the kubelet configuration code.
 
 [Reference answers](../exercises/27-coredns.md)
 
-Next · `stage-28-local-storage` · Retain PVC data across Pod replacement
+Next · [`stage-28-local-storage`](28-local-storage.md) · Retain PVC data across Pod replacement

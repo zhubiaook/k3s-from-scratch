@@ -1,13 +1,12 @@
 # 02-architecture · Trace simulated control plane and node startup
 
-Previous · `stage-01-cli` · Run server and agent commands
+Previous · [`stage-01-cli`](01-cli.md) · Run server and agent commands
 
 Use Go 1.26.12+ and Make. Check out `stage-02-architecture`.
 
 ## Why this change matters
 
 A single machine can both schedule and run a workload. Compare the component lists before deciding whether the two roles are mutually exclusive.
-
 
 ```mermaid
 flowchart LR
@@ -16,13 +15,11 @@ flowchart LR
     worker --> agent.Run
 ```
 
-
 ## Follow the code
 
 [pkg/server/server.go](../../../pkg/server/server.go) · StartServer sequences control.Server and agent.Run. The worker command skips control.Server. Both routes pass the writer through unchanged, so the trace is also testable.
 
 ## Run and observe
-
 
 ```sh
 make build
@@ -30,18 +27,15 @@ make build
 ./bin/k3s agent
 ```
 
-
 Only server prints mock control=kube-apiserver. Both print mock node=kubelet. All seven component names stand for future work.
 
 ## Failure experiment
-
 
 ```sh
 ./bin/k3s agent > .local-worker.log
 grep control= .local-worker.log
 rm .local-worker.log
 ```
-
 
 The grep exits 1 because a standalone agent cannot supply its own API. A join address will eventually connect it to a server.
 
@@ -71,4 +65,4 @@ Hint · Branch in StartServer.
 
 [Reference answers](../exercises/02-architecture.md)
 
-Next · `stage-03-lifecycle` · Cancel concurrent tasks and shut down cleanly
+Next · [`stage-03-lifecycle`](03-lifecycle.md) · Cancel concurrent tasks and shut down cleanly

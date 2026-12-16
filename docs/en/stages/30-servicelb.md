@@ -1,13 +1,12 @@
 # 30-servicelb · Expose a LoadBalancer Service with the cloud controller
 
-Previous · `stage-29-ingress` · Route an HTTP request through Traefik
+Previous · [`stage-29-ingress`](29-ingress.md) · Route an HTTP request through Traefik
 
 Use Go 1.26.12+ and Make. Check out `stage-30-servicelb`.
 
 ## Why this change matters
 
 A bare Linux lab has no cloud load balancer API. A node port mapping and a per-node forwarding Pod can expose the requested Service port.
-
 
 ```mermaid
 flowchart LR
@@ -17,13 +16,11 @@ flowchart LR
     Controller --> Status
 ```
 
-
 ## Follow the code
 
 [pkg/cloudprovider/servicelb.go](../../../pkg/cloudprovider/servicelb.go) · The supervised controller lists Services every two seconds. desired assigns the Service UID as owner and creates a container per port. Ready Pod host addresses populate status. Context cancellation stops polling.
 
 ## Run and observe
-
 
 ```sh
 make lab-setup
@@ -31,16 +28,13 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-
 On a dedicated lab with TCP 18088 free, the script obtains the published IP, requests its port and waits for the DaemonSet to disappear. Look for servicelb=ok.
 
 ## Failure experiment
 
-
 ```sh
 go test -v ./pkg/cloudprovider -run TestServicePorts
 ```
-
 
 A mismatched protocol or missing owner makes the test fail. A busy host port can leave the forwarding Pod pending. Check its scheduling events.
 
@@ -70,4 +64,4 @@ Hint · Recreate the Service with the same name.
 
 [Reference answers](../exercises/30-servicelb.md)
 
-Next · `stage-31-metrics` · Read resource usage from Metrics Server
+Next · [`stage-31-metrics`](31-metrics.md) · Read resource usage from Metrics Server

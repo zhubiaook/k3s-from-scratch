@@ -1,13 +1,12 @@
 # 04-configuration · Verify flag, environment and file precedence
 
-Previous · `stage-03-lifecycle` · Cancel concurrent tasks and shut down cleanly
+Previous · [`stage-03-lifecycle`](03-lifecycle.md) · Cancel concurrent tasks and shut down cleanly
 
 Use Go 1.26.12+ and Make. Check out `stage-04-configuration`.
 
 ## Why this change matters
 
 A lab can share a YAML file and give each node its own identity. Inspect the resolved values without starting any workers.
-
 
 ```mermaid
 flowchart LR
@@ -17,13 +16,11 @@ flowchart LR
     flags --> validation
 ```
 
-
 ## Follow the code
 
 [pkg/configfilearg/parser.go](../../../pkg/configfilearg/parser.go) · Load starts with defaults, then decodes strict YAML. urfave already resolves explicit flags over environment variables. IsSet prevents an omitted option from erasing the file value. Print exposes only named fields.
 
 ## Run and observe
-
 
 ```sh
 make build
@@ -34,16 +31,13 @@ K3S_NODE_NAME=env ./bin/k3s server --config "$cfg" --node-name cli --print-confi
 rm "$cfg"
 ```
 
-
 Expect node-name=env, then node-name=cli. The data directory retains its default unless K3S_DATA_DIR is set.
 
 ## Failure experiment
 
-
 ```sh
 ./bin/k3s agent --node-name '' --print-config
 ```
-
 
 An explicitly empty value overrides the default and fails validation. A misspelled YAML key also fails at startup.
 
@@ -73,4 +67,4 @@ Hint · Check the merged result.
 
 [Reference answers](../exercises/04-configuration.md)
 
-Next · `stage-05-executor` · Gate startup on component readiness
+Next · [`stage-05-executor`](05-executor.md) · Gate startup on component readiness

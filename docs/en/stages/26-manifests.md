@@ -1,13 +1,12 @@
 # 26-manifests · Reconcile manifests and install a Helm chart
 
-Previous · `stage-25-network-policy` · Verify allowed and denied traffic
+Previous · [`stage-25-network-policy`](25-network-policy.md) · Verify allowed and denied traffic
 
 Use Go 1.26.12+ and Make. Check out `stage-26-manifests`.
 
 ## Why this change matters
 
 Once the API is ready, ship cluster services as declarative resources. Compare a periodic apply loop with Helm release ownership.
-
 
 ```mermaid
 flowchart LR
@@ -18,13 +17,11 @@ flowchart LR
     Helm --> API
 ```
 
-
 ## Follow the code
 
 [pkg/deploy/controller.go](../../../pkg/deploy/controller.go) · Stage writes defaults to the data directory under manifests. Run installs the chart at startup and reapplies top-level YAML files every five seconds. Cancellation stops the ticker and any active tool.
 
 ## Run and observe
-
 
 ```sh
 go test ./pkg/deploy
@@ -32,16 +29,13 @@ make lab-setup
 make verify
 ```
 
-
 The Linux setup downloads and checks Helm 3.19.0. The demo checks course-chart in kube-system, deletes course-manifest and waits for manifest-recreated=ok.
 
 ## Failure experiment
 
-
 ```sh
 go test -v ./pkg/deploy -run TestStage
 ```
-
 
 The test writes custom.yaml between two staging passes. A blanket directory replacement would lose it. A malformed YAML file produces a reconcile error until corrected.
 
@@ -71,4 +65,4 @@ Hint · Inspect reconcile.
 
 [Reference answers](../exercises/26-manifests.md)
 
-Next · `stage-27-coredns` · Resolve a Service name from a Pod
+Next · [`stage-27-coredns`](27-coredns.md) · Resolve a Service name from a Pod

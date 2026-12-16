@@ -1,13 +1,12 @@
 # 34-snapshot · Restore cluster state from a snapshot
 
-Previous · `stage-33-embedded-etcd` · Verify quorum and failover with embedded etcd
+Previous · [`stage-33-embedded-etcd`](33-embedded-etcd.md) · Verify quorum and failover with embedded etcd
 
 Use Go 1.26.12+ and Make. Check out `stage-34-snapshot`.
 
 ## Why this change matters
 
 Replicas also replicate mistakes. To recover a deleted object, preserve an earlier revision and restore it outside the running cluster.
-
 
 ```mermaid
 flowchart LR
@@ -17,13 +16,11 @@ flowchart LR
     Restore --> IsolatedAPI
 ```
 
-
 ## Follow the code
 
 [pkg/etcd/snapshot.go](../../../pkg/etcd/snapshot.go) · Save streams one authenticated endpoint into a temporary directory and publishes a new file without overwriting. Restore verifies the hash, bumps revisions and bootstraps a fresh single member. Keep the matching bootstrap keys separately.
 
 ## Run and observe
-
 
 ```sh
 make lab-setup
@@ -31,16 +28,13 @@ sh scripts/cache-all.sh
 make test-ha
 ```
 
-
 The HA test creates a ConfigMap, snapshots, deletes it and brings up an isolated recovery API. snapshot-restored=ok requires the old value there and absence from the original API.
 
 ## Failure experiment
 
-
 ```sh
 go test -v ./pkg/etcd -run TestRestorePreservesExistingDirectory
 ```
-
 
 The test precreates db/etcd. Restore must refuse that target before opening the snapshot. Never use a live directory as the recovery destination.
 
@@ -70,4 +64,4 @@ Hint · Compare the store and host files.
 
 [Reference answers](../exercises/34-snapshot.md)
 
-Next · `stage-35-cluster-operations` · Rotate certificates and tokens and verify Secrets encryption
+Next · [`stage-35-cluster-operations`](35-cluster-operations.md) · Rotate certificates and tokens and verify Secrets encryption

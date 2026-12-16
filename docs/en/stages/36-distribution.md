@@ -1,13 +1,12 @@
 # 36-distribution · Package, install, run under systemd, verify and uninstall
 
-Previous · `stage-35-cluster-operations` · Rotate certificates and tokens and verify Secrets encryption
+Previous · [`stage-35-cluster-operations`](35-cluster-operations.md) · Rotate certificates and tokens and verify Secrets encryption
 
 Use Go 1.26.12+ and Make. Check out `stage-36-distribution`.
 
 ## Why this change matters
 
 A runnable distribution must keep tools, cached images, state and service lifetime consistent across restarts.
-
 
 ```mermaid
 flowchart LR
@@ -18,13 +17,11 @@ flowchart LR
     Cluster --> Verify --> Uninstall
 ```
 
-
 ## Follow the code
 
 [scripts/install.sh](../../../scripts/install.sh) · package.sh includes selected executables, runtime dependencies, cached images and scripts. The systemd unit delegates start and stop to cluster.sh. tests/distribution.sh owns a disposable installation at /opt/k3s-course.
 
 ## Run and observe
-
 
 ```sh
 make lab-setup
@@ -33,16 +30,13 @@ make package
 make test-distribution
 ```
 
-
 On a clean dedicated Ubuntu lab, check the SHA-256 result, CoreDNS rollout and distribution=ok. A ConfigMap survives restart. The test removes only its temporary installation. Build output remains in the lab dist directory.
 
 ## Failure experiment
 
-
 ```sh
 make test-distribution
 ```
-
 
 An existing /opt/k3s-course or unit makes the test stop before installation. For a manual install, uninstall.sh retains state by default. Its --purge option removes the entire installation directory. Keep backups elsewhere.
 

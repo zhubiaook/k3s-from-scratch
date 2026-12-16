@@ -1,13 +1,12 @@
 # 08-token · 接受有效令牌并拒绝无效令牌
 
-上一阶段 · `stage-07-pki` · 签发并验证 TLS 证书
+上一阶段 · [`stage-07-pki`](07-pki.md) · 签发并验证 TLS 证书
 
 准备 Go 1.26.12 或更新版本和 Make，切换到 `stage-08-token`。
 
 ## 为什么引入这一步
 
 TLS 识别服务端，服务端也需要判断客户端是否有权请求集群配置。
-
 
 ```mermaid
 flowchart LR
@@ -16,13 +15,11 @@ flowchart LR
     Require --> config
 ```
 
-
 ## 源码导读
 
 [pkg/clientaccess/token.go](../../../pkg/clientaccess/token.go) · Secret 加载持久化令牌或生成新令牌。Require 在分发前检查 Authorization 头。演示显式信任公共 CA。
 
 ## 动手实验
-
 
 ```sh
 make build
@@ -30,16 +27,13 @@ make demo
 ./bin/k3s server --token example --print-config
 ```
 
-
 pong 后出现 authorized，配置预览不显示令牌。
 
 ## 故障实验
 
-
 ```sh
 go test -v ./pkg/server -run TestAuthentication
 ```
-
 
 缺失和错误令牌都得到 401，仅正确令牌能进入处理函数。
 
@@ -69,4 +63,4 @@ go test -v ./pkg/server -run TestAuthentication
 
 [参考答案](../exercises/08-token.md)
 
-下一阶段 · `stage-09-bootstrap` · 初始化并重新加载集群引导数据
+下一阶段 · [`stage-09-bootstrap`](09-bootstrap.md) · 初始化并重新加载集群引导数据

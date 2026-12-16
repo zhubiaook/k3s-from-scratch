@@ -1,13 +1,12 @@
 # 36-distribution · 打包、安装、通过 systemd 运行、端到端验证并卸载
 
-上一阶段 · `stage-35-cluster-operations` · 轮换证书和令牌并验证 Secret 加密
+上一阶段 · [`stage-35-cluster-operations`](35-cluster-operations.md) · 轮换证书和令牌并验证 Secret 加密
 
 准备 Go 1.26.12 或更新版本和 Make，切换到 `stage-36-distribution`。
 
 ## 为什么引入这一步
 
 可运行的发行包需要让工具、缓存镜像、状态和服务生命周期在重启前后保持一致。
-
 
 ```mermaid
 flowchart LR
@@ -18,13 +17,11 @@ flowchart LR
     Cluster --> Verify --> Uninstall
 ```
 
-
 ## 源码导读
 
 [scripts/install.sh](../../../scripts/install.sh) · package.sh 包含选定的可执行文件、运行时依赖、缓存镜像及脚本。systemd 单元将启停交给 cluster.sh。tests/distribution.sh 在 /opt/k3s-course 创建一次性安装。
 
 ## 动手实验
-
 
 ```sh
 make lab-setup
@@ -33,16 +30,13 @@ make package
 make test-distribution
 ```
 
-
 在干净的专用 Ubuntu 实验机上检查 SHA-256 结果、CoreDNS 发布和 distribution=ok。ConfigMap 在重启后仍可读取。测试只清除其临时安装，构建产物保留在实验机的 dist 目录。
 
 ## 故障实验
 
-
 ```sh
 make test-distribution
 ```
-
 
 已存在 /opt/k3s-course 或服务单元时，测试在安装前停止。手工安装时 uninstall.sh 默认保留状态，--purge 会删除整个安装目录。请将备份保存在其他位置。
 

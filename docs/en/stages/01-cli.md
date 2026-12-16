@@ -8,7 +8,6 @@ Use Go 1.26.12+ and Make. Check out `stage-01-cli`.
 
 A single executable must distinguish a control-plane host from a worker before it loads any cluster state. Follow the command name through the program.
 
-
 ```mermaid
 flowchart LR
     main --> NewApp
@@ -16,13 +15,11 @@ flowchart LR
     NewApp --> agent.Run
 ```
 
-
 ## Follow the code
 
 [pkg/cli/cmds/app.go](../../../pkg/cli/cmds/app.go) · Start in main.go. NewApp binds two injected functions to urfave commands. RunContext parses argv and invokes exactly one handler. Each writes to the app writer so tests can capture output without replacing stdout.
 
 ## Run and observe
-
 
 ```sh
 make build
@@ -30,16 +27,13 @@ make build
 make demo
 ```
 
-
 Look for role=server followed by role=agent. Both commands return immediately. No background process owns a socket.
 
 ## Failure experiment
 
-
 ```sh
 ./bin/k3s server --invalid
 ```
-
 
 The parser rejects the flag before dispatch. Run `echo $?` immediately and expect a nonzero exit code.
 
@@ -69,4 +63,4 @@ Hint · Call app.Run directly.
 
 [Reference answers](../exercises/01-cli.md)
 
-Next · `stage-02-architecture` · Trace simulated control plane and node startup
+Next · [`stage-02-architecture`](02-architecture.md) · Trace simulated control plane and node startup

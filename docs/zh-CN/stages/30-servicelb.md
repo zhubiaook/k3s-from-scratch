@@ -1,13 +1,12 @@
 # 30-servicelb · 通过云控制器和 ServiceLB 暴露服务
 
-上一阶段 · `stage-29-ingress` · 通过 Traefik 转发 HTTP 请求
+上一阶段 · [`stage-29-ingress`](29-ingress.md) · 通过 Traefik 转发 HTTP 请求
 
 准备 Go 1.26.12 或更新版本和 Make，切换到 `stage-30-servicelb`。
 
 ## 为什么引入这一步
 
 普通 Linux 实验机没有云负载均衡 API。通过节点端口映射与每节点转发 Pod，可以暴露 Service 指定的端口。
-
 
 ```mermaid
 flowchart LR
@@ -17,13 +16,11 @@ flowchart LR
     Controller --> Status
 ```
 
-
 ## 源码导读
 
 [pkg/cloudprovider/servicelb.go](../../../pkg/cloudprovider/servicelb.go) · 受监督的控制器每两秒列出 Service。desired 将对应 Service 设为属主，每个端口生成一个容器。就绪 Pod 的主机地址写入状态。上下文取消后停止轮询。
 
 ## 动手实验
-
 
 ```sh
 make lab-setup
@@ -31,16 +28,13 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-
 在 TCP 18088 空闲的专用主机上，脚本获取发布地址，请求对应端口，再等待 DaemonSet 删除。检查 servicelb=ok。
 
 ## 故障实验
 
-
 ```sh
 go test -v ./pkg/cloudprovider -run TestServicePorts
 ```
-
 
 协议不符或缺少属主会使测试失败。主机端口冲突可能导致转发 Pod 等待，检查其调度事件。
 
@@ -70,4 +64,4 @@ go test -v ./pkg/cloudprovider -run TestServicePorts
 
 [参考答案](../exercises/30-servicelb.md)
 
-下一阶段 · `stage-31-metrics` · 通过 Metrics Server 查看资源用量
+下一阶段 · [`stage-31-metrics`](31-metrics.md) · 通过 Metrics Server 查看资源用量

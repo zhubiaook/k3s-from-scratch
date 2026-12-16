@@ -1,13 +1,12 @@
 # 05-executor · 按组件就绪状态控制启动顺序
 
-上一阶段 · `stage-04-configuration` · 验证参数、环境变量和文件的配置优先级
+上一阶段 · [`stage-04-configuration`](04-configuration.md) · 验证参数、环境变量和文件的配置优先级
 
 准备 Go 1.26.12 或更新版本和 Make，切换到 `stage-05-executor`。
 
 ## 为什么引入这一步
 
 存储必须在 API 启动前接受请求。组件发出就绪信号后仍需继续运行。
-
 
 ```mermaid
 flowchart LR
@@ -17,13 +16,11 @@ flowchart LR
     scheduler --> node
 ```
 
-
 ## 源码导读
 
 [pkg/daemons/executor/lifecycle.go](../../../pkg/daemons/executor/lifecycle.go) · Supervise 等待工作协程调用 ready 关闭通道。提前失败时 cancel 记录原因并解除等待。Wait 回收已启动的协程。
 
 ## 动手实验
-
 
 ```sh
 make build
@@ -31,16 +28,13 @@ make demo
 go test -v ./pkg/daemons/executor -run TestReadinessGate
 ```
 
-
 启动记录遵循清单顺序，退出仍是并发的。模拟组件在写入启动记录后立即声明就绪。
 
 ## 故障实验
 
-
 ```sh
 go test ./pkg/daemons/executor -run TestReadinessGate -count=10
 ```
-
 
 测试先阻止存储就绪，再让 API 失败。通过意味着调度器从未启动，存储已收到取消通知。
 
@@ -70,4 +64,4 @@ go test ./pkg/daemons/executor -run TestReadinessGate -count=10
 
 [参考答案](../exercises/05-executor.md)
 
-下一阶段 · `stage-06-supervisor` · 请求集群管理服务的 HTTP 接口
+下一阶段 · [`stage-06-supervisor`](06-supervisor.md) · 请求集群管理服务的 HTTP 接口

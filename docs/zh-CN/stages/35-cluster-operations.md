@@ -1,13 +1,12 @@
 # 35-cluster-operations · 轮换证书和令牌并验证 Secret 加密
 
-上一阶段 · `stage-34-snapshot` · 从快照恢复集群状态
+上一阶段 · [`stage-34-snapshot`](34-snapshot.md) · 从快照恢复集群状态
 
 准备 Go 1.26.12 或更新版本和 Make，切换到 `stage-35-cluster-operations`。
 
 ## 为什么引入这一步
 
 更换密钥影响后续写入。重写现有数据时必须保持可读性。另一个需求是轮换后旧加入令牌不再能认证。
-
 
 ```mermaid
 flowchart LR
@@ -17,29 +16,24 @@ flowchart LR
     Check --> Etcd
 ```
 
-
 ## 源码导读
 
 [pkg/cli/operations/operations.go](../../../pkg/cli/operations/operations.go) · 停机时 operations certificate 在同一 CA 下更新服务凭据，token 替换加入令牌，rotate-key 将新 AES 密钥放到首位。重启加载配置。在线 rewrite 更新 Secret 注解以触发写入。
 
 ## 动手实验
 
-
 ```sh
 make lab-setup
 make test-operations
 ```
 
-
 隔离测试检查旧令牌返回 401、新令牌返回 200 和 credentials-rotated=ok。两次检查 etcd 原始加密前缀，并在第二次轮换后读回原值。检查 encryption-rotated=ok。
 
 ## 故障实验
 
-
 ```sh
 go test -v ./pkg/cli/operations -run TestRotateKeys
 ```
-
 
 第一次原始检查遇到未加密 Secret 时预期失败。TestRotateKeys 检查密钥顺序和文件权限。迁移前安全备份密钥。
 
@@ -69,4 +63,4 @@ go test -v ./pkg/cli/operations -run TestRotateKeys
 
 [参考答案](../exercises/35-cluster-operations.md)
 
-下一阶段 · `stage-36-distribution` · 打包、安装、通过 systemd 运行、端到端验证并卸载
+下一阶段 · [`stage-36-distribution`](36-distribution.md) · 打包、安装、通过 systemd 运行、端到端验证并卸载

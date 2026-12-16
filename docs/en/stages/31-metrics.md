@@ -1,6 +1,6 @@
 # 31-metrics · Read resource usage from Metrics Server
 
-Previous · `stage-30-servicelb` · Expose a LoadBalancer Service with the cloud controller
+Previous · [`stage-30-servicelb`](30-servicelb.md) · Expose a LoadBalancer Service with the cloud controller
 
 Use Go 1.26.12+ and Make. Check out `stage-31-metrics`.
 
@@ -8,13 +8,11 @@ Use Go 1.26.12+ and Make. Check out `stage-31-metrics`.
 
 Resource usage is time-dependent. The aggregated API exposes recent samples without persisting a time series in the Kubernetes store.
 
-
 ```mermaid
 flowchart LR
     Kubectl --> Aggregator --> MetricsServer
     MetricsServer --> Kubelet --> Runtime
 ```
-
 
 ## Follow the code
 
@@ -22,23 +20,19 @@ flowchart LR
 
 ## Run and observe
 
-
 ```sh
 make lab-setup
 sh scripts/cache-all.sh
 make verify
 ```
 
-
 The script waits for rollout and APIService availability. Observe CPU and memory for nodes and system Pods, followed by metrics=ok. Values vary between runs.
 
 ## Failure experiment
 
-
 ```sh
 sh tests/addons.sh metrics
 ```
-
 
 Run the focused test as root in the Linux lab directory with bin on PATH. Before two samples arrive, the readiness probe may report no metrics to serve. Persistent errors require checking kubelet addresses and certificates.
 
@@ -68,4 +62,4 @@ Hint · Read APIService and deployment flags.
 
 [Reference answers](../exercises/31-metrics.md)
 
-Next · `stage-32-external-db` · Share an external datastore across servers
+Next · [`stage-32-external-db`](32-external-db.md) · Share an external datastore across servers

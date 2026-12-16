@@ -489,3 +489,42 @@ flowchart LR
 ```
 
 A runnable distribution must keep tools, cached images, state and service lifetime consistent across restarts.
+
+## Trace a worker from startup to a running Pod
+
+The server may answer supervisor requests while its API starts. The lab waits for readiness before joining workers. This sequence omits the scheduler binding and Flannel lease exchange to isolate the worker's path.
+
+```mermaid
+sequenceDiagram
+    participant CLI
+    participant Supervisor
+    participant API
+    participant Agent
+    participant Kubelet
+    participant Runtime
+    CLI->>Supervisor: StartServer
+    Supervisor->>API: APIServer
+    API-->>Supervisor: /readyz
+    Agent->>Supervisor: /v1-k3s/register
+    Supervisor-->>Agent: Registration
+    Agent->>Runtime: containerd
+    Agent->>Kubelet: kubelet
+    Kubelet->>API: Node
+    API-->>Kubelet: Pod
+    Kubelet->>Runtime: RunPodSandbox
+    Runtime-->>Kubelet: PodIP
+    Kubelet->>API: PodStatus
+```
+
+### Who stops each goroutine?
+
+| Owner | Lifetime and stop condition |
+| --- | --- |
+| main | SIGINT or SIGTERM cancels the command context. |
+| server.StartServer | Owns the HTTP serving goroutine. A serving error cancels supervision. On shutdown it drains HTTP for up to three seconds and reads the completion channel. |
+| executor.Supervise | Starts one worker per dependency, waits for its readiness signal and cancels siblings on an early exit. The wait group joins the workers. |
+| executor.Process | Waits for the child in a goroutine. Cancellation sends SIGTERM with a bounded wait. |
+| embed.Embedded | Runs Kubernetes Cobra commands in the server process. A cancellation gives the command five seconds. Some workers live until process exit. In multi-server mode the upstream scheduler can exit the process when relinquishing leadership. |
+| agent.Run and tunnel.Run | An error group cancels the node and reverse dialer together. Closing the identity HTTP server ends its serving goroutine. |
+| cluster.Open and etcd.Start | The Kine store stops gRPC, cancels backend work and waits for its workers. The embedded member closes after the control plane. External etcd is a separate unit. |
+| deploy.Run, netpol.Run and cloudprovider.Run | Supervision owns the periodic loops. Each checks cancellation and stops its ticker. The policy loop removes its own nftables table on ordinary shutdown. |

@@ -489,3 +489,42 @@ flowchart LR
 ```
 
 可运行的发行包需要让工具、缓存镜像、状态和服务生命周期在重启前后保持一致。
+
+## 从节点启动跟踪到 Pod 运行
+
+API 启动期间，服务端可能已经能处理管理请求。实验等待就绪后再接入节点。下图省略调度器绑定与 Flannel 租约交换，重点展示工作节点的调用路径。
+
+```mermaid
+sequenceDiagram
+    participant CLI
+    participant Supervisor
+    participant API
+    participant Agent
+    participant Kubelet
+    participant Runtime
+    CLI->>Supervisor: StartServer
+    Supervisor->>API: APIServer
+    API-->>Supervisor: /readyz
+    Agent->>Supervisor: /v1-k3s/register
+    Supervisor-->>Agent: Registration
+    Agent->>Runtime: containerd
+    Agent->>Kubelet: kubelet
+    Kubelet->>API: Node
+    API-->>Kubelet: Pod
+    Kubelet->>Runtime: RunPodSandbox
+    Runtime-->>Kubelet: PodIP
+    Kubelet->>API: PodStatus
+```
+
+### 谁负责停止各个 goroutine？
+
+| 负责人 | 生命周期与停止条件 |
+| --- | --- |
+| main | SIGINT 或 SIGTERM 取消命令上下文。 |
+| server.StartServer | 管理 HTTP 服务协程。服务出错时取消监督。停止时最多等待三秒排空 HTTP 请求，再读取完成通道。 |
+| executor.Supervise | 每项依赖启动一个工作协程，等待就绪信号，提前退出时取消其他组件，用等待组等待协程结束。 |
+| executor.Process | 通过协程等待子进程。取消时发送 SIGTERM 并限制等待时间。 |
+| embed.Embedded | 在服务进程内执行 Kubernetes Cobra 命令。取消时给予五秒退出时间。部分协程持续到进程退出。多服务端模式中，上游调度器释放领导权时可能直接退出进程。 |
+| agent.Run 与 tunnel.Run | 错误组同时取消节点与反向连接。关闭身份 HTTP 服务后，服务协程退出。 |
+| cluster.Open 与 etcd.Start | Kine 存储停止 gRPC，取消后端任务并等待结束。嵌入式成员在控制平面结束后关闭。外部 etcd 由独立单元管理。 |
+| deploy.Run、netpol.Run 与 cloudprovider.Run | 监督器管理定时循环。各循环检查取消信号并停止定时器。策略循环正常停止时删除专用 nftables 表。 |

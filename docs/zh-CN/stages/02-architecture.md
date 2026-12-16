@@ -1,13 +1,12 @@
 # 02-architecture · 观察模拟控制平面与节点组件的启动过程
 
-上一阶段 · `stage-01-cli` · 运行 server 和 agent 命令
+上一阶段 · [`stage-01-cli`](01-cli.md) · 运行 server 和 agent 命令
 
 准备 Go 1.26.12 或更新版本和 Make，切换到 `stage-02-architecture`。
 
 ## 为什么引入这一步
 
 一台机器既能调度又能运行工作负载。比较两份组件清单，判断两种角色能否共存。
-
 
 ```mermaid
 flowchart LR
@@ -16,13 +15,11 @@ flowchart LR
     worker --> agent.Run
 ```
 
-
 ## 源码导读
 
 [pkg/server/server.go](../../../pkg/server/server.go) · StartServer 依次调用 control.Server 和 agent.Run。工作节点命令跳过 control.Server。两条路径都传递同一个输出目标，测试可以直接检查轨迹。
 
 ## 动手实验
-
 
 ```sh
 make build
@@ -30,18 +27,15 @@ make build
 ./bin/k3s agent
 ```
 
-
 只有 server 打印 mock control=kube-apiserver。两者均打印 mock node=kubelet。七个组件目前均为模拟。
 
 ## 故障实验
-
 
 ```sh
 ./bin/k3s agent > .local-worker.log
 grep control= .local-worker.log
 rm .local-worker.log
 ```
-
 
 grep 返回 1，独立节点代理自身没有 API 服务。后续会用加入地址连接服务端。
 
@@ -71,4 +65,4 @@ grep 返回 1，独立节点代理自身没有 API 服务。后续会用加入�
 
 [参考答案](../exercises/02-architecture.md)
 
-下一阶段 · `stage-03-lifecycle` · 取消并发任务并优雅退出
+下一阶段 · [`stage-03-lifecycle`](03-lifecycle.md) · 取消并发任务并优雅退出

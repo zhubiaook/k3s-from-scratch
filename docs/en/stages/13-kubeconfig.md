@@ -1,13 +1,12 @@
 # 13-kubeconfig · Query the API with kubectl and generated credentials
 
-Previous · `stage-12-apiserver` · Start a real Kubernetes API server and check readiness
+Previous · [`stage-12-apiserver`](12-apiserver.md) · Start a real Kubernetes API server and check readiness
 
 Use Go 1.26.12+ and Make. Check out `stage-13-kubeconfig`.
 
 ## Why this change matters
 
 The join token authorizes registration. Kubernetes has a separate identity system. We issue an administrator certificate for a disposable lab.
-
 
 ```mermaid
 flowchart LR
@@ -18,13 +17,11 @@ flowchart LR
     API --> Kine
 ```
 
-
 ## Follow the code
 
 [pkg/clientaccess/kubeconfig.go](../../../pkg/clientaccess/kubeconfig.go) · WriteConfig embeds the CA, client certificate and private key in a mode 0600 file. The kubectl command forwards arguments and respects KUBECONFIG. Its fallback is .local/k3s/admin.kubeconfig.
 
 ## Run and observe
-
 
 ```sh
 make build
@@ -32,16 +29,13 @@ make demo
 go test -v ./pkg/clientaccess
 ```
 
-
 Expect configmap/lesson created and blue. The demo sets KUBECONFIG to a fresh directory, writes a real object and reads its data through JSONPath.
 
 ## Failure experiment
 
-
 ```sh
 KUBECONFIG=/dev/null ./bin/k3s kubectl --server=https://127.0.0.1:1 get namespaces
 ```
-
 
 The explicit server overrides the cluster endpoint. A connection failure precedes authentication. Do not use an unrelated personal kubeconfig for the lab.
 
@@ -71,4 +65,4 @@ Hint · Reuse the data directory.
 
 [Reference answers](../exercises/13-kubeconfig.md)
 
-Next · `stage-14-controller-manager` · Observe a controller reconcile replicas
+Next · [`stage-14-controller-manager`](14-controller-manager.md) · Observe a controller reconcile replicas

@@ -1,13 +1,12 @@
 # 16-containerd · Inspect the running container runtime through CRI
 
-Previous · `stage-15-scheduler` · Trace a scheduling decision with a test node
+Previous · [`stage-15-scheduler`](15-scheduler.md) · Trace a scheduling decision with a test node
 
 Use Go 1.26.12+ and Make. Check out `stage-16-containerd`.
 
 ## Why this change matters
 
 A real runtime needs Linux namespaces and cgroups. Use a dedicated Ubuntu 24.04 AMD64 host with SSH, apt, systemd and root access. Substitute its address below. Install Skopeo on your development machine.
-
 
 ```mermaid
 flowchart LR
@@ -17,13 +16,11 @@ flowchart LR
     ctr --> containerd
 ```
 
-
 ## Follow the code
 
 [pkg/agent/containerd/containerd.go](../../../pkg/agent/containerd/containerd.go) · Command writes containerd v3 settings under the data directory. Version calls CRI over a Unix socket before ctr imports archives into k8s.io. The remote host needs no Docker Hub connection. lab-setup builds on the development host and extracts Ubuntu packages under /opt/k3s-from-scratch.
 
 ## Run and observe
-
 
 ```sh
 export LAB_HOST=root@your-lab
@@ -33,16 +30,13 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-
 Expect ready node=containerd and both image names. Use make test-e2e to repeat the remote validation while the persistent lab is stopped. make lab-up launches a separate persistent instance, make lab-status inspects it and make lab-down stops it.
 
 ## Failure experiment
 
-
 ```sh
 go test -v ./pkg/agent/containerd -run TestPaths
 ```
-
 
 Inspect the generated socket path in TestPaths. Temporarily change the expected name to observe a mismatch. A missing CNI config is expected at this stage because only the runtime is ready.
 
@@ -72,4 +66,4 @@ Hint · Call Version with a temporary path.
 
 [Reference answers](../exercises/16-containerd.md)
 
-Next · `stage-17-kubelet` · Register a node and start a host-network Pod
+Next · [`stage-17-kubelet`](17-kubelet.md) · Register a node and start a host-network Pod

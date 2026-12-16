@@ -1,13 +1,12 @@
 # 05-executor · Gate startup on component readiness
 
-Previous · `stage-04-configuration` · Verify flag, environment and file precedence
+Previous · [`stage-04-configuration`](04-configuration.md) · Verify flag, environment and file precedence
 
 Use Go 1.26.12+ and Make. Check out `stage-05-executor`.
 
 ## Why this change matters
 
 Storage must accept requests before API startup. A component can signal readiness while continuing to run.
-
 
 ```mermaid
 flowchart LR
@@ -17,13 +16,11 @@ flowchart LR
     scheduler --> node
 ```
 
-
 ## Follow the code
 
 [pkg/daemons/executor/lifecycle.go](../../../pkg/daemons/executor/lifecycle.go) · Supervise waits for each worker to close a channel via ready. On early failure cancel records a cause and releases the coordinator. Wait joins workers already started.
 
 ## Run and observe
-
 
 ```sh
 make build
@@ -31,16 +28,13 @@ make demo
 go test -v ./pkg/daemons/executor -run TestReadinessGate
 ```
 
-
 Startup follows the declared order while shutdown remains concurrent. The mock immediately declares readiness after logging.
 
 ## Failure experiment
 
-
 ```sh
 go test ./pkg/daemons/executor -run TestReadinessGate -count=10
 ```
-
 
 The test withholds storage readiness and then fails the API. A pass means the scheduler never started and storage was canceled.
 
@@ -70,4 +64,4 @@ Hint · Extend the select.
 
 [Reference answers](../exercises/05-executor.md)
 
-Next · `stage-06-supervisor` · Reach the supervisor over HTTP
+Next · [`stage-06-supervisor`](06-supervisor.md) · Reach the supervisor over HTTP

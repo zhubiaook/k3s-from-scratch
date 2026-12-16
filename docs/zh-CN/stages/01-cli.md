@@ -8,7 +8,6 @@
 
 同一个程序需要在读取集群状态前分辨控制平面主机和工作节点。试着跟踪命令名如何决定执行路径。
 
-
 ```mermaid
 flowchart LR
     main --> NewApp
@@ -16,13 +15,11 @@ flowchart LR
     NewApp --> agent.Run
 ```
 
-
 ## 源码导读
 
 [pkg/cli/cmds/app.go](../../../pkg/cli/cmds/app.go) · 从 main.go 开始。NewApp 将注入的两个函数绑定到 urfave 命令，RunContext 解析参数并选择一个处理函数。通过应用的 Writer 输出，测试就能捕获结果而无需替换标准输出。
 
 ## 动手实验
-
 
 ```sh
 make build
@@ -30,16 +27,13 @@ make build
 make demo
 ```
 
-
 依次看到 role=server 和 role=agent。两条命令都会立即返回，没有后台进程占用端口。
 
 ## 故障实验
 
-
 ```sh
 ./bin/k3s server --invalid
 ```
-
 
 解析器在分发前拒绝未知参数。紧接着执行 `echo $?` 应看到非零退出码。
 
@@ -69,4 +63,4 @@ make demo
 
 [参考答案](../exercises/01-cli.md)
 
-下一阶段 · `stage-02-architecture` · 观察模拟控制平面与节点组件的启动过程
+下一阶段 · [`stage-02-architecture`](02-architecture.md) · 观察模拟控制平面与节点组件的启动过程
