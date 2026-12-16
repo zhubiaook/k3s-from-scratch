@@ -2,17 +2,18 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**36/37** · [轮换证书和令牌并验证 Secret 加密](docs/zh-CN/stages/35-cluster-operations.md)
+**37/37** · [打包、安装、通过 systemd 运行、端到端验证并卸载](docs/zh-CN/stages/36-distribution.md)
 
-真实证书和令牌轮换与 Kubernetes AES-CBC 静态加密。同步迁移适用于小型实验集群。
+可运行的 Go 实现、Linux 集群实验与 systemd 分发包。请使用可重置的 Ubuntu 实验机，安装前阅读实验指南。
 
 
 ```mermaid
 flowchart LR
-    OfflineRotation --> Restart
-    Restart --> API
-    API --> Rewrite --> Ciphertext
-    Check --> Etcd
+    Build --> Archive
+    Images --> Archive
+    Archive --> Install
+    Install --> Systemd --> Cluster
+    Cluster --> Verify --> Uninstall
 ```
 
 
@@ -25,9 +26,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-上一阶段 · `stage-34-snapshot` · 从快照恢复集群状态
+上一阶段 · `stage-35-cluster-operations` · 轮换证书和令牌并验证 Secret 加密
 
-下一阶段 · `stage-36-distribution` · 打包、安装、通过 systemd 运行、端到端验证并卸载
+下一阶段 · —
 
 ## 当前分支的进度
 
@@ -67,4 +68,4 @@ make verify
 - VERIFIED · [stage-33-embedded-etcd](docs/zh-CN/stages/33-embedded-etcd.md) · 验证嵌入式 etcd 的多数派和故障切换
 - VERIFIED · [stage-34-snapshot](docs/zh-CN/stages/34-snapshot.md) · 从快照恢复集群状态
 - VERIFIED · [stage-35-cluster-operations](docs/zh-CN/stages/35-cluster-operations.md) · 轮换证书和令牌并验证 Secret 加密
-- PLANNED · `stage-36-distribution` · 打包、安装、通过 systemd 运行、端到端验证并卸载
+- VERIFIED · [stage-36-distribution](docs/zh-CN/stages/36-distribution.md) · 打包、安装、通过 systemd 运行、端到端验证并卸载

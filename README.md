@@ -2,17 +2,18 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**36/37** · [Rotate certificates and tokens and verify Secrets encryption](docs/en/stages/35-cluster-operations.md)
+**37/37** · [Package, install, run under systemd, verify and uninstall](docs/en/stages/36-distribution.md)
 
-Real certificate and token rotation plus Kubernetes AES-CBC encryption at rest. The synchronous migration is for small lab clusters.
+Runnable Go implementation, Linux cluster labs and a systemd distribution. Use a disposable Ubuntu host. Review the lab guide before installation.
 
 
 ```mermaid
 flowchart LR
-    OfflineRotation --> Restart
-    Restart --> API
-    API --> Rewrite --> Ciphertext
-    Check --> Etcd
+    Build --> Archive
+    Images --> Archive
+    Archive --> Install
+    Install --> Systemd --> Cluster
+    Cluster --> Verify --> Uninstall
 ```
 
 
@@ -25,9 +26,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-Previous · `stage-34-snapshot` · Restore cluster state from a snapshot
+Previous · `stage-35-cluster-operations` · Rotate certificates and tokens and verify Secrets encryption
 
-Next · `stage-36-distribution` · Package, install, run under systemd, verify and uninstall
+Next · —
 
 ## Progress at this checkout
 
@@ -67,4 +68,4 @@ Next · `stage-36-distribution` · Package, install, run under systemd, verify a
 - VERIFIED · [stage-33-embedded-etcd](docs/en/stages/33-embedded-etcd.md) · Verify quorum and failover with embedded etcd
 - VERIFIED · [stage-34-snapshot](docs/en/stages/34-snapshot.md) · Restore cluster state from a snapshot
 - VERIFIED · [stage-35-cluster-operations](docs/en/stages/35-cluster-operations.md) · Rotate certificates and tokens and verify Secrets encryption
-- PLANNED · `stage-36-distribution` · Package, install, run under systemd, verify and uninstall
+- VERIFIED · [stage-36-distribution](docs/en/stages/36-distribution.md) · Package, install, run under systemd, verify and uninstall

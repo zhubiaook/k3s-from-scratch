@@ -475,3 +475,17 @@ flowchart LR
 ```
 
 Changing a key affects future writes. Existing data must remain readable while being rewritten. Separately, a leaked join token must stop authenticating after rotation.
+
+## 36-distribution · Package, install, run under systemd, verify and uninstall
+
+
+```mermaid
+flowchart LR
+    Build --> Archive
+    Images --> Archive
+    Archive --> Install
+    Install --> Systemd --> Cluster
+    Cluster --> Verify --> Uninstall
+```
+
+A runnable distribution must keep tools, cached images, state and service lifetime consistent across restarts.

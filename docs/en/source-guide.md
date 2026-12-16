@@ -287,3 +287,11 @@ Only local on-demand snapshots and restore into a new single member are covered.
 With the control plane stopped, operations certificate renews serving credentials under the same CA, token replaces the join secret and rotate-key prepends a fresh AES key. Restart loads the configuration. Online rewrite updates Secret annotations to force writes.
 
 This lab uses offline rotation, retains old encryption keys and an identity read fallback, and verifies a single-server migration. It omits CA replacement and upstream distributed rotation coordination. Protect the data directory and snapshots.
+
+## 36-distribution · Package, install, run under systemd, verify and uninstall
+
+[scripts/install.sh](../../scripts/install.sh) → [install.sh](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/install.sh)
+
+package.sh includes selected executables, runtime dependencies, cached images and scripts. The systemd unit delegates start and stop to cluster.sh. tests/distribution.sh owns a disposable installation at /opt/k3s-course.
+
+Upstream distributes a self-extracting binary and a platform-aware installer. The course uses a Linux archive, a fixed installation root and systemd. No automatic upgrades, rollback or multi-host installer.

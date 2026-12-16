@@ -475,3 +475,17 @@ flowchart LR
 ```
 
 更换密钥影响后续写入。重写现有数据时必须保持可读性。另一个需求是轮换后旧加入令牌不再能认证。
+
+## 36-distribution · 打包、安装、通过 systemd 运行、端到端验证并卸载
+
+
+```mermaid
+flowchart LR
+    Build --> Archive
+    Images --> Archive
+    Archive --> Install
+    Install --> Systemd --> Cluster
+    Cluster --> Verify --> Uninstall
+```
+
+可运行的发行包需要让工具、缓存镜像、状态和服务生命周期在重启前后保持一致。

@@ -287,3 +287,11 @@ Save 从一个认证端点把快照写入临时目录，发布新文件时拒绝
 停机时 operations certificate 在同一 CA 下更新服务凭据，token 替换加入令牌，rotate-key 将新 AES 密钥放到首位。重启加载配置。在线 rewrite 更新 Secret 注解以触发写入。
 
 实验采用离线轮换，保留旧密钥和 identity 读取回退，验证单服务端迁移。省略 CA 替换和上游分布式轮换协调。请保护数据目录和快照。
+
+## 36-distribution · 打包、安装、通过 systemd 运行、端到端验证并卸载
+
+[scripts/install.sh](../../scripts/install.sh) → [install.sh](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/install.sh)
+
+package.sh 包含选定的可执行文件、运行时依赖、缓存镜像及脚本。systemd 单元将启停交给 cluster.sh。tests/distribution.sh 在 /opt/k3s-course 创建一次性安装。
+
+上游分发自解压二进制并提供适配平台的安装程序。课程使用 Linux 归档、固定安装目录与 systemd，省略自动升级、回滚及跨主机安装程序。
