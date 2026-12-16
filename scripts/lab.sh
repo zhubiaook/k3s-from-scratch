@@ -11,6 +11,7 @@ case "$1" in
         scp bin/linux/k3s bin/linux/kubectl bin/linux/flanneld bin/linux/kube-proxy "$LAB_HOST:$root/bin/"
         tar czf - scripts tests | remote 'tar xzf -'
         remote 'test -x bin/containerd || sh scripts/runtime.sh'
+        remote 'test -x bin/helm || sh scripts/helm.sh'
         ;;
     verify) remote 'sh tests/verify.sh';;
     up|status|down)

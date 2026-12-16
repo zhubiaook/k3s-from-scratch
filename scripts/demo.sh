@@ -27,7 +27,7 @@ cleanup() {
 trap cleanup EXIT
 wait_for_worker() {
     tries=0
-    until grep -q '^ready node=kube-proxy' "$1"; do
+    until grep -q '^ready control=deploy' "$1"; do
         kill -0 "$server" || exit 1
         tries=$((tries+1))
         [ "$tries" -lt 2000 ] || { cat "$1"; exit 1; }
@@ -52,6 +52,10 @@ ip route show dev flannel.1
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 https://172.27.222.1:6444/readyz
 echo
 export KUBECONFIG="$dir/admin.kubeconfig"
+./bin/kubectl -n kube-system get cm course-chart -o jsonpath="{.data.lesson}" | grep -qx helm
+./bin/kubectl -n kube-system delete cm course-manifest
+./bin/kubectl -n kube-system wait --for=create cm/course-manifest --timeout=30s
+echo manifest-recreated=ok
 ./bin/k3s kubectl create configmap lesson --from-literal=color=blue
 ./bin/k3s kubectl get configmap lesson -o jsonpath="{.data.color}"
 echo

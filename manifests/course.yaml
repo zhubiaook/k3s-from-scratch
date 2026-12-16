@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: course-manifest
+  namespace: kube-system
+data:
+  owner: deploy

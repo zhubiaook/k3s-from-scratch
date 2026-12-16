@@ -141,7 +141,8 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		done <- err
 		cancel()
 	}()
-	runErr := executor.Supervise(ctx, embed.New(runner), append(control.Components(), agent.Components()...))
+	runner.Commands["control=deploy"] = executor.Command{Binary: "deploy", Args: []string{cfg.DataDir}}
+	runErr := executor.Supervise(ctx, embed.New(runner), append(append(control.Components(), agent.Components()...), "control=deploy"))
 	shutdown, stop := context.WithTimeout(context.Background(), 3*time.Second)
 	defer stop()
 	if err := srv.Shutdown(shutdown); err != nil {
