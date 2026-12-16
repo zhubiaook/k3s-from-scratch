@@ -2,19 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**34/37** · [Verify quorum and failover with embedded etcd](docs/en/stages/33-embedded-etcd.md)
+**35/37** · [Restore cluster state from a snapshot](docs/en/stages/34-snapshot.md)
 
-Three real embedded etcd members and three API servers. SERVERS=3 selects this topology. SERVERS=2 retains the external store.
+Real etcd snapshot and independent API recovery. Treat snapshot files as sensitive and use a dedicated host.
 
 
 ```mermaid
 flowchart LR
-    API1 --> A
-    API2 --> B
-    API3 --> C
-    A <--> B
-    B <--> C
-    C <--> A
+    Member --> Snapshot
+    Snapshot --> Restore
+    Bootstrap --> Restore
+    Restore --> IsolatedAPI
 ```
 
 
@@ -27,9 +25,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-Previous · `stage-32-external-db` · Share an external datastore across servers
+Previous · `stage-33-embedded-etcd` · Verify quorum and failover with embedded etcd
 
-Next · `stage-34-snapshot` · Restore cluster state from a snapshot
+Next · `stage-35-cluster-operations` · Rotate certificates and tokens and verify Secrets encryption
 
 ## Progress at this checkout
 
@@ -67,6 +65,6 @@ Next · `stage-34-snapshot` · Restore cluster state from a snapshot
 - VERIFIED · [stage-31-metrics](docs/en/stages/31-metrics.md) · Read resource usage from Metrics Server
 - VERIFIED · [stage-32-external-db](docs/en/stages/32-external-db.md) · Share an external datastore across servers
 - VERIFIED · [stage-33-embedded-etcd](docs/en/stages/33-embedded-etcd.md) · Verify quorum and failover with embedded etcd
-- PLANNED · `stage-34-snapshot` · Restore cluster state from a snapshot
+- VERIFIED · [stage-34-snapshot](docs/en/stages/34-snapshot.md) · Restore cluster state from a snapshot
 - PLANNED · `stage-35-cluster-operations` · Rotate certificates and tokens and verify Secrets encryption
 - PLANNED · `stage-36-distribution` · Package, install, run under systemd, verify and uninstall

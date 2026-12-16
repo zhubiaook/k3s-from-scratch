@@ -2,19 +2,17 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**34/37** · [验证嵌入式 etcd 的多数派和故障切换](docs/zh-CN/stages/33-embedded-etcd.md)
+**35/37** · [从快照恢复集群状态](docs/zh-CN/stages/34-snapshot.md)
 
-三个真实嵌入式 etcd 成员与三个 API 服务。SERVERS=3 选择此拓扑，SERVERS=2 保留外部存储。
+真实 etcd 快照和独立 API 恢复。快照文件包含敏感数据，请使用专用主机。
 
 
 ```mermaid
 flowchart LR
-    API1 --> A
-    API2 --> B
-    API3 --> C
-    A <--> B
-    B <--> C
-    C <--> A
+    Member --> Snapshot
+    Snapshot --> Restore
+    Bootstrap --> Restore
+    Restore --> IsolatedAPI
 ```
 
 
@@ -27,9 +25,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-上一阶段 · `stage-32-external-db` · 多个服务端共享外部数据库
+上一阶段 · `stage-33-embedded-etcd` · 验证嵌入式 etcd 的多数派和故障切换
 
-下一阶段 · `stage-34-snapshot` · 从快照恢复集群状态
+下一阶段 · `stage-35-cluster-operations` · 轮换证书和令牌并验证 Secret 加密
 
 ## 当前分支的进度
 
@@ -67,6 +65,6 @@ make verify
 - VERIFIED · [stage-31-metrics](docs/zh-CN/stages/31-metrics.md) · 通过 Metrics Server 查看资源用量
 - VERIFIED · [stage-32-external-db](docs/zh-CN/stages/32-external-db.md) · 多个服务端共享外部数据库
 - VERIFIED · [stage-33-embedded-etcd](docs/zh-CN/stages/33-embedded-etcd.md) · 验证嵌入式 etcd 的多数派和故障切换
-- PLANNED · `stage-34-snapshot` · 从快照恢复集群状态
+- VERIFIED · [stage-34-snapshot](docs/zh-CN/stages/34-snapshot.md) · 从快照恢复集群状态
 - PLANNED · `stage-35-cluster-operations` · 轮换证书和令牌并验证 Secret 加密
 - PLANNED · `stage-36-distribution` · 打包、安装、通过 systemd 运行、端到端验证并卸载

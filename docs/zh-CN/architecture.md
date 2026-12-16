@@ -449,3 +449,16 @@ flowchart LR
 ```
 
 单个外部成员仍是故障点。三个投票成员在一个不可用时仍能提交写入。
+
+## 34-snapshot · 从快照恢复集群状态
+
+
+```mermaid
+flowchart LR
+    Member --> Snapshot
+    Snapshot --> Restore
+    Bootstrap --> Restore
+    Restore --> IsolatedAPI
+```
+
+副本也会复制误操作。恢复被删除的对象需要保留早期修订，并在运行中的集群之外还原。

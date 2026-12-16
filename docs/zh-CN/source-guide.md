@@ -271,3 +271,11 @@ Metrics Server 向 kubelet 认证，使用挂载的 CA 验证其证书，每 15 
 每个服务端启动嵌入式成员，等待就绪后将 API 指向本地成员。成员间通信和客户端端口都要求双向 TLS。Kubernetes 命令停止后服务端关闭 etcd。
 
 用静态成员代替上游发现和学习者晋升。实验显式切换 API 客户端。所有成员共用一台物理机，因此不能证明能容忍主机故障。
+
+## 34-snapshot · 从快照恢复集群状态
+
+[pkg/etcd/snapshot.go](../../pkg/etcd/snapshot.go) → [pkg/etcd/snapshot.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/etcd/snapshot.go)
+
+Save 从一个认证端点把快照写入临时目录，发布新文件时拒绝覆盖。Restore 校验哈希、提升修订号并引导新单成员。配套引导密钥需另行保留。
+
+仅实现本地按需快照和还原至新单成员。上游另有定时、保留和对象存储。

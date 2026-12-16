@@ -271,3 +271,11 @@ The course uses external etcd with mutual TLS. It distributes bootstrap files lo
 Each supervisor starts an embedded member, waits for readiness, then points its API at that member. Peer and client ports require mutual TLS. The supervisor closes etcd after its Kubernetes commands stop.
 
 Static membership replaces upstream discovery and learner promotion. The experiment switches API clients explicitly. All members share a physical host, so this cannot establish host failure tolerance.
+
+## 34-snapshot · Restore cluster state from a snapshot
+
+[pkg/etcd/snapshot.go](../../pkg/etcd/snapshot.go) → [pkg/etcd/snapshot.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/etcd/snapshot.go)
+
+Save streams one authenticated endpoint into a temporary directory and publishes a new file without overwriting. Restore verifies the hash, bumps revisions and bootstraps a fresh single member. Keep the matching bootstrap keys separately.
+
+Only local on-demand snapshots and restore into a new single member are covered. Upstream adds scheduling, retention and object storage.

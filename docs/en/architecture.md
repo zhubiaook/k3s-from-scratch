@@ -449,3 +449,16 @@ flowchart LR
 ```
 
 An external single member remains a failure point. Three voting members can continue committing writes after one becomes unavailable.
+
+## 34-snapshot · Restore cluster state from a snapshot
+
+
+```mermaid
+flowchart LR
+    Member --> Snapshot
+    Snapshot --> Restore
+    Bootstrap --> Restore
+    Restore --> IsolatedAPI
+```
+
+Replicas also replicate mistakes. To recover a deleted object, preserve an earlier revision and restore it outside the running cluster.
