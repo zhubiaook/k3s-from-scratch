@@ -9,3 +9,4 @@ echo dns=ok
 k delete pod resolver --grace-period=1 --timeout=30s
 sh scripts/storage.sh
 sh scripts/ingress.sh
+sh scripts/lb.sh

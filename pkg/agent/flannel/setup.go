@@ -20,6 +20,7 @@ func WriteBridge(dir, subnet string, mtu int) error {
 			{"type": "bridge", "bridge": "course0", "mtu": mtu, "isGateway": true, "hairpinMode": true,
 				"ipam": object{"type": "host-local", "subnet": subnet, "dataDir": filepath.Join(base, "leases"),
 					"routes": []object{{"dst": "0.0.0.0/0"}}}},
+			{"type": "portmap", "capabilities": object{"portMappings": true}},
 		},
 	}
 	data, err := json.MarshalIndent(config, "", "  ")

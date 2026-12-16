@@ -9,7 +9,7 @@ echo "$out" | grep -q 'ready control=kube-apiserver'
 echo "$out" | grep -q 'ready node=kubelet'
 worker=$(echo "$out" | sed -n '/^role=agent/,$p')
 case "$worker" in *control=*) exit 1;; esac
-test "$(echo "$out" | grep -c '^stopped ')" -eq 14
+test "$(echo "$out" | grep -c '^stopped ')" -eq 15
 config=$(mktemp)
 trap 'rm -f "$config"' EXIT
 printf 'node-name: from-file\n' > "$config"
@@ -40,3 +40,4 @@ echo "$out" | grep -qx manifest-recreated=ok
 echo "$out" | grep -qx dns=ok
 echo "$out" | grep -qx storage=ok
 echo "$out" | grep -qx ingress=ok
+echo "$out" | grep -qx servicelb=ok

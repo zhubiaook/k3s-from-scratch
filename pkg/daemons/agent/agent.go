@@ -28,6 +28,7 @@ func Kubelet(root, name, ip string) (executor.Command, error) {
 kind: KubeletConfiguration
 cgroupDriver: systemd
 failSwapOn: false
+allowedUnsafeSysctls: ["net.ipv4.ip_forward"]
 containerRuntimeEndpoint: %q
 authentication:
   anonymous:

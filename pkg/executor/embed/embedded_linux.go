@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"k3s-from-scratch/pkg/agent/netpol"
+	"k3s-from-scratch/pkg/cloudprovider"
 	"k3s-from-scratch/pkg/deploy"
 	"time"
 
@@ -29,6 +30,9 @@ func (e *Embedded) Run(ctx context.Context, name string, ready func()) error {
 	spec := e.Commands[name]
 	var cmd *cobra.Command
 	switch spec.Binary {
+	case "ccm":
+		defer e.Log("stopped", name)
+		return cloudprovider.Run(ctx, spec.Args[0], func() { e.Log("ready", name); ready() })
 	case "deploy":
 		defer e.Log("stopped", name)
 		return deploy.Run(ctx, spec.Args[0], func() { e.Log("ready", name); ready() })

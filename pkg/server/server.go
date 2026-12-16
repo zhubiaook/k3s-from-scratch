@@ -141,8 +141,9 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		done <- err
 		cancel()
 	}()
+	runner.Commands["control=ccm"] = executor.Command{Binary: "ccm", Args: []string{filepath.Join(cfg.DataDir, "admin.kubeconfig")}}
 	runner.Commands["control=deploy"] = executor.Command{Binary: "deploy", Args: []string{cfg.DataDir}}
-	runErr := executor.Supervise(ctx, embed.New(runner), append(append(control.Components(), agent.Components()...), "control=deploy"))
+	runErr := executor.Supervise(ctx, embed.New(runner), append(append(control.Components(), agent.Components()...), "control=ccm", "control=deploy"))
 	shutdown, stop := context.WithTimeout(context.Background(), 3*time.Second)
 	defer stop()
 	if err := srv.Shutdown(shutdown); err != nil {
