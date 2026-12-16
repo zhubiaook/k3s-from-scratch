@@ -3,7 +3,7 @@ help:
 	@echo 'build / 编译    run / 运行    demo / 演示    test / 测试    verify / 验收    clean / 清理构建产物'
 	@echo 'make run ARGS="agent"    make demo    make verify'
 	@echo "Linux lab / 实验机: LAB_HOST=user@host make lab-setup; make test-e2e; make lab-up; make lab-status; make lab-down"
-	@echo 'Linux verification / Linux 验证: make test-ha; make test-operations; make package; make test-distribution'
+	@echo 'Linux verification / Linux 验证: make test-ha; make test-topology; make test-operations; make package; make test-distribution'
 	@echo 'Topology / 拓扑: make lab-up SERVERS=3 AGENTS=2'
 	@echo "Branch and Docker tests / 分支与容器测试: make check-stages; make test-docker"
 ifeq ($(shell uname -s),Linux)
@@ -84,3 +84,7 @@ test-docker:
 	sh tests/docker.sh
 check-stages:
 	sh scripts/check-stages.sh
+
+.PHONY: test-topology
+test-topology:
+	sh scripts/lab.sh topology
