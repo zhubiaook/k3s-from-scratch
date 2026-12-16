@@ -231,3 +231,11 @@ kubelet 将 10.43.0.10 写入 Pod 的 DNS 配置。kube-dns 服务转发到 Core
 存储类等待首个使用者。辅助 Pod 在 /var/lib/k3s-course/storage 下创建目录。供应器绑定具有节点亲和性的 PV。脚本删除写入 Pod 后才创建读取 Pod。
 
 使用上游供应器，明确指定实验根目录与缓存的辅助镜像。申请容量不会设置磁盘配额。
+
+## 29-ingress · 通过 Traefik 转发 HTTP 请求
+
+[manifests/traefik.yaml](../../manifests/traefik.yaml) → [manifests/traefik.yaml](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/manifests/traefik.yaml)
+
+Deployment 在 8000 端口启动 Traefik。Service 暴露 80 端口。IngressClass 选定控制器，控制器通过自身服务账号读取 Ingress 和 EndpointSlice。
+
+上游安装两个 Helm Chart。本阶段用精简清单启用 Kubernetes Ingress 提供程序，省略 TLS 自动化和自定义路由资源。

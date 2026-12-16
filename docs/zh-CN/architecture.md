@@ -385,3 +385,15 @@ flowchart LR
 ```
 
 删除 Pod 会销毁容器可写层。本地持久卷让同一节点上的替代 Pod 可以继续读取笔记。
+
+## 29-ingress · 通过 Traefik 转发 HTTP 请求
+
+
+```mermaid
+flowchart LR
+    Ingress --> Traefik
+    Client --> ClusterIP --> Traefik
+    Traefik --> EndpointSlice --> Origin
+```
+
+多个 HTTP 应用可以共享一个入口。控制器将请求的域名和路径转换为后端选择。

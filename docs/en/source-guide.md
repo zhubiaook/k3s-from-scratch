@@ -231,3 +231,11 @@ The upstream manifest is adapted for one IPv4 domain with a static empty NodeHos
 The StorageClass waits for the first consumer. A helper creates a directory under /var/lib/k3s-course/storage. The provisioner binds a PV with node affinity. The script deletes the writer before creating a reader.
 
 This uses the upstream provisioner with an explicit lab root and cached helper. The capacity request does not configure disk quotas.
+
+## 29-ingress · Route an HTTP request through Traefik
+
+[manifests/traefik.yaml](../../manifests/traefik.yaml) → [manifests/traefik.yaml](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/manifests/traefik.yaml)
+
+The deployment starts Traefik on port 8000. Its Service exposes port 80. The IngressClass selects the controller, which reads Ingress objects and EndpointSlices with its own service account.
+
+Upstream installs two Helm charts. Here a compact manifest enables the Kubernetes Ingress provider only. TLS automation and custom routing resources are omitted.

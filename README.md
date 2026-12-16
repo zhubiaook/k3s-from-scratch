@@ -2,18 +2,16 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**29/37** · [Retain PVC data across Pod replacement](docs/en/stages/28-local-storage.md)
+**30/37** · [Route an HTTP request through Traefik](docs/en/stages/29-ingress.md)
 
-Real local volumes with same-node persistence. Use a dedicated Linux lab. The test deletes its claim and volume.
+Real Traefik HTTP routing with cached Linux images. The entry point is cluster internal.
 
 
 ```mermaid
 flowchart LR
-    PVC --> Scheduler
-    Scheduler --> Provisioner
-    Provisioner --> HelperPod --> Directory
-    Writer --> Directory
-    Reader --> Directory
+    Ingress --> Traefik
+    Client --> ClusterIP --> Traefik
+    Traefik --> EndpointSlice --> Origin
 ```
 
 
@@ -26,9 +24,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-Previous · `stage-27-coredns` · Resolve a Service name from a Pod
+Previous · `stage-28-local-storage` · Retain PVC data across Pod replacement
 
-Next · `stage-29-ingress` · Route an HTTP request through Traefik
+Next · `stage-30-servicelb` · Expose a LoadBalancer Service with the cloud controller
 
 ## Progress at this checkout
 
@@ -61,7 +59,7 @@ Next · `stage-29-ingress` · Route an HTTP request through Traefik
 - VERIFIED · [stage-26-manifests](docs/en/stages/26-manifests.md) · Reconcile manifests and install a Helm chart
 - VERIFIED · [stage-27-coredns](docs/en/stages/27-coredns.md) · Resolve a Service name from a Pod
 - VERIFIED · [stage-28-local-storage](docs/en/stages/28-local-storage.md) · Retain PVC data across Pod replacement
-- PLANNED · `stage-29-ingress` · Route an HTTP request through Traefik
+- VERIFIED · [stage-29-ingress](docs/en/stages/29-ingress.md) · Route an HTTP request through Traefik
 - PLANNED · `stage-30-servicelb` · Expose a LoadBalancer Service with the cloud controller
 - PLANNED · `stage-31-metrics` · Read resource usage from Metrics Server
 - PLANNED · `stage-32-external-db` · Share an external datastore across servers

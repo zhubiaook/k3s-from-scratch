@@ -385,3 +385,15 @@ flowchart LR
 ```
 
 Deleting a Pod destroys its writable container layer. A local persistent volume keeps a notebook available to its replacement on the same node.
+
+## 29-ingress · Route an HTTP request through Traefik
+
+
+```mermaid
+flowchart LR
+    Ingress --> Traefik
+    Client --> ClusterIP --> Traefik
+    Traefik --> EndpointSlice --> Origin
+```
+
+Several HTTP applications can share one entry point. A controller translates the requested host and path into a backend selection.
