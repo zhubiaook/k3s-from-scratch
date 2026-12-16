@@ -39,3 +39,4 @@ echo "$out" | grep -qx policy-allowed=ok
 echo "$out" | grep -qx manifest-recreated=ok
 echo "$out" | grep -qx dns=ok
 echo "$out" | grep -qx storage=ok
+echo "$out" | grep -qx ingress=ok

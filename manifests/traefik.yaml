@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: traefik, namespace: kube-system}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: course-traefik}
+rules:
+- apiGroups: [""]
+  resources: ["services", "secrets", "nodes", "endpoints", "configmaps"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["networking.k8s.io"]
+  resources: ["ingresses", "ingressclasses"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["discovery.k8s.io"]
+  resources: ["endpointslices"]
+  verbs: ["list", "watch", "get"]
+- apiGroups: ["networking.k8s.io"]
+  resources: ["ingresses/status"]
+  verbs: ["update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: course-traefik}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: course-traefik}
+subjects:
+- {kind: ServiceAccount, name: traefik, namespace: kube-system}
+---
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: traefik
+  annotations:
+    ingressclass.kubernetes.io/is-default-class: "true"
+spec:
+  controller: traefik.io/ingress-controller
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: traefik, namespace: kube-system}
+spec:
+  selector: {matchLabels: {app: traefik}}
+  template:
+    metadata: {labels: {app: traefik}}
+    spec:
+      serviceAccountName: traefik
+      terminationGracePeriodSeconds: 2
+      containers:
+      - name: traefik
+        image: docker.io/rancher/mirrored-library-traefik:3.8.1
+        imagePullPolicy: Never
+        args:
+        - --entrypoints.web.address=:8000
+        - --providers.kubernetesingress=true
+        - --global.checknewversion=false
+        - --global.sendanonymoususage=false
+        ports:
+        - {name: web, containerPort: 8000}
+        readinessProbe:
+          tcpSocket: {port: web}
+          periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata: {name: traefik, namespace: kube-system}
+spec:
+  selector: {app: traefik}
+  ports:
+  - {name: web, port: 80, targetPort: web}
