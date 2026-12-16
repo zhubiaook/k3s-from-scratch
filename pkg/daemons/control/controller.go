@@ -14,7 +14,7 @@ import (
 	"k3s-from-scratch/pkg/daemons/executor"
 )
 
-func Component(dir, name, port, ip string, ca *deps.Authority) (executor.Command, error) {
+func Component(dir, name, port, ip string, ca *deps.Authority, elect bool) (executor.Command, error) {
 	config := filepath.Join(dir, name+".kubeconfig")
 	if err := clientaccess.WriteConfig(config, APIURL(ip), "system:"+name, ca); err != nil {
 		return executor.Command{}, err
@@ -22,7 +22,7 @@ func Component(dir, name, port, ip string, ca *deps.Authority) (executor.Command
 	base := filepath.Join(dir, "tls")
 	args := []string{
 		"--kubeconfig=" + config, "--authentication-kubeconfig=" + config, "--authorization-kubeconfig=" + config,
-		"--leader-elect=false", "--bind-address=127.0.0.1", "--secure-port=" + port,
+		fmt.Sprintf("--leader-elect=%t", elect), "--bind-address=127.0.0.1", "--secure-port=" + port,
 		"--tls-cert-file=" + filepath.Join(base, "api.crt"), "--tls-private-key-file=" + filepath.Join(base, "api.key"),
 	}
 	if name == "kube-controller-manager" {

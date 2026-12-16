@@ -25,6 +25,8 @@ func NewApp(server, agent cli.ActionFunc) *cli.App {
 
 func flags(usage []string) []cli.Flag {
 	return []cli.Flag{
+		&cli.StringFlag{Name: "server-role", EnvVars: []string{"K3S_SERVER_ROLE"}, Usage: usage[14]},
+		&cli.StringFlag{Name: "datastore-endpoint", EnvVars: []string{"K3S_DATASTORE_ENDPOINT"}, Usage: usage[13]},
 		&cli.StringFlag{Name: "node-ip", EnvVars: []string{"K3S_NODE_IP"}, Usage: usage[12]},
 		&cli.StringFlag{Name: "ca-file", EnvVars: []string{"K3S_CA_FILE"}, Usage: usage[10]},
 		&cli.StringFlag{Name: "server", EnvVars: []string{"K3S_SERVER"}, Usage: usage[9]},

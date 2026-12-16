@@ -8,14 +8,15 @@ remote() { ssh -o ConnectionAttempts=3 "$LAB_HOST" "set -e; cd '$root'; export P
 case "$1" in
     setup)
         ssh "$LAB_HOST" "umask 077; mkdir -p '$root/bin'"
-        scp bin/linux/k3s bin/linux/kubectl bin/linux/flanneld bin/linux/kube-proxy "$LAB_HOST:$root/bin/"
+        scp bin/linux/etcd bin/linux/k3s bin/linux/kubectl bin/linux/flanneld bin/linux/kube-proxy "$LAB_HOST:$root/bin/"
         tar czf - scripts tests | remote 'tar xzf -'
         remote 'test -x bin/containerd || sh scripts/runtime.sh'
         remote 'test -x bin/helm || sh scripts/helm.sh'
         ;;
+    ha) remote 'sh tests/ha.sh 2';;
     verify) remote 'sh tests/verify.sh';;
     up|status|down)
-        case "${SERVERS:-1},${AGENTS:-0}" in 1,[0-9]) ;; *) echo 'Use SERVERS=1 AGENTS=0..9 / 请设置 SERVERS=1 AGENTS=0..9' >&2;exit 2;; esac
+        case "${SERVERS:-1},${AGENTS:-0}" in [12],[0-9]) ;; *) echo 'Use SERVERS=1..2 AGENTS=0..9 / 请设置 SERVERS=1..2 AGENTS=0..9' >&2;exit 2;; esac
         remote "sh scripts/cluster.sh $1 ${SERVERS:-1} ${AGENTS:-0}"
         ;;
     *) exit 2;;

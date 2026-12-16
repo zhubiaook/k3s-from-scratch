@@ -11,3 +11,5 @@ Comma-separated HTTPS supervisors / 逗号分隔的 HTTPS 服务端地址
 Trusted CA certificate / 受信任的 CA 证书
 Run kubectl with the lab kubeconfig / 使用实验集群凭据运行 kubectl
 Node IPv4 address / 节点 IPv4 地址
+External etcd URL / 外部 etcd 地址
+Server mode full, control or init / 服务模式 full、control 或 init

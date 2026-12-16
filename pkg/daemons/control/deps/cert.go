@@ -134,3 +134,14 @@ func (ca *Authority) Client(name string, groups ...string) ([]byte, []byte, erro
 	t.ExtKeyUsage = []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth}
 	return issue(ca, t)
 }
+
+// Member uses a separate datastore CA for mutual TLS.
+func (ca *Authority) Member(name, ip string) ([]byte, []byte, error) {
+	t, err := template(name)
+	if err != nil {
+		return nil, nil, err
+	}
+	t.ExtKeyUsage = []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth, x509.ExtKeyUsageClientAuth}
+	t.IPAddresses = []net.IP{net.ParseIP(ip), net.ParseIP("127.0.0.1")}
+	return issue(ca, t)
+}

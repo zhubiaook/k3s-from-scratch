@@ -2,6 +2,7 @@ package configfilearg
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 	"strings"
 
@@ -10,18 +11,20 @@ import (
 )
 
 type Config struct {
-	NodeIP   string `json:"node-ip"`
-	CAFile   string `json:"ca-file"`
-	Server   string `json:"server"`
-	Token    string `json:"token"`
-	Listen   string `json:"listen"`
-	NodeName string `json:"node-name"`
-	DataDir  string `json:"data-dir"`
+	ServerRole        string `json:"server-role"`
+	DatastoreEndpoint string `json:"datastore-endpoint"`
+	NodeIP            string `json:"node-ip"`
+	CAFile            string `json:"ca-file"`
+	Server            string `json:"server"`
+	Token             string `json:"token"`
+	Listen            string `json:"listen"`
+	NodeName          string `json:"node-name"`
+	DataDir           string `json:"data-dir"`
 }
 
 // Load overlays explicit flags and environment values on top of file defaults.
 func Load(c *cli.Context) (Config, error) {
-	cfg := Config{NodeIP: "", CAFile: "", Server: "", Token: "", Listen: "127.0.0.1:6443", NodeName: "local", DataDir: ".local/k3s"}
+	cfg := Config{ServerRole: "full", DatastoreEndpoint: "", NodeIP: "", CAFile: "", Server: "", Token: "", Listen: "127.0.0.1:6443", NodeName: "local", DataDir: ".local/k3s"}
 	if c.Args().Present() {
 		return cfg, fmt.Errorf("unexpected argument %q", c.Args().First())
 	}
@@ -49,11 +52,26 @@ func Load(c *cli.Context) (Config, error) {
 	if c.IsSet("node-ip") {
 		cfg.NodeIP = c.String("node-ip")
 	}
+	if c.IsSet("datastore-endpoint") {
+		cfg.DatastoreEndpoint = c.String("datastore-endpoint")
+	}
+	if c.IsSet("server-role") {
+		cfg.ServerRole = c.String("server-role")
+	}
 	if c.IsSet("node-name") {
 		cfg.NodeName = c.String("node-name")
 	}
 	if c.IsSet("data-dir") {
 		cfg.DataDir = c.String("data-dir")
+	}
+	if cfg.ServerRole != "full" && cfg.ServerRole != "control" && cfg.ServerRole != "init" {
+		return cfg, fmt.Errorf("invalid server role")
+	}
+	if cfg.DatastoreEndpoint != "" {
+		u, err := url.Parse(cfg.DatastoreEndpoint)
+		if err != nil || u.Hostname() == "" || u.Port() == "" || u.User != nil || u.Path != "" || u.RawQuery != "" || (u.Scheme != "http" && u.Scheme != "https") {
+			return cfg, fmt.Errorf("invalid datastore endpoint")
+		}
 	}
 	if strings.TrimSpace(cfg.NodeName) == "" || strings.TrimSpace(cfg.DataDir) == "" {
 		return cfg, fmt.Errorf("node-name and data-dir must be nonempty")

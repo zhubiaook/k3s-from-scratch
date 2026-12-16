@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"k3s-from-scratch/pkg/agent"
@@ -55,6 +56,9 @@ func routes(token string, state bootstrap.State, dir string, ca *deps.Authority,
 }
 
 func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) error {
+	if cfg.ServerRole == "init" {
+		return Prepare(cfg)
+	}
 	ln, err := net.Listen("tcp", cfg.Listen)
 	if err != nil {
 		return fmt.Errorf("listen: %w", err)
@@ -88,7 +92,7 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	if err != nil {
 		return err
 	}
-	store, err := cluster.Open(context.WithoutCancel(ctx), filepath.Join(cfg.DataDir, "db"))
+	store, err := cluster.Connect(context.WithoutCancel(ctx), filepath.Join(cfg.DataDir, "db"), cfg.DatastoreEndpoint)
 	if err != nil {
 		return err
 	}
@@ -101,6 +105,10 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	if err := clientaccess.WriteConfig(filepath.Join(cfg.DataDir, "admin.kubeconfig"), control.APIURL(cfg.NodeIP), "lab-admin", ca, "system:masters"); err != nil {
 		return err
 	}
+	if strings.HasPrefix(store.Endpoint, "https://") {
+		db := filepath.Join(cfg.DataDir, "tls", "etcd")
+		api.Args = append(api.Args, "--etcd-cafile="+filepath.Join(db, "ca.crt"), "--etcd-certfile="+filepath.Join(db, "member.crt"), "--etcd-keyfile="+filepath.Join(db, "member.key"))
+	}
 	probe := api.Probe
 	api.Probe = func(ctx context.Context) error {
 		if err := probe(ctx); err != nil {
@@ -109,25 +117,30 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 		return deploy.Apply(ctx, cfg.DataDir, deploy.NetworkRole)
 	}
 	runner := &executor.Process{Writer: w, Commands: map[string]executor.Command{"control=kube-apiserver": api}}
-	manager, err := control.Component(cfg.DataDir, "kube-controller-manager", "10257", cfg.NodeIP, ca)
+	manager, err := control.Component(cfg.DataDir, "kube-controller-manager", "10257", cfg.NodeIP, ca, cfg.DatastoreEndpoint != "")
 	if err != nil {
 		return err
 	}
 	runner.Commands["control=kube-controller-manager"] = manager
-	scheduler, err := control.Component(cfg.DataDir, "kube-scheduler", "10259", cfg.NodeIP, ca)
+	scheduler, err := control.Component(cfg.DataDir, "kube-scheduler", "10259", cfg.NodeIP, ca, cfg.DatastoreEndpoint != "")
 	if err != nil {
 		return err
 	}
 	runner.Commands["control=kube-scheduler"] = scheduler
-	credentials, err := clientaccess.Issue(ca, cfg.NodeName, cfg.NodeIP, control.APIURL(cfg.NodeIP))
-	if err != nil {
-		return err
-	}
-	if err := credentials.Save(cfg.DataDir); err != nil {
-		return err
-	}
-	if err := agent.Configure(cfg, runner); err != nil {
-		return err
+	components := control.Components()
+	if cfg.ServerRole == "full" {
+		credentials, err := clientaccess.Issue(ca, cfg.NodeName, cfg.NodeIP, control.APIURL(cfg.NodeIP))
+		if err != nil {
+			return err
+		}
+		if err := credentials.Save(cfg.DataDir); err != nil {
+			return err
+		}
+		if err := agent.Configure(cfg, runner); err != nil {
+			return err
+		}
+		components = append(components, agent.Components()...)
+		components = append(components, "control=ccm", "control=deploy")
 	}
 	srv := &http.Server{Handler: routes(token, state, cfg.DataDir, ca, cfg.NodeIP), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)
@@ -143,7 +156,7 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	}()
 	runner.Commands["control=ccm"] = executor.Command{Binary: "ccm", Args: []string{filepath.Join(cfg.DataDir, "admin.kubeconfig")}}
 	runner.Commands["control=deploy"] = executor.Command{Binary: "deploy", Args: []string{cfg.DataDir}}
-	runErr := executor.Supervise(ctx, embed.New(runner), append(append(control.Components(), agent.Components()...), "control=ccm", "control=deploy"))
+	runErr := executor.Supervise(ctx, embed.New(runner), components)
 	shutdown, stop := context.WithTimeout(context.Background(), 3*time.Second)
 	defer stop()
 	if err := srv.Shutdown(shutdown); err != nil {

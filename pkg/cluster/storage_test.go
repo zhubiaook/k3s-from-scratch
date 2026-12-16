@@ -40,3 +40,15 @@ func TestRestart(t *testing.T) {
 		}()
 	}
 }
+
+func TestExternal(t *testing.T) {
+	const endpoint = "http://127.0.0.1:2379"
+	s, err := Connect(t.Context(), t.TempDir(), endpoint)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if s.Endpoint != endpoint {
+		t.Fatalf("unexpected endpoint %s", s.Endpoint)
+	}
+}

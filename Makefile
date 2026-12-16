@@ -33,6 +33,7 @@ export LAB_HOST LAB_ARCH LAB_ROOT SERVERS AGENTS
 .PHONY: linux lab-setup lab-up lab-down lab-status test-integration test-e2e
 linux:
 	mkdir -p bin/linux
+	GOOS=linux GOARCH=$(LAB_ARCH) CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o bin/linux/etcd go.etcd.io/etcd/server/v3
 	cd tools && GOOS=linux GOARCH=$(LAB_ARCH) CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../bin/linux/flanneld ./flanneld
 	GOOS=linux GOARCH=$(LAB_ARCH) CGO_ENABLED=0 go build -ldflags='-s -w' -o bin/linux/k3s .
 	cd tools && GOOS=linux GOARCH=$(LAB_ARCH) CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../bin/linux/ k8s.io/kubernetes/cmd/kubectl k8s.io/kubernetes/cmd/kube-proxy
@@ -51,3 +52,7 @@ test-e2e:
 
 bin/flanneld: tools/go.mod tools/go.sum tools/flanneld/main.go
 	cd tools && CGO_ENABLED=0 go build -mod=readonly -ldflags='-s -w' -o ../$@ ./flanneld
+
+.PHONY: test-ha
+test-ha:
+	sh scripts/lab.sh ha

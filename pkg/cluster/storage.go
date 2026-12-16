@@ -48,3 +48,11 @@ func Open(parent context.Context, dir string) (*Store, error) {
 	wg.Go(func() { rpc.Serve(ln) })
 	return &Store{"http://" + ln.Addr().String(), func() { rpc.Stop(); stop() }}, nil
 }
+
+// Connect leaves lifecycle ownership with the operator for external stores.
+func Connect(ctx context.Context, dir, endpoint string) (*Store, error) {
+	if endpoint == "" {
+		return Open(ctx, dir)
+	}
+	return &Store{Endpoint: endpoint, close: func() {}}, nil
+}
