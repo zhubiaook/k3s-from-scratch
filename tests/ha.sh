@@ -45,3 +45,4 @@ if [ "$count" = 3 ]; then
     b delete configmap "$key"
     echo recovered=ok
 fi
+if [ "$count" = 3 ]; then sh tests/snapshot.sh; fi
