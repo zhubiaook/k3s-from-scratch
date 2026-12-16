@@ -41,3 +41,4 @@ echo "$out" | grep -qx dns=ok
 echo "$out" | grep -qx storage=ok
 echo "$out" | grep -qx ingress=ok
 echo "$out" | grep -qx servicelb=ok
+echo "$out" | grep -qx metrics=ok

@@ -1,0 +1,15 @@
+# Adapted from k3s-io/k3s manifests/metrics-server/auth-delegator.yaml at e9ea7119a4f59ea0f01c66b2952abe376b10dd18.
+# Apache-2.0. Modified for the IPv4 course lab and preloaded images.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: metrics-server:system:auth-delegator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
+subjects:
+- kind: ServiceAccount
+  name: metrics-server
+  namespace: kube-system

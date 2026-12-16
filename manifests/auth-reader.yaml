@@ -1,0 +1,16 @@
+# Adapted from k3s-io/k3s manifests/metrics-server/auth-reader.yaml at e9ea7119a4f59ea0f01c66b2952abe376b10dd18.
+# Apache-2.0. Modified for the IPv4 course lab and preloaded images.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: metrics-server-auth-reader
+  namespace: kube-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: extension-apiserver-authentication-reader
+subjects:
+- kind: ServiceAccount
+  name: metrics-server
+  namespace: kube-system

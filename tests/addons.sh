@@ -2,7 +2,7 @@
 # Use a temporary single-node cluster for focused component checks.
 set -eu
 case "$1" in
-    ingress|lb) ;;
+    ingress|lb|metrics) ;;
     *) exit 2;;
 esac
 . scripts/network.sh
