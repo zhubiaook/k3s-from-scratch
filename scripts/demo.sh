@@ -103,7 +103,15 @@ status=$(curl --cacert "$dir/tls/ca.crt" -sS --max-time 5 -o /dev/null -w '%{htt
 test "$status" = 401
 export K3S_TOKEN="$(cat "$dir/token")"
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 -H "Authorization: Bearer $K3S_TOKEN" "$url/v1-k3s/config"
-./bin/k3s agent --server "https://127.0.0.1:1,$url" --ca-file "$dir/tls/ca.crt" --node-name blue --data-dir "$dir/worker" > "$dir/agent.log"
+./bin/k3s agent --server "https://127.0.0.1:1,$url" --ca-file "$dir/tls/ca.crt" --node-name blue --data-dir "$dir/worker" > "$dir/agent.log" &
+agent=$!
+pids="$agent $server"
+reply=$(curl --cacert "$dir/tls/ca.crt" -fsS --retry 10 --retry-delay 1 --retry-all-errors --max-time 5 -H "Authorization: Bearer $K3S_TOKEN" "$url/v1-k3s/nodes/blue/ping")
+test "$reply" = blue
+echo "reverse=$reply"
+kill -TERM "$agent"
+wait "$agent"
+pids=$server
 kill -TERM "$server"
 wait "$server"
 pids=""

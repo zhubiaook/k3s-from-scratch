@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"k3s-from-scratch/pkg/agent/loadbalancer"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"time"
@@ -16,8 +17,15 @@ import (
 	"k3s-from-scratch/pkg/configfilearg"
 )
 
-func Join(ctx context.Context, cfg configfilearg.Config) (bootstrap.State, error) {
-	var state bootstrap.State
+type Session struct {
+	bootstrap.State
+	Supervisor *url.URL
+	Headers    http.Header
+	TLS        *tls.Config
+}
+
+func Join(ctx context.Context, cfg configfilearg.Config) (Session, error) {
+	var state Session
 	pool, err := loadbalancer.New(cfg.Server)
 	if err != nil || cfg.Token == "" {
 		return state, fmt.Errorf("join requires HTTPS server and token")
@@ -56,11 +64,14 @@ func Join(ctx context.Context, cfg configfilearg.Config) (bootstrap.State, error
 	if resp.StatusCode != http.StatusOK {
 		return state, fmt.Errorf("registration: %s", resp.Status)
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&state); err != nil {
+	if err := json.NewDecoder(resp.Body).Decode(&state.State); err != nil {
 		return state, err
 	}
 	if state.ID == "" {
 		return state, fmt.Errorf("empty cluster ID")
 	}
+	state.Supervisor = u
+	state.Headers = req.Header
+	state.TLS = transport.TLSClientConfig
 	return state, nil
 }

@@ -44,6 +44,7 @@ func routes(token string, state bootstrap.State, dir string) http.Handler {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(state)
 	}))
+	reverseRoutes(mux, registry, token)
 	return mux
 }
 

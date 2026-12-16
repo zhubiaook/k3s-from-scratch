@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"k3s-from-scratch/pkg/agent/tunnel"
 	"k3s-from-scratch/pkg/clientaccess"
 	"k3s-from-scratch/pkg/configfilearg"
 
@@ -28,5 +29,5 @@ func Run(c *cli.Context) error {
 		return fmt.Errorf("join: %w", err)
 	}
 	fmt.Fprintf(c.App.Writer, "registered=%s cluster=%s\n", cfg.NodeName, state.ID)
-	return nil
+	return tunnel.Run(c.Context, state.Supervisor, state.Headers, state.TLS, cfg.NodeName)
 }

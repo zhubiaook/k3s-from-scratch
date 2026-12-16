@@ -33,3 +33,4 @@ echo "$out" | grep -qx replacement-http=ok
 test "$(echo "$out" | grep -Ec '^pod/rollout-[^ ]+$')" -eq 2
 if echo "$out" | grep -q '^mock '; then exit 1; fi
 test "$(echo "$out" | grep -c '^embedded ')" -eq 5
+echo "$out" | grep -qx reverse=blue

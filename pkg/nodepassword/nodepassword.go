@@ -22,6 +22,10 @@ type Registry struct {
 
 // Ensure binds the first random credential to the node name.
 func (r *Registry) Ensure(name, password string) error {
+	return r.verify(name, password, true)
+}
+func (r *Registry) Check(name, password string) error { return r.verify(name, password, false) }
+func (r *Registry) verify(name, password string, create bool) error {
 	if !valid.MatchString(name) || len(password) < 20 {
 		return fmt.Errorf("invalid node identity")
 	}
@@ -30,7 +34,7 @@ func (r *Registry) Ensure(name, password string) error {
 	path := filepath.Join(r.Dir, name)
 	sum := sha256.Sum256([]byte(password))
 	saved, err := os.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
+	if create && errors.Is(err, os.ErrNotExist) {
 		return deps.WriteFile(path, sum[:])
 	}
 	if err != nil {

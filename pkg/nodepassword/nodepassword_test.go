@@ -20,3 +20,19 @@ func TestRejoin(t *testing.T) {
 		}
 	}
 }
+func TestTunnelCannotCreateIdentity(t *testing.T) {
+	registry := &Registry{Dir: t.TempDir()}
+	pw := rand.Text()
+	if registry.Check("blue", pw) == nil {
+		t.Fatal("unregistered tunnel")
+	}
+	if err := registry.Ensure("blue", pw); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Check("blue", pw); err != nil {
+		t.Fatal(err)
+	}
+	if registry.Check("blue", rand.Text()) == nil {
+		t.Fatal("wrong credential")
+	}
+}
