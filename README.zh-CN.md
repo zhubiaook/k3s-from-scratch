@@ -2,17 +2,15 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**31/37** · [通过云控制器和 ServiceLB 暴露服务](docs/zh-CN/stages/30-servicelb.md)
+**32/37** · [通过 Metrics Server 查看资源用量](docs/zh-CN/stages/31-metrics.md)
 
-真实 ServiceLB 工作负载、CNI 端口映射与状态发布。请使用不对公网开放的隔离环境。
+真实 Metrics Server 与聚合资源 API。同宿主机的节点计数可能反映共享资源。
 
 
 ```mermaid
 flowchart LR
-    LoadBalancer --> Controller --> DaemonSet
-    DaemonSet --> HostPort
-    HostPort --> ClusterIP --> Backend
-    Controller --> Status
+    Kubectl --> Aggregator --> MetricsServer
+    MetricsServer --> Kubelet --> Runtime
 ```
 
 
@@ -25,9 +23,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-上一阶段 · `stage-29-ingress` · 通过 Traefik 转发 HTTP 请求
+上一阶段 · `stage-30-servicelb` · 通过云控制器和 ServiceLB 暴露服务
 
-下一阶段 · `stage-31-metrics` · 通过 Metrics Server 查看资源用量
+下一阶段 · `stage-32-external-db` · 多个服务端共享外部数据库
 
 ## 当前分支的进度
 
@@ -62,7 +60,7 @@ make verify
 - VERIFIED · [stage-28-local-storage](docs/zh-CN/stages/28-local-storage.md) · 替换 Pod 后验证 PVC 数据
 - VERIFIED · [stage-29-ingress](docs/zh-CN/stages/29-ingress.md) · 通过 Traefik 转发 HTTP 请求
 - VERIFIED · [stage-30-servicelb](docs/zh-CN/stages/30-servicelb.md) · 通过云控制器和 ServiceLB 暴露服务
-- PLANNED · `stage-31-metrics` · 通过 Metrics Server 查看资源用量
+- VERIFIED · [stage-31-metrics](docs/zh-CN/stages/31-metrics.md) · 通过 Metrics Server 查看资源用量
 - PLANNED · `stage-32-external-db` · 多个服务端共享外部数据库
 - PLANNED · `stage-33-embedded-etcd` · 验证嵌入式 etcd 的多数派和故障切换
 - PLANNED · `stage-34-snapshot` · 从快照恢复集群状态

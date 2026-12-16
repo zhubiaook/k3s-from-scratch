@@ -2,17 +2,15 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**31/37** · [Expose a LoadBalancer Service with the cloud controller](docs/en/stages/30-servicelb.md)
+**32/37** · [Read resource usage from Metrics Server](docs/en/stages/31-metrics.md)
 
-Real ServiceLB workloads, CNI port mapping and status publication. Use an isolated lab with no public exposure.
+Real Metrics Server and aggregated resource API. Single-host node counters may reflect shared host resources.
 
 
 ```mermaid
 flowchart LR
-    LoadBalancer --> Controller --> DaemonSet
-    DaemonSet --> HostPort
-    HostPort --> ClusterIP --> Backend
-    Controller --> Status
+    Kubectl --> Aggregator --> MetricsServer
+    MetricsServer --> Kubelet --> Runtime
 ```
 
 
@@ -25,9 +23,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-Previous · `stage-29-ingress` · Route an HTTP request through Traefik
+Previous · `stage-30-servicelb` · Expose a LoadBalancer Service with the cloud controller
 
-Next · `stage-31-metrics` · Read resource usage from Metrics Server
+Next · `stage-32-external-db` · Share an external datastore across servers
 
 ## Progress at this checkout
 
@@ -62,7 +60,7 @@ Next · `stage-31-metrics` · Read resource usage from Metrics Server
 - VERIFIED · [stage-28-local-storage](docs/en/stages/28-local-storage.md) · Retain PVC data across Pod replacement
 - VERIFIED · [stage-29-ingress](docs/en/stages/29-ingress.md) · Route an HTTP request through Traefik
 - VERIFIED · [stage-30-servicelb](docs/en/stages/30-servicelb.md) · Expose a LoadBalancer Service with the cloud controller
-- PLANNED · `stage-31-metrics` · Read resource usage from Metrics Server
+- VERIFIED · [stage-31-metrics](docs/en/stages/31-metrics.md) · Read resource usage from Metrics Server
 - PLANNED · `stage-32-external-db` · Share an external datastore across servers
 - PLANNED · `stage-33-embedded-etcd` · Verify quorum and failover with embedded etcd
 - PLANNED · `stage-34-snapshot` · Restore cluster state from a snapshot

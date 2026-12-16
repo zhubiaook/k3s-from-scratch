@@ -247,3 +247,11 @@ Deployment 在 8000 端口启动 Traefik。Service 暴露 80 端口。IngressCla
 受监督的控制器每两秒列出 Service。desired 将对应 Service 设为属主，每个端口生成一个容器。就绪 Pod 的主机地址写入状态。上下文取消后停止轮询。
 
 精简云控制器为默认类 IPv4 Service 实现负载均衡职责，使用 Cluster 流量策略，省略节点池和云实例发现。实验允许命名空间内的 IPv4 转发，并授予辅助容器 NET_ADMIN。
+
+## 31-metrics · 通过 Metrics Server 查看资源用量
+
+[manifests/metrics-server-deployment.yaml](../../manifests/metrics-server-deployment.yaml) → [manifests/metrics-server/metrics-server-deployment.yaml](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/manifests/metrics-server/metrics-server-deployment.yaml)
+
+Metrics Server 向 kubelet 认证，使用挂载的 CA 验证其证书，每 15 秒采样。APIService 将 metrics.k8s.io 请求转发给对应服务。
+
+上游清单适配了缓存镜像、内部 IP 和实验 CA。未安装历史监控后端。

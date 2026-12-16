@@ -410,3 +410,14 @@ flowchart LR
 ```
 
 普通 Linux 实验机没有云负载均衡 API。通过节点端口映射与每节点转发 Pod，可以暴露 Service 指定的端口。
+
+## 31-metrics · 通过 Metrics Server 查看资源用量
+
+
+```mermaid
+flowchart LR
+    Kubectl --> Aggregator --> MetricsServer
+    MetricsServer --> Kubelet --> Runtime
+```
+
+资源用量随时间变化。聚合 API 提供近期采样，不把时间序列存入 Kubernetes 数据库。

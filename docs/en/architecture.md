@@ -410,3 +410,14 @@ flowchart LR
 ```
 
 A bare Linux lab has no cloud load balancer API. A node port mapping and a per-node forwarding Pod can expose the requested Service port.
+
+## 31-metrics · Read resource usage from Metrics Server
+
+
+```mermaid
+flowchart LR
+    Kubectl --> Aggregator --> MetricsServer
+    MetricsServer --> Kubelet --> Runtime
+```
+
+Resource usage is time-dependent. The aggregated API exposes recent samples without persisting a time series in the Kubernetes store.

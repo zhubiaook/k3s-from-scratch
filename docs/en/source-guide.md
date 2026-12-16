@@ -247,3 +247,11 @@ Upstream installs two Helm charts. Here a compact manifest enables the Kubernete
 The supervised controller lists Services every two seconds. desired assigns the Service UID as owner and creates a container per port. Ready Pod host addresses populate status. Context cancellation stops polling.
 
 This compact cloud controller implements the load balancer role for default-class IPv4 Services using Cluster traffic policy. It omits node pools and cloud instance discovery. The lab allows namespaced IPv4 forwarding and gives the helper NET_ADMIN.
+
+## 31-metrics · Read resource usage from Metrics Server
+
+[manifests/metrics-server-deployment.yaml](../../manifests/metrics-server-deployment.yaml) → [manifests/metrics-server/metrics-server-deployment.yaml](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/manifests/metrics-server/metrics-server-deployment.yaml)
+
+Metrics Server authenticates to the kubelet, verifies its certificate with the mounted CA and samples every 15 seconds. APIService delegates metrics.k8s.io requests to its Service.
+
+Upstream manifests are adapted for cached images, internal IPs and the lab CA. No historical monitoring backend is installed.
