@@ -1,3 +1,5 @@
 registry.k8s.io/pause:3.10.1
 docker.io/library/nginx:1.27-alpine
 docker.io/rancher/mirrored-coredns-coredns:1.15.0
+docker.io/rancher/local-path-provisioner:v0.0.38
+docker.io/rancher/mirrored-library-busybox:1.38.0
