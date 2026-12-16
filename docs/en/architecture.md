@@ -397,3 +397,16 @@ flowchart LR
 ```
 
 Several HTTP applications can share one entry point. A controller translates the requested host and path into a backend selection.
+
+## 30-servicelb · Expose a LoadBalancer Service with the cloud controller
+
+
+```mermaid
+flowchart LR
+    LoadBalancer --> Controller --> DaemonSet
+    DaemonSet --> HostPort
+    HostPort --> ClusterIP --> Backend
+    Controller --> Status
+```
+
+A bare Linux lab has no cloud load balancer API. A node port mapping and a per-node forwarding Pod can expose the requested Service port.

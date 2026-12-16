@@ -397,3 +397,16 @@ flowchart LR
 ```
 
 多个 HTTP 应用可以共享一个入口。控制器将请求的域名和路径转换为后端选择。
+
+## 30-servicelb · 通过云控制器和 ServiceLB 暴露服务
+
+
+```mermaid
+flowchart LR
+    LoadBalancer --> Controller --> DaemonSet
+    DaemonSet --> HostPort
+    HostPort --> ClusterIP --> Backend
+    Controller --> Status
+```
+
+普通 Linux 实验机没有云负载均衡 API。通过节点端口映射与每节点转发 Pod，可以暴露 Service 指定的端口。

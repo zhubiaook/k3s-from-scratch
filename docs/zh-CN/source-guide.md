@@ -239,3 +239,11 @@ kubelet 将 10.43.0.10 写入 Pod 的 DNS 配置。kube-dns 服务转发到 Core
 Deployment 在 8000 端口启动 Traefik。Service 暴露 80 端口。IngressClass 选定控制器，控制器通过自身服务账号读取 Ingress 和 EndpointSlice。
 
 上游安装两个 Helm Chart。本阶段用精简清单启用 Kubernetes Ingress 提供程序，省略 TLS 自动化和自定义路由资源。
+
+## 30-servicelb · 通过云控制器和 ServiceLB 暴露服务
+
+[pkg/cloudprovider/servicelb.go](../../pkg/cloudprovider/servicelb.go) → [pkg/cloudprovider/servicelb.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/cloudprovider/servicelb.go)
+
+受监督的控制器每两秒列出 Service。desired 将对应 Service 设为属主，每个端口生成一个容器。就绪 Pod 的主机地址写入状态。上下文取消后停止轮询。
+
+精简云控制器为默认类 IPv4 Service 实现负载均衡职责，使用 Cluster 流量策略，省略节点池和云实例发现。实验允许命名空间内的 IPv4 转发，并授予辅助容器 NET_ADMIN。

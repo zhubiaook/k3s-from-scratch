@@ -239,3 +239,11 @@ This uses the upstream provisioner with an explicit lab root and cached helper. 
 The deployment starts Traefik on port 8000. Its Service exposes port 80. The IngressClass selects the controller, which reads Ingress objects and EndpointSlices with its own service account.
 
 Upstream installs two Helm charts. Here a compact manifest enables the Kubernetes Ingress provider only. TLS automation and custom routing resources are omitted.
+
+## 30-servicelb · Expose a LoadBalancer Service with the cloud controller
+
+[pkg/cloudprovider/servicelb.go](../../pkg/cloudprovider/servicelb.go) → [pkg/cloudprovider/servicelb.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/cloudprovider/servicelb.go)
+
+The supervised controller lists Services every two seconds. desired assigns the Service UID as owner and creates a container per port. Ready Pod host addresses populate status. Context cancellation stops polling.
+
+This compact cloud controller implements the load balancer role for default-class IPv4 Services using Cluster traffic policy. It omits node pools and cloud instance discovery. The lab allows namespaced IPv4 forwarding and gives the helper NET_ADMIN.

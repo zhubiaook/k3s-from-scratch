@@ -2,16 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**30/37** · [Route an HTTP request through Traefik](docs/en/stages/29-ingress.md)
+**31/37** · [Expose a LoadBalancer Service with the cloud controller](docs/en/stages/30-servicelb.md)
 
-Real Traefik HTTP routing with cached Linux images. The entry point is cluster internal.
+Real ServiceLB workloads, CNI port mapping and status publication. Use an isolated lab with no public exposure.
 
 
 ```mermaid
 flowchart LR
-    Ingress --> Traefik
-    Client --> ClusterIP --> Traefik
-    Traefik --> EndpointSlice --> Origin
+    LoadBalancer --> Controller --> DaemonSet
+    DaemonSet --> HostPort
+    HostPort --> ClusterIP --> Backend
+    Controller --> Status
 ```
 
 
@@ -24,9 +25,9 @@ sh scripts/cache-all.sh
 make verify
 ```
 
-Previous · `stage-28-local-storage` · Retain PVC data across Pod replacement
+Previous · `stage-29-ingress` · Route an HTTP request through Traefik
 
-Next · `stage-30-servicelb` · Expose a LoadBalancer Service with the cloud controller
+Next · `stage-31-metrics` · Read resource usage from Metrics Server
 
 ## Progress at this checkout
 
@@ -60,7 +61,7 @@ Next · `stage-30-servicelb` · Expose a LoadBalancer Service with the cloud con
 - VERIFIED · [stage-27-coredns](docs/en/stages/27-coredns.md) · Resolve a Service name from a Pod
 - VERIFIED · [stage-28-local-storage](docs/en/stages/28-local-storage.md) · Retain PVC data across Pod replacement
 - VERIFIED · [stage-29-ingress](docs/en/stages/29-ingress.md) · Route an HTTP request through Traefik
-- PLANNED · `stage-30-servicelb` · Expose a LoadBalancer Service with the cloud controller
+- VERIFIED · [stage-30-servicelb](docs/en/stages/30-servicelb.md) · Expose a LoadBalancer Service with the cloud controller
 - PLANNED · `stage-31-metrics` · Read resource usage from Metrics Server
 - PLANNED · `stage-32-external-db` · Share an external datastore across servers
 - PLANNED · `stage-33-embedded-etcd` · Verify quorum and failover with embedded etcd
