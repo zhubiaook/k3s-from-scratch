@@ -2,18 +2,17 @@
 
 [English](README.md) · [大纲](docs/zh-CN/course.md) · [架构](docs/zh-CN/architecture.md) · [源码导读](docs/zh-CN/source-guide.md)
 
-**27/37** · [自动部署清单并安装 Helm Chart](docs/zh-CN/stages/26-manifests.md)
+**28/37** · [在 Pod 内解析 Service 名称](docs/zh-CN/stages/27-coredns.md)
 
-Linux 上实际运行 kubectl apply 和 Helm 发布。初始化需要能访问 get.helm.sh 或预装 bin/helm。
+真实 CoreDNS 和 Pod 内服务发现。请使用专用 Linux 实验机并预加载镜像。
 
 
 ```mermaid
 flowchart LR
-    Embed --> Stage
-    Stage --> YAML --> Apply
-    Stage --> Chart --> Helm
-    Apply --> API
-    Helm --> API
+    Pod --> DNSService
+    DNSService --> CoreDNS
+    CoreDNS --> APIServer
+    APIServer --> EndpointSlices
 ```
 
 
@@ -22,14 +21,13 @@ flowchart LR
 ```sh
 export LAB_HOST=root@your-lab
 make lab-setup
-sh scripts/cache-image.sh registry.k8s.io/pause:3.10.1
-sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
+sh scripts/cache-all.sh
 make verify
 ```
 
-上一阶段 · `stage-25-network-policy` · 验证网络策略放行和阻断流量
+上一阶段 · `stage-26-manifests` · 自动部署清单并安装 Helm Chart
 
-下一阶段 · `stage-27-coredns` · 在 Pod 内解析 Service 名称
+下一阶段 · `stage-28-local-storage` · 替换 Pod 后验证 PVC 数据
 
 ## 当前分支的进度
 
@@ -60,7 +58,7 @@ make verify
 - VERIFIED · [stage-24-multi-node](docs/zh-CN/stages/24-multi-node.md) · 加入第二个节点并验证 Pod 跨节点通信
 - VERIFIED · [stage-25-network-policy](docs/zh-CN/stages/25-network-policy.md) · 验证网络策略放行和阻断流量
 - VERIFIED · [stage-26-manifests](docs/zh-CN/stages/26-manifests.md) · 自动部署清单并安装 Helm Chart
-- PLANNED · `stage-27-coredns` · 在 Pod 内解析 Service 名称
+- VERIFIED · [stage-27-coredns](docs/zh-CN/stages/27-coredns.md) · 在 Pod 内解析 Service 名称
 - PLANNED · `stage-28-local-storage` · 替换 Pod 后验证 PVC 数据
 - PLANNED · `stage-29-ingress` · 通过 Traefik 转发 HTTP 请求
 - PLANNED · `stage-30-servicelb` · 通过云控制器和 ServiceLB 暴露服务

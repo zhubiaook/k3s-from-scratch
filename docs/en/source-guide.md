@@ -215,3 +215,11 @@ Upstream integrates kube-router. This teaching compiler handles IPv4 forwarded t
 Stage writes defaults to the data directory under manifests. Run installs the chart at startup and reapplies top-level YAML files every five seconds. Cancellation stops the ticker and any active tool.
 
 Upstream tracks AddOn objects and HelmChart resources. Here Helm runs once per server start. Only plain manifests receive periodic drift repair. No automatic pruning.
+
+## 27-coredns · Resolve a Service name from a Pod
+
+[manifests/coredns.yaml](../../manifests/coredns.yaml) → [manifests/coredns.yaml](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/manifests/coredns.yaml)
+
+The kubelet writes 10.43.0.10 into Pod DNS configuration. The kube-dns Service forwards queries to CoreDNS, whose service account watches Services and EndpointSlices. The resolver script compares the answer with the API.
+
+The upstream manifest is adapted for one IPv4 domain with a static empty NodeHosts file. External DNS depends on routing to the host resolvers.

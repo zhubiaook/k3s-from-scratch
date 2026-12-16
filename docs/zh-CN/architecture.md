@@ -358,3 +358,16 @@ flowchart LR
 ```
 
 API 就绪后，用声明式资源分发集群服务。比较周期性应用清单和 Helm 管理发布版本的方式。
+
+## 27-coredns · 在 Pod 内解析 Service 名称
+
+
+```mermaid
+flowchart LR
+    Pod --> DNSService
+    DNSService --> CoreDNS
+    CoreDNS --> APIServer
+    APIServer --> EndpointSlices
+```
+
+Service IP 动态分配。客户端通过集群解析器使用稳定名称找到当前地址。

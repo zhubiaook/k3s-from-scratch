@@ -2,18 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**27/37** · [Reconcile manifests and install a Helm chart](docs/en/stages/26-manifests.md)
+**28/37** · [Resolve a Service name from a Pod](docs/en/stages/27-coredns.md)
 
-Real kubectl apply and Helm releases on Linux. Setup needs access to get.helm.sh or a preinstalled bin/helm.
+Real CoreDNS and Service discovery inside a Pod. Use a dedicated Linux lab and preloaded images.
 
 
 ```mermaid
 flowchart LR
-    Embed --> Stage
-    Stage --> YAML --> Apply
-    Stage --> Chart --> Helm
-    Apply --> API
-    Helm --> API
+    Pod --> DNSService
+    DNSService --> CoreDNS
+    CoreDNS --> APIServer
+    APIServer --> EndpointSlices
 ```
 
 
@@ -22,14 +21,13 @@ Go 1.26.12+, Make and a POSIX shell. Run in the repository root.
 ```sh
 export LAB_HOST=root@your-lab
 make lab-setup
-sh scripts/cache-image.sh registry.k8s.io/pause:3.10.1
-sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
+sh scripts/cache-all.sh
 make verify
 ```
 
-Previous · `stage-25-network-policy` · Verify allowed and denied traffic
+Previous · `stage-26-manifests` · Reconcile manifests and install a Helm chart
 
-Next · `stage-27-coredns` · Resolve a Service name from a Pod
+Next · `stage-28-local-storage` · Retain PVC data across Pod replacement
 
 ## Progress at this checkout
 
@@ -60,7 +58,7 @@ Next · `stage-27-coredns` · Resolve a Service name from a Pod
 - VERIFIED · [stage-24-multi-node](docs/en/stages/24-multi-node.md) · Join a second node and test cross-node Pod traffic
 - VERIFIED · [stage-25-network-policy](docs/en/stages/25-network-policy.md) · Verify allowed and denied traffic
 - VERIFIED · [stage-26-manifests](docs/en/stages/26-manifests.md) · Reconcile manifests and install a Helm chart
-- PLANNED · `stage-27-coredns` · Resolve a Service name from a Pod
+- VERIFIED · [stage-27-coredns](docs/en/stages/27-coredns.md) · Resolve a Service name from a Pod
 - PLANNED · `stage-28-local-storage` · Retain PVC data across Pod replacement
 - PLANNED · `stage-29-ingress` · Route an HTTP request through Traefik
 - PLANNED · `stage-30-servicelb` · Expose a LoadBalancer Service with the cloud controller

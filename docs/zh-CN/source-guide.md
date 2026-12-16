@@ -215,3 +215,11 @@ Run 每秒查询 API。Batch 展开选择器，先输出放行规则，再为每
 Stage 把默认文件写入数据目录的 manifests 下。Run 启动时安装 Chart，每五秒重新应用顶层 YAML。取消上下文会停止定时器和子进程。
 
 上游跟踪 AddOn 和 HelmChart 对象。这里每次服务启动执行一次 Helm，仅普通清单定期修复漂移，不自动清理。
+
+## 27-coredns · 在 Pod 内解析 Service 名称
+
+[manifests/coredns.yaml](../../manifests/coredns.yaml) → [manifests/coredns.yaml](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/manifests/coredns.yaml)
+
+kubelet 将 10.43.0.10 写入 Pod 的 DNS 配置。kube-dns 服务转发到 CoreDNS，后者使用服务账号监听 Service 和 EndpointSlice。脚本比较解析结果与 API 的记录。
+
+上游清单适配为单 IPv4 域，NodeHosts 使用静态空文件。外部解析取决于能否路由到主机上游解析器。

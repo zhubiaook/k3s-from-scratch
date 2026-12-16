@@ -358,3 +358,16 @@ flowchart LR
 ```
 
 Once the API is ready, ship cluster services as declarative resources. Compare a periodic apply loop with Helm release ownership.
+
+## 27-coredns · Resolve a Service name from a Pod
+
+
+```mermaid
+flowchart LR
+    Pod --> DNSService
+    DNSService --> CoreDNS
+    CoreDNS --> APIServer
+    APIServer --> EndpointSlices
+```
+
+Service IPs are allocated dynamically. A stable name lets clients discover the current address through a cluster resolver.
