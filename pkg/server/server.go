@@ -16,17 +16,17 @@ import (
 	"time"
 
 	"k3s-from-scratch/pkg/agent"
-	"k3s-from-scratch/pkg/agent/containerd"
-	"k3s-from-scratch/pkg/agent/flannel"
+
 	"k3s-from-scratch/pkg/cluster"
 	"k3s-from-scratch/pkg/configfilearg"
-	node "k3s-from-scratch/pkg/daemons/agent"
+	"k3s-from-scratch/pkg/deploy"
+
 	"k3s-from-scratch/pkg/daemons/control"
 	"k3s-from-scratch/pkg/daemons/executor"
 	"k3s-from-scratch/pkg/executor/embed"
 )
 
-func routes(token string, state bootstrap.State, dir string) http.Handler {
+func routes(token string, state bootstrap.State, dir string, ca *deps.Authority, ip string) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "pong")
@@ -42,7 +42,13 @@ func routes(token string, state bootstrap.State, dir string) http.Handler {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(state)
+		name := r.Header.Get("K3s-Node-Name")
+		creds, err := clientaccess.Issue(ca, name, r.Header.Get("K3s-Node-IP"), control.APIURL(ip))
+		if err != nil {
+			http.Error(w, "invalid node parameters", 400)
+			return
+		}
+		json.NewEncoder(w).Encode(clientaccess.Registration{State: state, Credentials: creds})
 	}))
 	reverseRoutes(mux, registry, token)
 	return mux
@@ -88,45 +94,42 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	}
 	defer store.Close()
 	fmt.Fprintf(w, "datastore=%s\n", store.Endpoint)
-	api, err := control.APIServer(cfg.DataDir, store.Endpoint, ca)
+	api, err := control.APIServer(cfg.DataDir, store.Endpoint, cfg.NodeIP, ca)
 	if err != nil {
 		return err
 	}
-	if err := clientaccess.WriteConfig(filepath.Join(cfg.DataDir, "admin.kubeconfig"), control.APIURL, "lab-admin", ca, "system:masters"); err != nil {
+	if err := clientaccess.WriteConfig(filepath.Join(cfg.DataDir, "admin.kubeconfig"), control.APIURL(cfg.NodeIP), "lab-admin", ca, "system:masters"); err != nil {
 		return err
 	}
+	probe := api.Probe
+	api.Probe = func(ctx context.Context) error {
+		if err := probe(ctx); err != nil {
+			return err
+		}
+		return deploy.Apply(ctx, cfg.DataDir, deploy.NetworkRole)
+	}
 	runner := &executor.Process{Writer: w, Commands: map[string]executor.Command{"control=kube-apiserver": api}}
-	manager, err := control.Component(cfg.DataDir, "kube-controller-manager", "10257", ca)
+	manager, err := control.Component(cfg.DataDir, "kube-controller-manager", "10257", cfg.NodeIP, ca)
 	if err != nil {
 		return err
 	}
 	runner.Commands["control=kube-controller-manager"] = manager
-	scheduler, err := control.Component(cfg.DataDir, "kube-scheduler", "10259", ca)
+	scheduler, err := control.Component(cfg.DataDir, "kube-scheduler", "10259", cfg.NodeIP, ca)
 	if err != nil {
 		return err
 	}
 	runner.Commands["control=kube-scheduler"] = scheduler
-	overlay, err := flannel.Command(cfg.DataDir, cfg.NodeName)
+	credentials, err := clientaccess.Issue(ca, cfg.NodeName, cfg.NodeIP, control.APIURL(cfg.NodeIP))
 	if err != nil {
 		return err
 	}
-	runner.Commands["node=flannel"] = overlay
-	runtime, err := containerd.Command(cfg.DataDir)
-	if err != nil {
+	if err := credentials.Save(cfg.DataDir); err != nil {
 		return err
 	}
-	runner.Commands["node=containerd"] = runtime
-	kubelet, err := node.Kubelet(cfg.DataDir, cfg.NodeName, ca)
-	if err != nil {
+	if err := agent.Configure(cfg, runner); err != nil {
 		return err
 	}
-	runner.Commands["node=kubelet"] = kubelet
-	proxy, err := node.Proxy(cfg.DataDir, cfg.NodeName, ca)
-	if err != nil {
-		return err
-	}
-	runner.Commands["node=kube-proxy"] = proxy
-	srv := &http.Server{Handler: routes(token, state, cfg.DataDir), ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Handler: routes(token, state, cfg.DataDir, ca, cfg.NodeIP), ReadHeaderTimeout: 5 * time.Second}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	done := make(chan error, 1)

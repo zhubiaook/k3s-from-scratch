@@ -65,6 +65,7 @@ func (e *Embedded) Run(ctx context.Context, name string, ready func()) error {
 				return err
 			}
 			ready()
+			defer e.Log("stopped", name)
 			select {
 			case err := <-done:
 				return err
@@ -74,7 +75,7 @@ func (e *Embedded) Run(ctx context.Context, name string, ready func()) error {
 				case <-done:
 				case <-time.After(5 * time.Second):
 				}
-				return e.Log("stopped", name)
+				return nil
 			}
 		}
 	}

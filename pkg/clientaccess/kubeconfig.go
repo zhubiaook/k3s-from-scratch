@@ -8,9 +8,16 @@ import (
 
 // WriteConfig embeds public trust and client credentials so the file is portable.
 func WriteConfig(path, endpoint, name string, ca *deps.Authority, groups ...string) error {
-	cert, key, err := ca.Client(name, groups...)
+	data, err := ConfigBytes(endpoint, name, ca, groups...)
 	if err != nil {
 		return err
+	}
+	return deps.WriteFile(path, data)
+}
+func ConfigBytes(endpoint, name string, ca *deps.Authority, groups ...string) ([]byte, error) {
+	cert, key, err := ca.Client(name, groups...)
+	if err != nil {
+		return nil, err
 	}
 	type object = map[string]any
 	cfg := object{
@@ -21,7 +28,7 @@ func WriteConfig(path, endpoint, name string, ca *deps.Authority, groups ...stri
 	}
 	data, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return deps.WriteFile(path, data)
+	return data, nil
 }

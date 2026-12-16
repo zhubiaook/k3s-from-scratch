@@ -54,6 +54,7 @@ func Join(ctx context.Context, cfg configfilearg.Config) (Session, error) {
 		return state, err
 	}
 	req.Header.Set("Authorization", "Bearer "+cfg.Token)
+	req.Header.Set("K3s-Node-IP", cfg.NodeIP)
 	req.Header.Set("K3s-Node-Name", cfg.NodeName)
 	req.Header.Set("K3s-Node-Password", password)
 	resp, err := client.Do(req)
@@ -64,7 +65,12 @@ func Join(ctx context.Context, cfg configfilearg.Config) (Session, error) {
 	if resp.StatusCode != http.StatusOK {
 		return state, fmt.Errorf("registration: %s", resp.Status)
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&state.State); err != nil {
+	var response Registration
+	if err := json.NewDecoder(resp.Body).Decode(&response); err != nil {
+		return state, err
+	}
+	state.State = response.State
+	if err := response.Credentials.Save(cfg.DataDir); err != nil {
 		return state, err
 	}
 	if state.ID == "" {

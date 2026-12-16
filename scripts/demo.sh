@@ -1,11 +1,19 @@
 set -eu
 if ip link show flannel.1 >/dev/null 2>&1 || ip link show course0 >/dev/null 2>&1; then echo "course0 already exists" >&2; exit 1; fi
 if iptables -t nat -nL KUBE-SERVICES >/dev/null 2>&1; then echo "Existing Service rules" >&2; exit 1; fi
+. scripts/network.sh
+if ip link show coursebr >/dev/null 2>&1 || [ -e /run/netns/courseblue ];then echo 'Lab network in use' >&2;exit 1;fi
 forwarding=$(cat /proc/sys/net/ipv4/ip_forward)
 dir=$(mktemp -d)
 pids=""
 cleanup() {
+    if [ -f "$dir/admin.kubeconfig" ] && [ -n "$pids" ]; then
+        timeout 30 ./bin/k3s kubectl --kubeconfig "$dir/admin.kubeconfig" delete pod remote-web local-client classroom --ignore-not-found --timeout=20s >/dev/null 2>&1 || true
+    fi
     for pid in $pids; do kill "$pid" 2>/dev/null || true; wait "$pid" || true; done
+    course_node_down courseblue
+    systemctl stop courseblue.slice || true
+    ip link delete coursebr 2>/dev/null || true
     ./bin/kube-proxy --cleanup >/dev/null 2>&1 || true
     ip link delete flannel.1 2>/dev/null || true
     ip link delete course0 type bridge 2>/dev/null || true
@@ -26,7 +34,9 @@ wait_for_worker() {
         sleep .05
     done
 }
-./bin/k3s server --listen 127.0.0.1:0 --data-dir "$dir" > "$dir/server.log" &
+course_network_up
+course_node_up courseblue 172.27.222.2
+K3S_FLANNEL_IFACE=coursebr ./bin/k3s server --listen 172.27.222.1:0 --node-ip 172.27.222.1 --data-dir "$dir" > "$dir/server.log" &
 server=$!
 pids=$server
 wait_for_worker "$dir/server.log"
@@ -39,7 +49,7 @@ fi
 cat "$dir/subnet.env"
 ip -d link show flannel.1
 ip route show dev flannel.1
-curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 https://127.0.0.1:6444/readyz
+curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 https://172.27.222.1:6444/readyz
 echo
 export KUBECONFIG="$dir/admin.kubeconfig"
 ./bin/k3s kubectl create configmap lesson --from-literal=color=blue
@@ -103,12 +113,14 @@ status=$(curl --cacert "$dir/tls/ca.crt" -sS --max-time 5 -o /dev/null -w '%{htt
 test "$status" = 401
 export K3S_TOKEN="$(cat "$dir/token")"
 curl --cacert "$dir/tls/ca.crt" -fsS --max-time 5 -H "Authorization: Bearer $K3S_TOKEN" "$url/v1-k3s/config"
-./bin/k3s agent --server "https://127.0.0.1:1,$url" --ca-file "$dir/tls/ca.crt" --node-name blue --data-dir "$dir/worker" > "$dir/agent.log" &
+systemctl start courseblue.slice
+K3S_CGROUP_ROOT=/courseblue nsenter --net=/run/netns/courseblue ./bin/k3s agent --node-ip 172.27.222.2 --server "https://127.0.0.1:1,$url" --ca-file "$dir/tls/ca.crt" --node-name blue --data-dir "$dir/worker" > "$dir/agent.log" &
 agent=$!
 pids="$agent $server"
 reply=$(curl --cacert "$dir/tls/ca.crt" -fsS --retry 10 --retry-delay 1 --retry-all-errors --max-time 5 -H "Authorization: Bearer $K3S_TOKEN" "$url/v1-k3s/nodes/blue/ping")
 test "$reply" = blue
 echo "reverse=$reply"
+sh scripts/cross-node.sh
 kill -TERM "$agent"
 wait "$agent"
 pids=$server

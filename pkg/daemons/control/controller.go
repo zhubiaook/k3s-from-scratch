@@ -14,9 +14,9 @@ import (
 	"k3s-from-scratch/pkg/daemons/executor"
 )
 
-func Component(dir, name, port string, ca *deps.Authority) (executor.Command, error) {
+func Component(dir, name, port, ip string, ca *deps.Authority) (executor.Command, error) {
 	config := filepath.Join(dir, name+".kubeconfig")
-	if err := clientaccess.WriteConfig(config, APIURL, "system:"+name, ca); err != nil {
+	if err := clientaccess.WriteConfig(config, APIURL(ip), "system:"+name, ca); err != nil {
 		return executor.Command{}, err
 	}
 	base := filepath.Join(dir, "tls")

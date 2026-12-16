@@ -10,6 +10,7 @@ import (
 )
 
 type Config struct {
+	NodeIP   string `json:"node-ip"`
 	CAFile   string `json:"ca-file"`
 	Server   string `json:"server"`
 	Token    string `json:"token"`
@@ -20,7 +21,7 @@ type Config struct {
 
 // Load overlays explicit flags and environment values on top of file defaults.
 func Load(c *cli.Context) (Config, error) {
-	cfg := Config{CAFile: "", Server: "", Token: "", Listen: "127.0.0.1:6443", NodeName: "local", DataDir: ".local/k3s"}
+	cfg := Config{NodeIP: "", CAFile: "", Server: "", Token: "", Listen: "127.0.0.1:6443", NodeName: "local", DataDir: ".local/k3s"}
 	if c.Args().Present() {
 		return cfg, fmt.Errorf("unexpected argument %q", c.Args().First())
 	}
@@ -44,6 +45,9 @@ func Load(c *cli.Context) (Config, error) {
 	}
 	if c.IsSet("ca-file") {
 		cfg.CAFile = c.String("ca-file")
+	}
+	if c.IsSet("node-ip") {
+		cfg.NodeIP = c.String("node-ip")
 	}
 	if c.IsSet("node-name") {
 		cfg.NodeName = c.String("node-name")

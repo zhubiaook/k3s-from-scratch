@@ -43,7 +43,7 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	iface, err := ipmatch.LookupExtIface("", "", "", stack, ipmatch.PublicIPOpts{})
+	iface, err := ipmatch.LookupExtIface(os.Getenv("K3S_FLANNEL_IFACE"), "", "", stack, ipmatch.PublicIPOpts{})
 	if err != nil {
 		return err
 	}

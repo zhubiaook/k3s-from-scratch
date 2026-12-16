@@ -23,7 +23,7 @@ func Command(dir, node string) (executor.Command, error) {
 		return executor.Command{}, err
 	}
 	return executor.Command{
-		Binary: "flanneld", Args: []string{node, filepath.Join(dir, "admin.kubeconfig"), config, lease},
+		Binary: "flanneld", Args: []string{node, filepath.Join(dir, "flannel.kubeconfig"), config, lease},
 		Probe: func(context.Context) error {
 			raw, err := os.ReadFile(lease)
 			if err != nil {

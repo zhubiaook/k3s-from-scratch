@@ -13,11 +13,9 @@ case "$1" in
         remote 'test -x bin/containerd || sh scripts/runtime.sh'
         ;;
     verify) remote 'sh tests/verify.sh';;
-    up)
-        [ "${SERVERS:-1},${AGENTS:-0}" = "1,0" ] || { echo 'Single host only / 当前阶段只支持单机' >&2; exit 1; }
-        remote "systemd-run --unit=k3s-course --collect --working-directory='$root' '$root/bin/k3s' server"
+    up|status|down)
+        case "${SERVERS:-1},${AGENTS:-0}" in 1,[0-9]) ;; *) echo 'Use SERVERS=1 AGENTS=0..9 / 请设置 SERVERS=1 AGENTS=0..9' >&2;exit 2;; esac
+        remote "sh scripts/cluster.sh $1 ${SERVERS:-1} ${AGENTS:-0}"
         ;;
-    status) remote 'systemctl status k3s-course --no-pager';;
-    down) remote 'systemctl stop k3s-course';;
     *) exit 2;;
 esac
