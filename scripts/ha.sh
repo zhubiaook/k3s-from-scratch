@@ -6,6 +6,7 @@ prepare_server() {
     if [ "$server_dir" != "$dir" ]; then
         mkdir -p "$server_dir/tls/proxy" "$server_dir/tls/etcd"
         cp "$dir/token" "$dir/bootstrap.json" "$server_dir/"
+        if [ -f "$dir/encryption.json" ]; then cp "$dir/encryption.json" "$server_dir/"; fi
         cp "$dir"/tls/ca.* "$dir/tls/service.key" "$server_dir/tls/"
         cp "$dir"/tls/proxy/ca.* "$server_dir/tls/proxy/"
         cp "$dir"/tls/etcd/ca.* "$server_dir/tls/etcd/"

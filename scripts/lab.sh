@@ -13,6 +13,7 @@ case "$1" in
         remote 'test -x bin/containerd || sh scripts/runtime.sh'
         remote 'test -x bin/helm || sh scripts/helm.sh'
         ;;
+    operations) remote 'sh tests/operations.sh';;
     ha) remote 'sh tests/ha.sh 3';;
     verify) remote 'sh tests/verify.sh';;
     up|status|down)

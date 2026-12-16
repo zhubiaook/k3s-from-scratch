@@ -2,6 +2,7 @@ package cmds
 
 import (
 	_ "embed"
+	"k3s-from-scratch/pkg/cli/operations"
 	"k3s-from-scratch/pkg/etcd"
 	"strings"
 
@@ -18,6 +19,7 @@ func NewApp(server, agent cli.ActionFunc) *cli.App {
 		Name: "k3s", Usage: usage[0], HideVersion: true,
 		Commands: []*cli.Command{
 			etcd.SnapshotCommand(),
+			operations.Command(),
 			{Name: "kubectl", Usage: usage[11], SkipFlagParsing: true, Action: kubectl.Run},
 			{Name: "server", Usage: usage[1], Flags: flags(usage), Action: server},
 			{Name: "agent", Usage: usage[2], Flags: flags(usage), Action: agent},

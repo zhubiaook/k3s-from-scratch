@@ -56,3 +56,7 @@ bin/flanneld: tools/go.mod tools/go.sum tools/flanneld/main.go
 .PHONY: test-ha
 test-ha:
 	sh scripts/lab.sh ha
+
+.PHONY: test-operations
+test-operations:
+	sh scripts/lab.sh operations

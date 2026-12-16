@@ -13,6 +13,7 @@ import (
 	"k3s-from-scratch/pkg/nodepassword"
 	"net"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -120,6 +121,12 @@ func StartServer(ctx context.Context, w io.Writer, cfg configfilearg.Config) err
 	if strings.HasPrefix(store.Endpoint, "https://") {
 		db := filepath.Join(cfg.DataDir, "tls", "etcd")
 		api.Args = append(api.Args, "--etcd-cafile="+filepath.Join(db, "ca.crt"), "--etcd-certfile="+filepath.Join(db, "member.crt"), "--etcd-keyfile="+filepath.Join(db, "member.key"))
+	}
+	path := filepath.Join(cfg.DataDir, "encryption.json")
+	if _, err := os.Stat(path); err == nil {
+		api.Args = append(api.Args, "--encryption-provider-config="+path)
+	} else if !os.IsNotExist(err) {
+		return err
 	}
 	probe := api.Probe
 	api.Probe = func(ctx context.Context) error {
