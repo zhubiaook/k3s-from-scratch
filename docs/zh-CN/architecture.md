@@ -317,3 +317,17 @@ flowchart LR
 ```
 
 节点可以主动连接服务端，而服务端有时无法主动访问节点。通过节点建立的 WebSocket 可以反向发送请求。
+
+## 24-multi-node · 加入第二个节点并验证 Pod 跨节点通信
+
+
+```mermaid
+flowchart LR
+    Server --> CA
+    CA --> Agent
+    Agent --> Kubelet
+    Kubelet --> CRI
+    LocalPod --> VXLAN --> RemotePod
+```
+
+仅有注册名无法运行 Pod。两端启动相同的节点组件，每个 kubelet 使用独立地址和客户端身份。

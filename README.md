@@ -2,17 +2,18 @@
 
 [简体中文](README.zh-CN.md) · [Plan](docs/en/course.md) · [Architecture](docs/en/architecture.md) · [Source guide](docs/en/source-guide.md)
 
-**24/37** · [Verify a reverse tunnel between server and agent](docs/en/stages/23-tunnel.md)
+**25/37** · [Join a second node and test cross-node Pod traffic](docs/en/stages/24-multi-node.md)
 
-Real TLS reverse request through remotedialer. The second agent has no workload runtime yet.
+Real kubelets, runtimes, proxies and Flannel on one Linux host with isolated network namespaces. Use a dedicated host without existing Kubernetes rules.
 
 
 ```mermaid
 flowchart LR
-    Agent --> WebSocket
-    WebSocket --> Supervisor
-    Supervisor --> Hub
-    Hub --> Identity
+    Server --> CA
+    CA --> Agent
+    Agent --> Kubelet
+    Kubelet --> CRI
+    LocalPod --> VXLAN --> RemotePod
 ```
 
 
@@ -26,9 +27,9 @@ sh scripts/cache-image.sh docker.io/library/nginx:1.27-alpine
 make verify
 ```
 
-Previous · `stage-22-load-balancer` · Observe agent endpoint failover
+Previous · `stage-23-tunnel` · Verify a reverse tunnel between server and agent
 
-Next · `stage-24-multi-node` · Join a second node and test cross-node Pod traffic
+Next · `stage-25-network-policy` · Verify allowed and denied traffic
 
 ## Progress at this checkout
 
@@ -56,7 +57,7 @@ Next · `stage-24-multi-node` · Join a second node and test cross-node Pod traf
 - VERIFIED · [stage-21a-embedded-executor](docs/en/stages/21a-embedded-executor.md) · Run the same workload with embedded Kubernetes commands and compare the result with stage 21
 - VERIFIED · [stage-22-load-balancer](docs/en/stages/22-load-balancer.md) · Observe agent endpoint failover
 - VERIFIED · [stage-23-tunnel](docs/en/stages/23-tunnel.md) · Verify a reverse tunnel between server and agent
-- PLANNED · `stage-24-multi-node` · Join a second node and test cross-node Pod traffic
+- VERIFIED · [stage-24-multi-node](docs/en/stages/24-multi-node.md) · Join a second node and test cross-node Pod traffic
 - PLANNED · `stage-25-network-policy` · Verify allowed and denied traffic
 - PLANNED · `stage-26-manifests` · Reconcile manifests and install a Helm chart
 - PLANNED · `stage-27-coredns` · Resolve a Service name from a Pod

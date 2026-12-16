@@ -317,3 +317,17 @@ flowchart LR
 ```
 
 An agent may reach a server even when the server cannot initiate a new connection back to it. An outbound WebSocket carries a request in the opposite direction.
+
+## 24-multi-node · Join a second node and test cross-node Pod traffic
+
+
+```mermaid
+flowchart LR
+    Server --> CA
+    CA --> Agent
+    Agent --> Kubelet
+    Kubelet --> CRI
+    LocalPod --> VXLAN --> RemotePod
+```
+
+A registered name alone cannot run a Pod. Build the same node stack on each side and give each kubelet its own address and client identity.

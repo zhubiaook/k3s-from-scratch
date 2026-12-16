@@ -191,3 +191,11 @@ Upstream tracks backend health and connection weights. This lab uses request-tim
 Join records the selected endpoint. Run opens a TLS WebSocket with the registered identity. reverseRoutes checks both credentials before the hub accepts requests. The only destination is the local identity handler.
 
 Upstream routes selected kubelet and workload traffic. The lab exposes only an identity probe on the reverse channel.
+
+## 24-multi-node · Join a second node and test cross-node Pod traffic
+
+[pkg/agent/run.go](../../pkg/agent/run.go) → [pkg/agent/run.go](https://github.com/k3s-io/k3s/blob/e9ea7119a4f59ea0f01c66b2952abe376b10dd18/pkg/agent/run.go)
+
+Configure wires the four commands. Join saves signed credentials. An errgroup owns the worker and reverse connection and cancels both on exit. The lab uses nsenter for networking and separate systemd slices so kubelets cannot reap sibling cgroups.
+
+The course sends signed client bundles over authenticated TLS. Upstream has additional bootstrap and renewal paths. A single physical host shares the kernel and failure domain.
