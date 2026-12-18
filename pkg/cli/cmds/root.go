@@ -8,8 +8,13 @@ import (
 )
 
 var (
-	appName = filepath.Base(os.Args[0])
+	appName      = filepath.Base(os.Args[0])
+	ServerConfig Server
 )
+
+type Server struct {
+	DisableAgent bool
+}
 
 func NewApp() *cli.Command {
 	return &cli.Command{
@@ -18,11 +23,18 @@ func NewApp() *cli.Command {
 	}
 }
 
-func NewServerCommand(af cli.ActionFunc) *cli.Command {
+func NewServerCommand(action cli.ActionFunc) *cli.Command {
 	return &cli.Command{
 		Name:   "server",
 		Usage:  "Run management server",
-		Action: af,
+		Action: action,
+		Flags: []cli.Flag{
+			&cli.BoolFlag{
+				Name:        "disable-agent",
+				Usage:       "Do not run a local agent and register a local kubelet",
+				Destination: &ServerConfig.DisableAgent,
+			},
+		},
 	}
 }
 

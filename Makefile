@@ -12,11 +12,15 @@ check: ## Check code quality and dependency integrity
 fix: ## Fix code and formatting issues and tidy dependencies
 	scripts/fix.sh
 
+test: ## Run all tests
+	scripts/test.sh
+
 build: ## Build the k3s executable
 	scripts/build.sh
 
 run: ## Run the k3s server and agent locally
-	scripts/run.sh
+	$(if $(strip $(ARGS)),,$(error 'ARGS' is required. Usage: make run ARGS='<server|agent> [--FLAG ...]'))
+	scripts/run.sh $(ARGS)
 
 clean: ## Remove build artifacts
 	scripts/clean.sh

@@ -5,11 +5,17 @@ import (
 	"fmt"
 
 	"github.com/urfave/cli/v3"
+	"github.com/zhubiaook/k3s-from-scratch/pkg/agent"
 )
 
 func Run() cli.ActionFunc {
 	return func(_ context.Context, cmd *cli.Command) error {
-		_, err := fmt.Fprintln(cmd.Writer, "role=server")
-		return err
+		if _, err := fmt.Fprintln(cmd.Writer, "role=agent"); err != nil {
+			return err
+		}
+		if err := agent.Run(cmd.Writer); err != nil {
+			return err
+		}
+		return nil
 	}
 }

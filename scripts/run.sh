@@ -8,5 +8,4 @@ SCRIPT_DIR="${ROOT_DIR}/scripts"
 
 "${SCRIPT_DIR}"/build.sh
 
-"${ROOT_DIR}"/bin/k3s server
-"${ROOT_DIR}"/bin/k3s agent
+"${ROOT_DIR}"/bin/k3s "$@"
