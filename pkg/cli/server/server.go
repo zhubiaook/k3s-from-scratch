@@ -8,6 +8,7 @@ import (
 	"github.com/zhubiaook/k3s-from-scratch/pkg/agent"
 	"github.com/zhubiaook/k3s-from-scratch/pkg/cli/cmds"
 	"github.com/zhubiaook/k3s-from-scratch/pkg/server"
+	"golang.org/x/sync/errgroup"
 )
 
 func Run() cli.ActionFunc {
@@ -15,18 +16,18 @@ func Run() cli.ActionFunc {
 }
 
 func run() cli.ActionFunc {
-	return func(_ context.Context, cmd *cli.Command) error {
+	return func(ctx context.Context, cmd *cli.Command) error {
 		if _, err := fmt.Fprintln(cmd.Writer, "role=server"); err != nil {
 			return err
 		}
+
+		g, ctx := errgroup.WithContext(ctx)
+
 		if !cmds.ServerConfig.DisableAgent {
-			if err := agent.Run(cmd.Writer); err != nil {
-				return err
-			}
+			g.Go(func() error { return agent.Run(ctx, cmd.Writer) })
 		}
-		if err := server.StartServer(cmd.Writer); err != nil {
-			return err
-		}
-		return nil
+		g.Go(func() error { return server.StartServer(ctx, cmd.Writer) })
+
+		return g.Wait()
 	}
 }

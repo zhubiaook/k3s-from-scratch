@@ -1,16 +1,21 @@
 package agent
 
 import (
-	"fmt"
+	"context"
 	"io"
+
+	"github.com/zhubiaook/k3s-from-scratch/pkg/daemons/executor"
 )
 
-func Run(w io.Writer) error {
-	components := []string{"kubelet", "containerd", "kube-proxy", "flannel"}
-	for _, c := range components {
-		if _, err := fmt.Fprintf(w, "mok node=%s\n", c); err != nil {
-			return err
-		}
+func components() []string {
+	return []string{
+		"node=kubelet",
+		"node=containerd",
+		"node=kube-proxy",
+		"node=flannel",
 	}
-	return nil
+}
+
+func Run(ctx context.Context, w io.Writer) error {
+	return executor.Run(ctx, w, components())
 }

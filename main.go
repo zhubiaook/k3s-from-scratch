@@ -5,6 +5,8 @@ import (
 	"errors"
 	"log"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/urfave/cli/v3"
 	"github.com/zhubiaook/k3s-from-scratch/pkg/cli/agent"
@@ -20,9 +22,8 @@ func main() {
 		cmds.NewAgentCommand(agent.Run()),
 	}
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
 	if err := app.Run(ctx, os.Args); err != nil && !errors.Is(err, context.Canceled) {
 		log.Fatal(err)
 	}

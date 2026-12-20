@@ -1,16 +1,21 @@
 package server
 
 import (
-	"fmt"
+	"context"
 	"io"
+
+	"github.com/zhubiaook/k3s-from-scratch/pkg/daemons/executor"
 )
 
-func StartServer(w io.Writer) error {
-	components := []string{"kube-apiserver", "kube-controller-manager", "kube-scheduler", "datastore"}
-	for _, c := range components {
-		if _, err := fmt.Fprintf(w, "mok control=%s\n", c); err != nil {
-			return err
-		}
+func components() []string {
+	return []string{
+		"control=kube-apiserver",
+		"control=kube-scheduler",
+		"control=kube-controller-manager",
+		"control=datastore",
 	}
-	return nil
+}
+
+func StartServer(ctx context.Context, w io.Writer) error {
+	return executor.Run(ctx, w, components())
 }

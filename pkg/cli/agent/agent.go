@@ -9,11 +9,11 @@ import (
 )
 
 func Run() cli.ActionFunc {
-	return func(_ context.Context, cmd *cli.Command) error {
+	return func(ctx context.Context, cmd *cli.Command) error {
 		if _, err := fmt.Fprintln(cmd.Writer, "role=agent"); err != nil {
 			return err
 		}
-		if err := agent.Run(cmd.Writer); err != nil {
+		if err := agent.Run(ctx, cmd.Writer); err != nil {
 			return err
 		}
 		return nil
