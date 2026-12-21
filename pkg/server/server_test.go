@@ -5,13 +5,15 @@ import (
 	"context"
 	"strings"
 	"testing"
+
+	"github.com/zhubiaook/k3s-from-scratch/pkg/cli/cmds"
 )
 
 func TestDefaultServer(t *testing.T) {
 	var out bytes.Buffer
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := StartServer(ctx, &out); err != nil {
+	if err := StartServer(ctx, &out, &cmds.Server{}); err != nil {
 		t.Errorf("%v", err)
 	}
 

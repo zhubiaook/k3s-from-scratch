@@ -1,0 +1,2 @@
+node-name: k3s-node-01
+data-dir: /tmp/k3s/data

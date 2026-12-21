@@ -6,6 +6,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 	"github.com/zhubiaook/k3s-from-scratch/pkg/agent"
+	"github.com/zhubiaook/k3s-from-scratch/pkg/cli/cmds"
 )
 
 func Run() cli.ActionFunc {
@@ -13,7 +14,7 @@ func Run() cli.ActionFunc {
 		if _, err := fmt.Fprintln(cmd.Writer, "role=agent"); err != nil {
 			return err
 		}
-		if err := agent.Run(ctx, cmd.Writer); err != nil {
+		if err := agent.Run(ctx, cmd.Writer, &cmds.AgentConfig); err != nil {
 			return err
 		}
 		return nil

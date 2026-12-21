@@ -24,9 +24,9 @@ func run() cli.ActionFunc {
 		g, ctx := errgroup.WithContext(ctx)
 
 		if !cmds.ServerConfig.DisableAgent {
-			g.Go(func() error { return agent.Run(ctx, cmd.Writer) })
+			g.Go(func() error { return agent.Run(ctx, cmd.Writer, &cmds.AgentConfig) })
 		}
-		g.Go(func() error { return server.StartServer(ctx, cmd.Writer) })
+		g.Go(func() error { return server.StartServer(ctx, cmd.Writer, &cmds.ServerConfig) })
 
 		return g.Wait()
 	}

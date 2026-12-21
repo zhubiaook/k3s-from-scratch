@@ -1,32 +1,21 @@
-# exercise-02
+# exercise-04
 
-## components
+The recommend configuration precedence is 
 
 ```
-server:
-  control-plane:
-    kube-apiserver
-    kube-scheduler
-    kube-controller-manager
-    datastore
-  agent
-
-agent:
-  kubelet
-  containerd
-  kube-proxy
+Default → Config File → Environment → CLI Flags
 ```
 
-## Help
+But K3s is
+
+```
+Default → Environment → Config File → CLI Flags
+```
+
+
+## Exercise
 
 ```bash
-Usage: make <target>
-
-  help     Show available targets (default)
-  check    Check code quality and dependency integrity
-  fix      Fix code and formatting issues and tidy dependencies
-  test     Run all tests
-  build    Build the k3s executable
-  run      Run the k3s server and agent locally
-  clean    Remove build artifacts
+make run ARGS='server -c config.yaml --node-name=k3s-01'
+make run ARGS='agent -c config.yaml --node-name=k3s-01'
 ```
