@@ -2,23 +2,44 @@ package agent
 
 import (
 	"context"
-	"fmt"
 	"io"
 
 	"github.com/zhubiaook/k3s-from-scratch/pkg/cli/cmds"
+	"github.com/zhubiaook/k3s-from-scratch/pkg/daemons/config"
 	"github.com/zhubiaook/k3s-from-scratch/pkg/daemons/executor"
+	"github.com/zhubiaook/k3s-from-scratch/pkg/signals"
 )
 
-func components() []string {
-	return []string{
-		"node=kubelet",
-		"node=containerd",
-		"node=kube-proxy",
-		"node=flannel",
+func getNodeConfig(envInfo *cmds.Agent) *config.Node {
+	return &config.Node{
+		ServerURL: envInfo.ServerURL,
 	}
 }
 
 func Run(ctx context.Context, w io.Writer, cfg *cmds.Agent) error {
-	fmt.Printf("AgentConfig: %#v\n", cfg)
-	return executor.Run(ctx, w, components())
+	nodeConfig := getNodeConfig(cfg)
+
+	if err := executor.Bootstrap(ctx, nodeConfig); err != nil {
+		return err
+	}
+
+	go func() {
+		if err := executor.Containerd(ctx); err != nil {
+			signals.RequestShutdown(err)
+		}
+	}()
+
+	go func() {
+		if err := executor.KubeProxy(ctx); err != nil {
+			signals.RequestShutdown(err)
+		}
+	}()
+
+	go func() {
+		if err := executor.Kubelet(ctx); err != nil {
+			signals.RequestShutdown(err)
+		}
+	}()
+
+	return nil
 }

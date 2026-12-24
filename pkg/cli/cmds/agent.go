@@ -18,10 +18,18 @@ var agentFlags = []cli.Flag{
 	ConfigFlag,
 	NodeNameFlag,
 	DataDirFlag,
+	&cli.StringFlag{
+		Name:        "server",
+		Aliases:     []string{"s"},
+		Usage:       "(cluster) Server to connect to",
+		Sources:     cli.EnvVars("K3S_URL"),
+		Destination: &AgentConfig.ServerURL,
+	},
 }
 
 type Agent struct {
-	NodeName string
+	NodeName  string
+	ServerURL string
 }
 
 func NewAgentCommand(action cli.ActionFunc) *cli.Command {

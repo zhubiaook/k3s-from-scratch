@@ -3,12 +3,13 @@ package server
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/urfave/cli/v3"
 	"github.com/zhubiaook/k3s-from-scratch/pkg/agent"
 	"github.com/zhubiaook/k3s-from-scratch/pkg/cli/cmds"
 	"github.com/zhubiaook/k3s-from-scratch/pkg/server"
-	"golang.org/x/sync/errgroup"
+	"github.com/zhubiaook/k3s-from-scratch/pkg/signals"
 )
 
 func Run() cli.ActionFunc {
@@ -20,14 +21,17 @@ func run() cli.ActionFunc {
 		if _, err := fmt.Fprintln(cmd.Writer, "role=server"); err != nil {
 			return err
 		}
-
-		g, ctx := errgroup.WithContext(ctx)
+		defer func() {
+			<-ctx.Done()
+			signals.RequestShutdown(nil)
+			time.Sleep(1 * time.Second)
+		}()
 
 		if !cmds.ServerConfig.DisableAgent {
-			g.Go(func() error { return agent.Run(ctx, cmd.Writer, &cmds.AgentConfig) })
+			if err := agent.Run(ctx, cmd.Writer, &cmds.AgentConfig); err != nil {
+				return err
+			}
 		}
-		g.Go(func() error { return server.StartServer(ctx, cmd.Writer, &cmds.ServerConfig) })
-
-		return g.Wait()
+		return server.StartServer(ctx, cmd.Writer, &cmds.ServerConfig)
 	}
 }
