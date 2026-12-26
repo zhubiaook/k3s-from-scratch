@@ -31,6 +31,10 @@ func SetupSignalContext() context.Context {
 			log.Println("INFO signal received", s)
 		}
 		cancel()
+
+		s := <-signalHandler
+		log.Println("INFO second received signal:", s)
+		os.Exit(1)
 	}()
 
 	return ctx

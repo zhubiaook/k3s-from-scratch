@@ -2,7 +2,6 @@ package agent
 
 import (
 	"context"
-	"io"
 
 	"github.com/zhubiaook/k3s-from-scratch/pkg/cli/cmds"
 	"github.com/zhubiaook/k3s-from-scratch/pkg/daemons/config"
@@ -16,7 +15,7 @@ func getNodeConfig(envInfo *cmds.Agent) *config.Node {
 	}
 }
 
-func Run(ctx context.Context, w io.Writer, cfg *cmds.Agent) error {
+func Run(ctx context.Context, cfg *cmds.Agent) error {
 	nodeConfig := getNodeConfig(cfg)
 
 	if err := executor.Bootstrap(ctx, nodeConfig); err != nil {

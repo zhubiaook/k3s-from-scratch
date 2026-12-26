@@ -25,8 +25,8 @@ func main() {
 	app := cmds.NewApp()
 
 	app.Commands = []*cli.Command{
-		cmds.NewServerCommand(initExecutor(server.Run())),
-		cmds.NewAgentCommand(initExecutor(agent.Run())),
+		cmds.NewServerCommand(initExecutor(server.Run)),
+		cmds.NewAgentCommand(initExecutor(agent.Run)),
 	}
 
 	if err := app.Run(signals.SetupSignalContext(), configfilearg.MustParse(os.Args)); err != nil && !errors.Is(err, context.Canceled) {
